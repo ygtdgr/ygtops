@@ -3504,6 +3504,111 @@
   }
 </style>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+
+<style id="ygtRolePortalStyles">
+  #ygtRolePortal {
+    position: fixed; inset: 0; z-index: 8800; overflow-y: auto;
+    background: var(--bg, #f6f7f9); color: var(--text, #0f172a);
+    display: none; padding: 14px 16px 40px;
+  }
+  #ygtRolePortal.open { display: block; }
+  .rp-wrap { max-width: 720px; margin: 0 auto; }
+  .rp-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+  .rp-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 12px 0 18px; }
+  .rp-hero img { max-width: 205px; width: 100%; height: auto; margin-bottom: 8px; }
+  .rp-badge { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; padding: 4px 11px; border-radius: 999px; }
+  .rp-badge.barista { background: var(--accent-soft, rgba(211,3,3,0.08)); color: var(--accent, #d30303); border: 1px solid var(--accent-border, rgba(211,3,3,0.28)); }
+  .rp-badge.head_barista { background: rgba(29,78,216,0.1); color: #1d4ed8; border: 1px solid rgba(29,78,216,0.28); }
+  html[data-theme="dark"] .rp-badge.head_barista { background: rgba(96,165,250,0.14); color: #60a5fa; border-color: rgba(96,165,250,0.3); }
+  .rp-sub { font-size: 0.85rem; color: var(--muted, #64748b); margin-top: 6px; }
+  .rp-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .rp-mcard {
+    background: var(--surface, #fff); border: 1px solid var(--border, #e2e8f0);
+    border-radius: 18px; padding: 16px; cursor: pointer; text-align: left;
+    display: flex; flex-direction: column; gap: 8px;
+    box-shadow: 0 4px 16px -6px rgba(15,23,42,0.08);
+  }
+  .rp-mcard-t { font-size: 0.96rem; font-weight: 800; color: var(--text, #0f172a); }
+  .rp-mcard-d { font-size: 0.82rem; color: var(--muted, #64748b); }
+  .rp-hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--surface, #fff); border: 1px solid var(--border, #e2e8f0);
+    border-radius: 13px; padding: 9px 12px; margin-bottom: 12px;
+  }
+  .rp-card {
+    background: var(--surface, #fff); border: 1px solid var(--border, #e2e8f0);
+    border-radius: 14px; padding: 14px; margin-bottom: 12px;
+  }
+  .rp-btn {
+    height: 36px; padding: 0 13px; border-radius: 9px; border: 1px solid var(--border, #e2e8f0);
+    background: var(--surface-subtle, #f1f5f9); color: var(--text, #0f172a);
+    font-size: 0.8rem; font-weight: 700; font-family: inherit; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .rp-btn.primary { background: var(--primary, #0f172a); color: var(--primary-fg, #fff); border-color: transparent; }
+  .rp-btn.accent { background: var(--accent, #d30303); color: #fff; border-color: transparent; }
+  .rp-btn.ok { background: var(--success-bg, #f0fdf4); color: var(--success, #15803d); border-color: var(--success-border, #bbf7d0); }
+  .rp-btn.danger { background: var(--danger-bg, #fef2f2); color: var(--danger, #b91c1c); border-color: var(--danger-border, #fecaca); }
+  .rp-btn.sm { height: 30px; padding: 0 10px; font-size: 0.74rem; }
+  .rp-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+  .rp-pill {
+    flex-shrink: 0; padding: 5px 11px; border-radius: 999px;
+    border: 1px solid var(--border, #e2e8f0); background: var(--surface-subtle, #f1f5f9);
+    color: var(--text-secondary, #475569); font-size: 0.76rem; font-weight: 700; cursor: pointer;
+  }
+  .rp-pill.active { background: var(--primary, #0f172a); color: var(--primary-fg, #fff); border-color: var(--primary, #0f172a); }
+  .rp-inp {
+    width: 100%; height: 38px; padding: 0 10px; border-radius: 9px;
+    border: 1px solid var(--border, #e2e8f0); background: var(--surface-subtle, #f1f5f9);
+    color: var(--text, #0f172a); font-size: 0.88rem; font-family: inherit;
+  }
+  .rp-lbl { display: block; font-size: 0.71rem; font-weight: 700; color: var(--muted, #64748b); margin-bottom: 3px; text-transform: uppercase; }
+  .rp-field { margin-bottom: 9px; flex: 1; min-width: 120px; }
+  .rp-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .rp-task {
+    border: 1px solid var(--border, #e2e8f0); border-radius: 12px; padding: 11px; margin-bottom: 8px;
+    background: var(--surface, #fff);
+  }
+  .rp-task.done { background: var(--success-bg, #f0fdf4); border-color: var(--success-border, #bbf7d0); }
+  .rp-check {
+    width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--border-hover, #cbd5e1);
+    background: var(--surface, #fff); color: #fff; font-weight: 900; cursor: pointer; flex-shrink: 0;
+  }
+  .rp-task.done .rp-check { background: var(--success, #15803d); border-color: var(--success, #15803d); }
+  .rp-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border, #e2e8f0); cursor: pointer; }
+  .rp-dmg {
+    border: 1px solid var(--border, #e2e8f0); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 10px; background: var(--surface, #fff);
+  }
+  .rp-dmg.approved { background: var(--success-bg, #f0fdf4); border-color: var(--success-border, #bbf7d0); }
+  .rp-panel { display: none; }
+  .rp-panel.active { display: block; }
+  .rp-cash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rp-tot { grid-column: 1 / -1; display: flex; justify-content: space-between; padding: 9px 12px; border-radius: 9px; background: var(--surface-subtle, #f1f5f9); font-weight: 800; font-size: 0.85rem; }
+  #ygtLiveCamModal {
+    position: fixed; inset: 0; z-index: 9900; background: #000; display: none; flex-direction: column;
+  }
+  #ygtLiveCamModal.open { display: flex; }
+  #ygtLiveCamVideo { width: 100%; height: 100%; object-fit: cover; }
+  #ygtPhotoView {
+    position: fixed; inset: 0; z-index: 9950; background: rgba(0,0,0,0.88);
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px;
+  }
+  #ygtPhotoView.open { display: flex; }
+  #ygtPhotoView img { max-width: 100%; max-height: 78vh; border-radius: 12px; }
+  #ygtPoolModal {
+    position: fixed; inset: 0; z-index: 9200; background: rgba(15,23,42,0.58);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  #ygtPoolModal.open { display: flex; }
+  .ygt-pool-box {
+    width: 100%; max-width: 680px; max-height: 86vh; overflow-y: auto;
+    background: var(--surface, #fff); border: 1px solid var(--border, #e2e8f0);
+    border-radius: 18px; padding: 18px;
+  }
+</style>
+
 </head>
 <body>
 
@@ -3792,6 +3897,20 @@
     <input type="file" id="backupImportInput" accept="application/json,.json" style="display:none;" onchange="importFullBackup(event)">
   </div>
 
+  <div class="home-menu-section">
+    <div class="home-menu-label">Canlı Havuz</div>
+    <button type="button" class="home-menu-action" onclick="closeHomeMenu();ygtOpenManagerPool();">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;flex-shrink:0;">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+      </svg>
+      <span>
+        Canlı Ekip Havuzu
+        <span class="home-menu-action-sub">Barista / Head Barista fotoğraf & hasar</span>
+      </span>
+    </button>
+  </div>
   <div class="home-menu-section">
     <div class="home-menu-label">Oturum</div>
     <button type="button" class="home-menu-action" onclick="ygtLockApp()">
@@ -18147,338 +18266,823 @@ renderActionReport();
 })();
 </script>
 
+
+<!-- ROLE PORTAL (BARISTA / HEAD BARISTA) -->
+<div id="ygtRolePortal">
+  <div class="rp-wrap">
+    <div id="rpHome">
+      <div class="rp-top">
+        <button type="button" class="rp-btn sm" onclick="if(typeof toggleTheme==='function')toggleTheme();">Tema</button>
+        <button type="button" class="rp-btn sm" onclick="ygtLockApp()">Çıkış Yap</button>
+      </div>
+      <div class="rp-hero">
+        <img class="logo-light" src="" data-ygt-sync-logo="light" alt="YGT OPS" />
+        <img class="logo-dark" src="" data-ygt-sync-logo="dark" alt="YGT OPS" />
+        <span class="rp-badge" id="rpRoleBadge">BARİSTA</span>
+        <p class="rp-sub" id="rpUserGreet"></p>
+      </div>
+      <div class="rp-grid" id="rpMenuGrid"></div>
+    </div>
+
+    <div class="rp-panel" id="rpPanel-checklist">
+      <div class="rp-hdr">
+        <button type="button" class="rp-btn sm" onclick="rpGoHome()">← Ana Menü</button>
+        <strong style="font-size:0.88rem;">GÖREV ÇİZELGELERİ</strong>
+        <button type="button" class="rp-btn sm" onclick="rpLoadChecklist()">Yenile</button>
+      </div>
+      <div class="rp-card">
+        <div class="rp-field" style="max-width:170px;">
+          <label class="rp-lbl" for="rpClDate">Tarih</label>
+          <input type="date" class="rp-inp" id="rpClDate" onchange="rpLoadChecklist()" />
+        </div>
+        <div class="rp-pills" id="rpDayTabs"></div>
+        <div class="rp-pills" id="rpShiftTabs"></div>
+        <div id="rpClStats" style="font-size:0.8rem;font-weight:700;color:var(--muted);"></div>
+      </div>
+      <div id="rpClList"></div>
+    </div>
+
+    <div class="rp-panel" id="rpPanel-damage">
+      <div class="rp-hdr">
+        <button type="button" class="rp-btn sm" onclick="rpGoHome()">← Ana Menü</button>
+        <strong style="font-size:0.88rem;">HASAR-KIRIK</strong>
+        <button type="button" class="rp-btn sm" onclick="rpLoadDamage()">Yenile</button>
+      </div>
+      <div class="rp-card">
+        <div class="rp-field">
+          <label class="rp-lbl" for="rpDmgSearch">Ürün Ara (233 ürün)</label>
+          <input type="text" class="rp-inp" id="rpDmgSearch" placeholder="Ürün adı yazın..." oninput="rpFilterCatalog()" />
+        </div>
+        <div class="rp-field">
+          <label class="rp-lbl" for="rpDmgProd">Ürün Seç</label>
+          <select class="rp-inp" id="rpDmgProd"></select>
+        </div>
+        <div class="rp-row">
+          <div class="rp-field" style="max-width:110px;">
+            <label class="rp-lbl" for="rpDmgQty">Miktar</label>
+            <input type="number" class="rp-inp" id="rpDmgQty" step="any" min="0.01" value="1" />
+          </div>
+          <div class="rp-field">
+            <label class="rp-lbl" for="rpDmgReason">Sebep</label>
+            <select class="rp-inp" id="rpDmgReason">
+              <option value="Kırık">Kırık</option>
+              <option value="Hasarlı">Hasarlı</option>
+              <option value="Dökülme / Fire">Dökülme / Fire</option>
+              <option value="SKT">SKT</option>
+              <option value="Diğer">Diğer</option>
+            </select>
+          </div>
+        </div>
+        <div class="rp-field">
+          <label class="rp-lbl" for="rpDmgNote">Not (İsteğe bağlı)</label>
+          <input type="text" class="rp-inp" id="rpDmgNote" placeholder="Kısa açıklama..." />
+        </div>
+        <div class="rp-row" style="justify-content:space-between;">
+          <div id="rpDmgPhotoBox"><button type="button" class="rp-btn sm" onclick="ygtOpenCam({type:'damage'})">Kamerayla Fotoğraf Çek</button></div>
+          <button type="button" class="rp-btn accent" onclick="rpSubmitDamage()">Kaydı Gönder</button>
+        </div>
+      </div>
+      <div class="rp-card">
+        <div style="font-weight:800;font-size:0.88rem;margin-bottom:8px;">Bugünkü Kayıtlar</div>
+        <div id="rpDmgList"></div>
+      </div>
+    </div>
+
+    <div class="rp-panel" id="rpPanel-cash">
+      <div class="rp-hdr">
+        <button type="button" class="rp-btn sm" onclick="rpGoHome()">← Ana Menü</button>
+        <strong style="font-size:0.88rem;">KASA KAPANIŞ</strong>
+        <button type="button" class="rp-btn primary sm" onclick="rpSaveCash()">Kaydet</button>
+      </div>
+      <div class="rp-card">
+        <div class="rp-field" style="max-width:170px;">
+          <label class="rp-lbl" for="rpCashDate">Tarih</label>
+          <input type="date" class="rp-inp" id="rpCashDate" onchange="rpLoadCash()" />
+        </div>
+        <div class="rp-cash-grid">
+          <div class="rp-field"><label class="rp-lbl">ALL</label><input class="rp-inp" id="rc_all" oninput="rpCalcCash()" /></div>
+          <div class="rp-field"><label class="rp-lbl">GSTS</label><input class="rp-inp" id="rc_gsts" oninput="rpCalcCash()" /></div>
+          <div class="rp-field"><label class="rp-lbl">100 TL (Adet)</label><input class="rp-inp" id="rc_100" oninput="rpCalcCash()" /></div>
+          <div class="rp-field"><label class="rp-lbl">50 TL (Adet)</label><input class="rp-inp" id="rc_50" oninput="rpCalcCash()" /></div>
+          <div class="rp-field"><label class="rp-lbl">20 TL (Adet)</label><input class="rp-inp" id="rc_20" oninput="rpCalcCash()" /></div>
+          <div class="rp-field"><label class="rp-lbl">10 TL (Adet)</label><input class="rp-inp" id="rc_10" oninput="rpCalcCash()" /></div>
+          <div class="rp-field"><label class="rp-lbl">5 TL (Adet)</label><input class="rp-inp" id="rc_5" oninput="rpCalcCash()" /></div>
+          <div class="rp-tot"><span>Nakit Toplamı</span><span id="rt_cash">0,00 TL</span></div>
+          <div class="rp-field"><label class="rp-lbl">Kredi</label><input class="rp-inp" id="rc_kredi" oninput="rpCalcCash()" /></div>
+          <div class="rp-field"><label class="rp-lbl">Karekod</label><input class="rp-inp" id="rc_karekod" oninput="rpCalcCash()" /></div>
+          <div class="rp-tot"><span>İkisinin Toplamı</span><span id="rt_kk">0,00 TL</span></div>
+          <div class="rp-field"><label class="rp-lbl">Mobil Cüzdan</label><input class="rp-inp" id="rc_mobil" oninput="rpCalcCash()" /></div>
+          <div class="rp-field"><label class="rp-lbl">Tıcket</label><input class="rp-inp" id="rc_ticket" oninput="rpCalcCash()" /></div>
+          <div class="rp-field"><label class="rp-lbl">Multinet</label><input class="rp-inp" id="rc_multinet" oninput="rpCalcCash()" /></div>
+          <div class="rp-field"><label class="rp-lbl">Sodexo</label><input class="rp-inp" id="rc_sodexo" oninput="rpCalcCash()" /></div>
+          <div class="rp-field"><label class="rp-lbl">Setcard</label><input class="rp-inp" id="rc_setcard" oninput="rpCalcCash()" /></div>
+          <div class="rp-field"><label class="rp-lbl">Metropol</label><input class="rp-inp" id="rc_metropol" oninput="rpCalcCash()" /></div>
+          <div class="rp-tot"><span>Hepsinin Toplamı (Ticket Hariç)</span><span id="rt_meal">0,00 TL</span></div>
+          <div class="rp-field"><label class="rp-lbl">Trendyol</label><input class="rp-inp" id="rc_trendyol" oninput="rpCalcCash()" /></div>
+          <div class="rp-field"><label class="rp-lbl">Yemeksepeti</label><input class="rp-inp" id="rc_yemek" oninput="rpCalcCash()" /></div>
+          <div class="rp-tot"><span>İkisinin toplamı</span><span id="rt_del">0,00 TL</span></div>
+          <div class="rp-field"><label class="rp-lbl">Masraf</label><input class="rp-inp" id="rc_masraf" oninput="rpCalcCash()" /></div>
+          <div class="rp-field"><label class="rp-lbl">Micros</label><input class="rp-inp" id="rc_micros" oninput="rpCalcCash()" /></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rp-panel" id="rpPanel-shift">
+      <div class="rp-hdr">
+        <button type="button" class="rp-btn sm" onclick="rpGoHome()">← Ana Menü</button>
+        <strong style="font-size:0.88rem;">SHIFT PLANI</strong>
+        <button type="button" class="rp-btn sm" onclick="rpLoadShift()">Yenile</button>
+      </div>
+      <div class="rp-card" id="rpShiftBox" style="overflow-x:auto;">Yükleniyor...</div>
+    </div>
+  </div>
+</div>
+
+<!-- STRICT LIVE CAMERA MODAL (NO GALLERY) -->
+<div id="ygtLiveCamModal">
+  <div style="padding:14px 16px;display:flex;justify-content:space-between;align-items:center;color:#fff;background:rgba(0,0,0,0.65);">
+    <strong style="font-size:0.9rem;">Canlı Kamera (Galeri Kapalı)</strong>
+    <button type="button" class="rp-btn sm" style="background:rgba(255,255,255,0.2);color:#fff;border:none;" onclick="ygtCloseCam()">Kapat</button>
+  </div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+    <video id="ygtLiveCamVideo" autoplay playsinline muted></video>
+    <div id="ygtLiveCamErr" style="display:none;color:#fff;text-align:center;padding:24px;max-width:340px;">Kameraya erişilemedi. Tarayıcı ayarlarından kamera iznini açın. Galeriden seçim kapalıdır.</div>
+  </div>
+  <div style="padding:20px 16px 32px;background:rgba(0,0,0,0.75);display:flex;justify-content:center;">
+    <button type="button" id="ygtCamShutter" onclick="ygtCaptureCam()" style="width:68px;height:68px;border-radius:50%;border:4px solid #fff;background:#d30303;cursor:pointer;" aria-label="Fotoğraf Çek"></button>
+  </div>
+</div>
+
+<!-- PHOTO VIEWER -->
+<div id="ygtPhotoView" onclick="this.classList.remove('open')">
+  <img id="ygtPhotoViewImg" src="" alt="Kanıt Fotoğrafı" />
+  <button type="button" class="rp-btn sm" onclick="document.getElementById('ygtPhotoView').classList.remove('open')">Kapat</button>
+</div>
+
+<!-- MANAGER LIVE POOL MODAL -->
+<div id="ygtPoolModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="ygt-pool-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong style="font-size:1rem;">Canlı Ekip Havuzu (Supabase)</strong>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="rp-btn sm" onclick="ygtRefreshManagerPool()">Yenile</button>
+        <button type="button" class="rp-btn sm" onclick="document.getElementById('ygtPoolModal').classList.remove('open')">Kapat</button>
+      </div>
+    </div>
+    <div id="ygtPoolBody" style="font-size:0.86rem;">Yükleniyor...</div>
+  </div>
+</div>
+
 <script id="ygtGateScript">
+const YGT_SB_CL_TEMPLATES = {
+  mon: {
+    acilis: [
+      { id: "mon_a_1", text: "ÖN BAHÇE GİYOTİN ÇERÇEVELERİ SİLİNDİ", highlight: "DIŞ KISIM" },
+      { id: "mon_a_2", text: "BAR SONU AHŞAP KUTU SÖKÜLÜP TEMİZLENDİ" },
+      { id: "mon_a_3", text: "BAR İÇİ DOLAP RADYATÖRLERİ TEMİZLENDİ" },
+      { id: "mon_a_4", text: "BAR İÇİ METAL AKSAMLAR SİLİNİP PARLATILDI" }
+    ],
+    kapanis: [
+      { id: "mon_k_1", text: "BAR ÜSTÜ LAMBALAR SİLİNDİ" },
+      { id: "mon_k_2", text: "BULAŞIK MAKİNESİ TEMİZLENDİ" },
+      { id: "mon_k_3", text: "ALT DEPO İÇ DIŞ TEMİZLENDİ", highlight: "DİFRİZLERİ" },
+      { id: "mon_k_4", text: "TEMİZLİK DOLABI TEMİZLENDİ DÜZENLENDİ" }
+    ]
+  },
+  tue: {
+    acilis: [
+      { id: "tue_a_1", text: "ÖN BAHÇE GİYOTİN ÇERÇEVELERİ SİLİNDİ", highlight: "İÇ KISIM" },
+      { id: "tue_a_2", text: "TABLOLAR VE ÇİÇEKLER SİLİNDİ" },
+      { id: "tue_a_3", text: "KAPI ÖNÜ AYAKLI BİLLBOARD SİLİNDİ" },
+      { id: "tue_a_4", text: "CEP DEPO SU ARITMA CİHAZI ALANI ÇEKİLDİ. SÜPÜRÜLÜP PASPASLANDI." },
+      { id: "tue_a_5", text: "BAR DOLAPLARI ÇEKİLDİ. SÜPÜRÜLÜP PASPASLANDI" }
+    ],
+    kapanis: [
+      { id: "tue_k_1", text: "SEDİR VE PRİZ ALANLARI SİLİNDİ", highlight: "ISLAK BEZ İLE PRİZ İÇLERİNE DOKUNULMAMALIDIR." },
+      { id: "tue_k_2", text: "ÇAYDANLIK, CEZVELER VE FİLTRE KAHVE POTLARI PULLYCAFF İLE TEMİZLENDİ" },
+      { id: "tue_k_3", text: "TÜM GRINDERLAR TABLET İLE TEMİZLENDİ" },
+      { id: "tue_k_4", text: "ŞEMSİYE DİREKLERİ VE ISITICILAR SİLİNDİ" }
+    ]
+  },
+  wed: {
+    acilis: [
+      { id: "wed_a_1", text: "ARKA BAHÇE GİYOTİN ÇERÇEVELERİ SİLİNDİ", highlight: "İÇ KISIM" },
+      { id: "wed_a_2", text: "ŞUBE ÖNÜ YIKANIP FIRÇALANDI" },
+      { id: "wed_a_3", text: "DUVAR APLİKLERİ SİLİNDİ" },
+      { id: "wed_a_4", text: "BAR İÇİ METAL AKSAMLAR SİLİNİP PARLATILDI" }
+    ],
+    kapanis: [
+      { id: "wed_k_1", text: "ALT DEPO İÇİ DÜZENLENDİ" },
+      { id: "wed_k_2", text: "TEMİZLİK DOLABI TEMİZLENDİ VE DÜZENLENDİ" },
+      { id: "wed_k_3", text: "MERCHANDISER FİNCANLARI YIKANDI" },
+      { id: "wed_k_4", text: "BAR DOLAP İÇLERİ DÜZENLENDİ" }
+    ]
+  },
+  thu: {
+    acilis: [
+      { id: "thu_a_1", text: "ARKA BAHÇE GİYOTİN ÇERÇEVELERİ SİLİNDİ", highlight: "DIŞ KISIM" },
+      { id: "thu_a_2", text: "KASA ÖNÜ BOŞALTILIP TEMİZLENDİ" },
+      { id: "thu_a_3", text: "SOFT DOLABI BOŞALTILIP DETAYLI TEMİZLENDİ" },
+      { id: "thu_a_4", text: "LA MARZACCO BARDAK IZGARASI SİLİNDİ" },
+      { id: "thu_a_5", text: "BAR DOLAPLARI ÇEKİLDİ ALTLARI SÜPÜRÜLÜP PASPASLANDI" }
+    ],
+    kapanis: [
+      { id: "thu_k_1", text: "BAR ÜSTÜ LAMBALAR SİLİNDİ" },
+      { id: "thu_k_2", text: "ŞEMSİYE VE ISITICILARI SİLİNDİ" },
+      { id: "thu_k_3", text: "BARDAKLAR VE FİNCANLAR ÇAMAŞIR SUYUNA BASILDI" },
+      { id: "thu_k_4", text: "ALT DEPO DİFRİZLERİ İÇ DIŞ TEMİZLENDİ" },
+      { id: "thu_k_5", text: "ALT DEPO ÖNÜ TEMİZLENDİ" }
+    ]
+  },
+  fri: {
+    acilis: [
+      { id: "fri_a_1", text: "ARKA BAHÇE GİYOTİN ÇERÇEVELERİ SİLİNDİ", highlight: "İÇ KISIM" },
+      { id: "fri_a_2", text: "TABLOLAR VE ÇİÇEKLER SİLİNDİ" },
+      { id: "fri_a_3", text: "KAPI ÖNÜ AYAKLI BİLLBOARD SİLİNDİ" },
+      { id: "fri_a_4", text: "CEP DEPO SU ARITMA CİHAZI ALANI ÇEKİLDİ. SÜPÜRÜLÜP PASPASLANDI." },
+      { id: "fri_a_5", text: "BAR DOLAP RADYATÖRLERİ TEMİZLENDİ" }
+    ],
+    kapanis: [
+      { id: "fri_k_1", text: "SEDİR VE PRİZ ALANLARI SİLİNDİ", highlight: "ISLAK BEZ İLE PRİZ İÇLERİNE DOKUNULMAMALIDIR" },
+      { id: "fri_k_2", text: "ÇAYDANLIK, CEZVELER VE FİLTRE KAHVE POTLARI PULLYCAFF İLE TEMİZLENDİ" },
+      { id: "fri_k_3", text: "BULAŞIK MAKİNESİ TEMİZLENDİ" },
+      { id: "fri_k_4", text: "BAR İÇİ METAL AKSAMLAR SİLİNİP PARLATILDI" },
+      { id: "fri_k_5", text: "MASALAR DETAYLI SİLİNDİ", highlight: "DOMESTOS VE SÜNGERLE" }
+    ]
+  },
+  sat: {
+    acilis: [
+      { id: "sat_a_1", text: "KASA ÖNÜ BOŞALTILIP TEMİZLENDİ" },
+      { id: "sat_a_2", text: "BAR DOLAP İÇLERİ DÜZENLENDİ" },
+      { id: "sat_a_3", text: "BAR İÇİ DOLAP FİTİLLERİ SİLİNDİ" },
+      { id: "sat_a_4", text: "BAR DOLAPLARI ÇEKİLDİ. ALTLARI SÜPÜRÜLÜP PASPASLANDI" }
+    ],
+    kapanis: [
+      { id: "sat_k_1", text: "REÇETE ALANLARI SÖKÜLÜP TEMİZLENDİ" },
+      { id: "sat_k_2", text: "BAR ARKA DUVAR SERAMİKLERİ DETAYLI SİLİNDİ" },
+      { id: "sat_k_3", text: "TEMİZLİK DOLABI TEMİZLENDİ VE DÜZENLENDİ" },
+      { id: "sat_k_4", text: "ARKA BAHÇE TAHTA ALAN SEDİRLERİ ÇEKİLDİ ALTLARI SÜPÜRÜLÜP PASPASLANDI" }
+    ]
+  },
+  sun: {
+    acilis: [
+      { id: "sun_a_1", text: "ÇÖP KOVALARI TEMİZLENDİ" },
+      { id: "sun_a_2", text: "ŞUBE ÖNÜ YIKANIP FIRÇALANDI" },
+      { id: "sun_a_3", text: "MERCHANDISER DETAYLI TEMİZLENDİ" },
+      { id: "sun_a_4", text: "BAR YANI CEP DEPO PALETİ KALDIRILIP ALTI SÜPÜRÜLDÜ VE PASPASLANDI" },
+      { id: "sun_a_5", text: "SOFT DOLABI BOŞALTILIP TEMİZLENDİ" }
+    ],
+    kapanis: [
+      { id: "sun_k_1", text: "GRINDER HAZNELERİ ÇIKARTILIP TEMİZLENDİ" },
+      { id: "sun_k_2", text: "TELEVİZYONLAR SİLİNDİ" },
+      { id: "sun_k_3", text: "BARDAKLAR VE FİNCANLAR ÇAMAŞIR SUYUNA BASILDI" },
+      { id: "sun_k_4", text: "ALT DEPO İÇİ TEMİZLENİP DÜZENLENDİ" }
+    ]
+  },
+  lobby: {
+    acilis: [
+      { id: "lob_a_1", text: "MASA AYAKLARI SICAK SU İLE SİLİNDİ", highlight: "ÖN BAHÇE" },
+      { id: "lob_a_2", text: "MASA AYAKLARI SICAK SU İLE SİLİNDİ", highlight: "LOBİ" },
+      { id: "lob_a_3", text: "MASA AYAKLARI SICAK SU İLE SİLİNDİ", highlight: "ARKA BAHÇE" },
+      { id: "lob_a_4", text: "MASA AYAKLARI SICAK SU İLE SİLİNDİ", highlight: "ARKA DIŞ BAHÇE" },
+      { id: "lob_a_5", text: "LOBİ CAMLARI KONTROL EDİLDİ LEKELER SİLİNDİ" },
+      { id: "lob_a_6", text: "MİNDERLER KONTROL EDİLDİ" },
+      { id: "lob_a_7", text: "SERVANTLAR SİLİNDİ" },
+      { id: "lob_a_8", text: "PORTY CİHAZI SİLİNDİ" },
+      { id: "lob_a_9", text: "MASALAR KONTROL EDİLDİ SALLANAN MASALAR DÜZELTİLDİ" }
+    ],
+    kapanis: [
+      { id: "lob_k_1", text: "MASALAR ÇEKİLDİ ALTLARI SÜPÜRÜLÜP PASPASLANDI", highlight: "ÖN BAHÇE" },
+      { id: "lob_k_2", text: "MASALAR ÇEKİLDİ ALTLARI SÜPÜRÜLÜP PASPASLANDI", highlight: "LOBİ" },
+      { id: "lob_k_3", text: "MASALAR ÇEKİLDİ ALTLARI SÜPÜRÜLÜP PASPASLANDI", highlight: "ARKA BAHÇE" },
+      { id: "lob_k_4", text: "MASALAR ÇEKİLDİ ALTLARI SÜPÜRÜLÜP PASPASLANDI", highlight: "ARKA DIŞ BAHÇE" },
+      { id: "lob_k_5", text: "KÖŞE ALANLAR KAYNAR SU İLE TEMİZLENDİ", highlight: "LOBİ" }
+    ]
+  },
+  proc: {
+    acilis: [
+      { id: "pro_a_1", text: "TÜM EKİPMANLAR AÇILDI - TÜM MAĞAZA IŞIKLARI AÇILDI - TELEVİZYONLAR AÇILDI - MAĞAZA MÜZİĞİ BİLGİSAYARDAN AÇILDI - POS MAKİNESİ FOTOĞRAFI ÇİZELGE TAKİP GRUBUNDA PAYLAŞILDI." },
+      { id: "pro_a_2", text: "TÜM PERSONEL KIYAFET DÜZENİNE UYGUN - İSİMLİKLER TAKILI - SAÇLAR TOPLANMIŞ - TIRNAK KONTROLÜ YAPILDI.", highlight: "KILIK KIYAFET DÜZENİNE UYMAYAN PERSONELLER MAĞAZA MÜDÜRÜNE BİLDİRİLECEK." },
+      { id: "pro_a_3", text: "VARDİYA YÖNETİCİSİ - ISITICILAR AÇILDI - BAHÇE ALANLARI HAVALANDIRILDI - TÜM MASALARIN SERVİSE UYGUN OLDUĞU KONTROL EDİLDİ. (MASALAR SALLANIYOR MU? - TÜM SANDALYELERDE MİNDER VAR MI?)" },
+      { id: "pro_a_4", text: "LA MARZACCO VE GRİNDERLER KALİBRE EDİLDİ. KULLANILAN KAHVE HASAR KIRIK DEFTERİNE İŞLENDİ." },
+      { id: "pro_a_5", text: "FİLTRE KAHVE POTLARI SEASONİNG İŞLEMİ YAPILDI. KULLANILAN KAHVE HASAR KIRIK DEFTERİNE İŞLENDİ." },
+      { id: "pro_a_6", text: "YENİ HASAR KIRIK SAYFASI AÇILDI. TÜM PERSONELLER İÇECEK ALDIĞI ANDA DEFTERE YAZIYOR." },
+      { id: "pro_a_7", text: "TÜM MASALAR SİLİNDİ. KÜLLÜK KOVASI BOŞALTILIP MASALARA DİZİLDİ." },
+      { id: "pro_a_8", text: "TÜM ALANLAR PASPASLANDI. VARDİYA YÖNETİCİSİ TARAFINDAN KONTROL EDİLDİ. PASPAS SUYU HAZIRLANIŞI:", highlight: "1,5 ORTA BARDAK YÜZEY TEMİZLEYİCİ ALDIĞI KADAR KAYNAR SU." },
+      { id: "pro_a_9", text: "GÜNLÜK BROWNİE VE COOKİELER ÇİZELGEYE GÖRE PİŞİRİLİP STANDA ALINDI. STANDIN TEMİZLİĞİ KONTROL EDİLDİ." },
+      { id: "pro_a_10", text: "BAR İÇİ BARDAK ALANLARI FULLENDİ. YEDEK STOKLARI KONTROL EDİLDİ. (PİPET - SLEEVE - KAPAK - TIKAÇ VB.)", highlight: "EKSİK İSE DEPODAN ÇEKİLDİ." },
+      { id: "pro_a_11", text: "LİMONATA VE ICE COFFEE STOKLARI GÜNCELLENDİ VE SKT KONTROLÜ YAPILDI.", highlight: "HAFTA İÇİ 5 SÜRAHİ, HAFTA SONU 7 SÜRAHİ" },
+      { id: "pro_a_12", text: "FİLTRE KAHVE YEDEKLERİ YAPILDI. - FİLTRE KAHVE YEDEK KUTULARI TEMİZLİĞİ KONTROL EDİLDİ." },
+      { id: "pro_a_13", text: "ŞURUP, BAR SOS, TOZLAR DOLU DURUMDA VE STOKLARI YETERLİ. ŞURUP ALANI - CONDİMENT ALANI - CONDİMENT KAPLARI TEMİZ DURUMDA.", highlight: "CONDİMENT KAPLARI HER GÜN TEMİZLENECEKTİR (YIKANACAKTIR)" },
+      { id: "pro_a_14", text: "TÜRK KAHVESİ ALANI TEMİZ DURUMDA VE TÜRK KAHVESİ KABI DOLU. YEDEK TÜRK KAHVESİ VE TÜRK KAHVESİ SUYU STOKLARI YETERLİ DURUMDA. BAR İÇİNE YETERİ KADAR TÜRK KAHVESİ SUYU DİZİLDİ." },
+      { id: "pro_a_15", text: "TÜM MASA AYAKLARI KONTROL EDİLDİ. KİRLİ OLANLAR PASPAS İLE SİLİNDİ. PORTY CİHAZI SİLİNDİ." },
+      { id: "pro_a_16", text: "KASA ÖNÜ GRAB'S ALANI DÜZENLENDİ VE STOKLARI FULLENDİ. GRAB'S YEDEKLERİ DOLABI DÜZENLENDİ.", highlight: "SKT'Sİ YAKLAŞAN ÜRÜN ÖN SIRAYA DİZİLDİ VE 1 AY'DAN AZ SKT'Sİ KALAN ÜRÜN SKT LİSTESİNE YAZILDI." },
+      { id: "pro_a_17", text: "TÜM SEDİRLER HİJYENİK TEMİZLİK ÜRÜNÜ İLE SİLİNDİ." },
+      { id: "pro_a_18", text: "MAĞAZA ÖNÜ SÜPÜRÜLDÜ. TÜM CAMLAR VE AYNALAR KONTROL EDİLDİ KİRLİ OLAN YERLER CAMSİL İLE SİLİNDİ." },
+      { id: "pro_a_19", text: "SOFT DOLABI DÜZENLENDİ VE STOKLARI FULLENDİ. CEP DEPO SOFT İÇECEK STOKLARI KONTROL EDİLDİ.", highlight: "EKSİK İSE DEPODAN ÇEKİLDİ, SKT'Sİ YAKLAŞAN ÜRÜN ÖN SIRAYA DİZİLDİ VE 1 AY'DAN AZ SKT'Sİ KALAN ÜRÜN SKT LİSTESİNE YAZILDI." },
+      { id: "pro_a_20", text: "YETERLİ BOZUK PARA MEVCUT." },
+      { id: "pro_a_21", text: "OFİS DÜZENLİ VE TEMİZ. OFİSTE KARTON VEYA ÇÖP BIRAKILMADI. PASPAS SULARI DEĞİŞTİRİLDİ. 1,5 ORTA BARDAK YÜZEY TEMİZLEYİCİ ALDIĞI KADAR KAYNAR SU.", highlight: "KİMSENİN KİŞİSEL EŞYASI OFİS MASASI VEYA RAFLARINDA DEĞİL." },
+      { id: "pro_a_22", text: "BAR İÇİ METAL DOLAPLAR HİJYENİK TEMİZLİK ÜRÜNÜ İLE TEMİZLENDİ VE PARLATILDI." },
+      { id: "pro_a_23", text: "VARDİYA YÖNETİCİSİ - HAFTALIK TEMİZLİK ÇİZELGESİ AÇILIŞ VARDİYASI GÖREVLERİ YAPILDI, VARDİYA YÖNETİCİSİ TARAFINDAN KONTROL EDİLDİ. DAİLYBOOK DOLDURULDU VE PAYLAŞILDI (BARİSTA)." },
+      { id: "pro_a_24", text: "VARDİYA YÖNETİCİSİ - KASA SAYILIP KAPANIŞ VARDİYASINA TESLİMİ YAPILDI. SÜT DOLABI İÇİ SİLİNDİ (BARİSTA)." }
+    ],
+    kapanis: [
+      { id: "pro_k_1", section: "PASTA", text: "PASTA DOLABI ÇİZELGEYE GÖRE YAPILDI." },
+      { id: "pro_k_2", section: "PASTA", text: "PASTA DOLABI CAMLARI", highlight: "DETAYLI SİLİNDİ." },
+      { id: "pro_k_3", section: "PASTA", text: "PASTA DOLABI SORUMLUSU TARAFINDAN TEMİZLENDİ", highlight: "KASA VE ETRAFI" },
+      { id: "pro_k_4", section: "PASTA", text: "GÜNLÜK COOKİE VE BROWNİE ÜRÜNLERİ +4 DOLABINA ALINDI." },
+      { id: "pro_k_5", section: "PASTA", text: "FIRIN İÇ FİLTRELERİ DAHİL, FIRIN KORUYUCU VE FIRIN TEMİZLEYİCİ ÜRÜNLERİ KULLANILARAK", highlight: "DETAYLI TEMİZLENDİ." },
+      { id: "pro_k_6", section: "PASTA", text: "HASAR KIRIK VE DAİLYBOOK DOLDURULDU." },
+      { id: "pro_k_7", section: "BAR ARKA TEZGAH", text: "BAR ARKA TEZGAH FİLTRE KAHVE ALANINDAN TÜRK KAHVESİ ALANINA KADAR TEMİZLENDİ.", highlight: "ALANLARIN DUVARLARI TEMİZ BEZ VE HİJYENİK TEMİZLİK ÜRÜNÜ KULLANILARAK TEMİZLENDİ." },
+      { id: "pro_k_8", section: "BAR ARKA TEZGAH", text: "BAR ARKA TEZGAH FIRINDAN TÜRK KAHVESİ ALANINA KADAR TEMİZLENDİ, CEZVE İÇLERİ SÜNGER İLE SİLİNDİ.", highlight: "ALANLARIN DUVARLARI TEMİZ BEZ VE HİJYENİK TEMİZLİK ÜRÜNÜ KULLANILARAK TEMİZLENDİ." },
+      { id: "pro_k_9", section: "BAR ÖN TEZGAH", text: "BAR ÖN TEZGAH TEMİZLENDİ. ALANDAKİ MAKİNELER DETAYLI TEMİZLENDİ.", highlight: "BAR SONUNDAN GRİNDER ALANINA KADAR" },
+      { id: "pro_k_10", section: "BAR ÖN TEZGAH", text: "LA MARZACCO PULLYCAFF İLE TEMİZLENİP KAPATILDI. PORTAFİLTRELER PULLYCAFFLI SUYA BASILDI.", highlight: "METAL ALANLARI PARLATILDI." },
+      { id: "pro_k_11", section: "BAR ÖN TEZGAH", text: "PİTCHERLAR - BUZ KOVALARI VE İÇİNDEKİ EKİPMANLAR PARLATILDI." },
+      { id: "pro_k_12", section: "DEPO", text: "DEPODAN ÇEKİLECEK ÜRÜNLER ERTESİ GÜN İÇİN LİSTE HALİNE GETİRİLDİ." },
+      { id: "pro_k_13", section: "DEPO", text: "YAZILAN ÜRÜNLER DEPODAN ÇEKİLDİ.", highlight: "PAKET MALZ., SÜT VE SU STOKLARI, ESPRESSO STOKLARI, KAHVE KATKI MALZ., TEMİZLİK MALZ." },
+      { id: "pro_k_14", section: "GENEL", text: "TÜM BULAŞIKLAR YIKANDI VE BULAŞIK MAKİNESİ UYGUN ŞEKİLDE KAPATILDI." },
+      { id: "pro_k_15", section: "GENEL", text: "BAR İÇİ METAL DOLAPLAR HİJYENİK TEMİZLİK ÜRÜNÜ İLE TEMİZLENDİ, PARLATILDI." },
+      { id: "pro_k_16", section: "GENEL", text: "BAR İÇİ ÇÖP KOVASI ALANLARI DETAYLI TEMİZLENDİ." },
+      { id: "pro_k_17", section: "GENEL", text: "OFİS DÜZENLİ VE TEMİZ. KİMSENİN KİŞİSEL EŞYASI OFİS MASASINDA VEYA RAFLARINDA DEĞİL. OFİSTE KARTON VEYA ÇÖP BIRAKILMADI." },
+      { id: "pro_k_18", section: "TUVALETLER", text: "TUVALETLER KAPANIŞ PROSEDÜRÜNE UYGUN KAPATILDI." },
+      { id: "pro_k_19", section: "TUVALETLER", text: "TUVALET ZEMİNİ PASPAS İLE TEMİZLENDİ.", highlight: "KORİDORU DAHİL" },
+      { id: "pro_k_20", section: "TUVALETLER", text: "AYNALAR DETAYLICA TEMİZLENDİ.", highlight: "KORİDOR AYNASI DAHİL" },
+      { id: "pro_k_21", section: "TUVALETLER", text: "TUVALET ÇÖPLERİ KONTROL EDİLDİ DOLUYSA ÇIKARTILDI." },
+      { id: "pro_k_22", section: "FARAŞ - PASPAS", text: "BAR İÇİ DOLAP ALTLARI DAHİL SÜPÜRÜLDÜ. (OFİS DAHİL)" },
+      { id: "pro_k_23", section: "FARAŞ - PASPAS", text: "BAR İÇİ DOLAP ALTLARI DAHİL PASPASLANDI. (OFİS DAHİL)" },
+      { id: "pro_k_24", section: "FARAŞ - PASPAS", text: "PASPAS SUYU DÖKÜLDÜ, ÇAMAŞIR SULU KAYNAR SUYUN İÇERİSİNE PASPAS BIRAKILDI." }
+    ]
+  }
+};
+const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDIYELIK","unit":"adet"},{"id":2002,"name":"BARDAK SIMIDI PARLAK DONUT","group":"HEDIYELIK","unit":"adet"},{"id":2003,"name":"FRENCH PRESS C4","group":"HEDIYELIK","unit":"adet"},{"id":2004,"name":"PENGUEN BARDAK 350ML","group":"HEDIYELIK","unit":"adet"},{"id":2005,"name":"PENGUEN BARDAK BONCUK KOLYE","group":"HEDIYELIK","unit":"adet"},{"id":2006,"name":"PENGUEN BARDAK TURUNCU CANTA","group":"HEDIYELIK","unit":"adet"},{"id":2007,"name":"PENGUEN BARDAK TURUNCU SAPKA","group":"HEDIYELIK","unit":"adet"},{"id":2008,"name":"TERMOS KARIBA SANTECO LACIVERT 500ML","group":"HEDIYELIK","unit":"adet"},{"id":2009,"name":"TERMOS KARIBA SANTECO PEMBE 500ML","group":"HEDIYELIK","unit":"adet"},{"id":2010,"name":"TERMOS KARIBA SANTECO SU YESILI 500ML","group":"HEDIYELIK","unit":"adet"},{"id":2011,"name":"TERMOS KARIBA SANTECO YESIL 500ML","group":"HEDIYELIK","unit":"adet"},{"id":2012,"name":"TERMOS KOTKA SANTECO BEYAZ 500ML","group":"HEDIYELIK","unit":"adet"},{"id":2013,"name":"TERMOS KTWO SANTECO BORDO 710ML","group":"HEDIYELIK","unit":"adet"},{"id":2014,"name":"GJC DEMLIK POSET SIYAH CAY 30 GR","group":"ICECEK / CAY","unit":"adet"},{"id":2015,"name":"MATCHA A GLORIA JEANS 250 GR","group":"ICECEK / CAY","unit":"adet"},{"id":2016,"name":"MATCHA TOZU PINK 250GR","group":"ICECEK / CAY","unit":"adet"},{"id":2017,"name":"SAINT MARTIN IHLAMUR CAY 125GR","group":"ICECEK / CAY","unit":"adet"},{"id":2018,"name":"SAINT MARTIN KUSBURNU CAY 250GR","group":"ICECEK / CAY","unit":"adet"},{"id":2019,"name":"SAINT MARTIN LIMON ZENCEFIL YESIL CAY 250GR","group":"ICECEK / CAY","unit":"adet"},{"id":2020,"name":"SAINT MARTIN PAPATYA CAY 125GR","group":"ICECEK / CAY","unit":"adet"},{"id":2021,"name":"BENORGANIC PORTAKAL SUYU 250ML","group":"ICECEK / SOFT ICECEK","unit":"adet"},{"id":2022,"name":"BENORGANIC PORTAKAL&NAR SUYU 250ML","group":"ICECEK / SOFT ICECEK","unit":"adet"},{"id":2023,"name":"BENORGANIC YESIL SEBZE SUYU 250ML","group":"ICECEK / SOFT ICECEK","unit":"adet"},{"id":2024,"name":"COLD BREW COFFEE 200ML","group":"ICECEK / SOFT ICECEK","unit":"adet"},{"id":2025,"name":"LAIMONFRESH KUTU 330 ML","group":"ICECEK / SOFT ICECEK","unit":"adet"},{"id":2026,"name":"LIMONATA EV YAPIMI 2L","group":"ICECEK / SOFT ICECEK","unit":"adet"},{"id":2027,"name":"ANTEP FISTIGI BAR SOS PROFESYONEL 1KG(750ML)","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2028,"name":"APPLE PIE MIX 700ML","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2029,"name":"BEYAZ CIKOLATA BAR SOS PROFESYONEL 1KG(750ML)","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2030,"name":"CHESTNUT MIX 700ML","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2031,"name":"CREAMY HOT COCOA 1KG","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2032,"name":"CREAMY WHITE COCOA 1KG","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2033,"name":"FREEZE DRIED LIME 200GR","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2034,"name":"FREEZE DRIED RASPBERRY 200GR","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2035,"name":"GJ BERRY HIBISCUS KONSANTRE KARISIM 2L","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2036,"name":"GJ COOL LIME KONSANTRE KARISIM 2L","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2037,"name":"GRASS(KUZU KULAGI) MIX 500ML","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2038,"name":"KARPUZ-CILEK BASE 750ML","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2039,"name":"KIT KAT MIX 400GR","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2040,"name":"MADAGASKAR VANILYA SOS 1KG(750 ML)","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2041,"name":"MANGO PUREE 1KG(750ML)","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2042,"name":"MANGO-PORTAKAL BASE 750ML","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2043,"name":"MIXEDBERRY PUREE 1KG(750ML)","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2044,"name":"ORGANIK ICILEBILIR CIKOLATA TOZU 20*10gr","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2045,"name":"PANETTONE SOS 900 GR (700ML)","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2046,"name":"PASSION FRUIT CHILLER PUREE 1KG(750ML)","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2047,"name":"RASPBERRY ACAI MIX 700ML","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2048,"name":"SIYAH CIKOLATA BAR SOS PROFESYONEL 1KG(750ML)","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2049,"name":"STRAWBERRY PUREE 1KG(750ML)","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2050,"name":"TARO AROMALI SOS 2,5KG","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2051,"name":"VANILYA BAR SOS PROFESYONEL 1KG(750ML)","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2052,"name":"VERRY VANILLA CHILLER 1KG*12","group":"ICECEK / SOSLAR VE PURELER","unit":"lt"},{"id":2053,"name":"FRUTTI EXTRA MANDALINA 250ML","group":"ICECEK / SU VE SODA","unit":"adet"},{"id":2054,"name":"FRUTTI EXTRA ORMAN MEYVELERI 250ML","group":"ICECEK / SU VE SODA","unit":"adet"},{"id":2055,"name":"FRUTTI EXTRA YESIL LIMON 250ML","group":"ICECEK / SU VE SODA","unit":"adet"},{"id":2056,"name":"SODA ULUDAG PREMIUM 250ML","group":"ICECEK / SU VE SODA","unit":"adet"},{"id":2057,"name":"SU ULUDAG 400ML","group":"ICECEK / SU VE SODA","unit":"adet"},{"id":2058,"name":"TURK KAHVESI YANI BARDAK SU 180 ML","group":"ICECEK / SU VE SODA","unit":"adet"},{"id":2059,"name":"TURK KAHVESI YANI SU 200ML","group":"ICECEK / SU VE SODA","unit":"adet"},{"id":2060,"name":"KREMA ICIM SEF","group":"ICECEK / SUT","unit":"adet"},{"id":2061,"name":"SUT BADEM NILKY 1LT","group":"ICECEK / SUT","unit":"adet"},{"id":2062,"name":"SUT LAKTOZSUZ","group":"ICECEK / SUT","unit":"adet"},{"id":2063,"name":"SUT LIGHT","group":"ICECEK / SUT","unit":"adet"},{"id":2064,"name":"SUT YARIM YAGLI","group":"ICECEK / SUT","unit":"adet"},{"id":2065,"name":"SUT YULAFLI 1LT","group":"ICECEK / SUT","unit":"adet"},{"id":2066,"name":"CAY BARDAGI LOGOLU","group":"ISLETME MALZEMELERI / GENEL ISLETME MALZEMELERI","unit":"adet"},{"id":2067,"name":"CAY TABAGI PORSELEN LOGOLU","group":"ISLETME MALZEMELERI / GENEL ISLETME MALZEMELERI","unit":"adet"},{"id":2068,"name":"KAHVE FINCANI ORTA SIYAH YENI PORSELEN LOGOLU","group":"ISLETME MALZEMELERI / GENEL ISLETME MALZEMELERI","unit":"adet"},{"id":2069,"name":"KAHVE FINCANI ORTA TURUNCU PORSELEN LOGOLU 6LI","group":"ISLETME MALZEMELERI / GENEL ISLETME MALZEMELERI","unit":"adet"},{"id":2070,"name":"KREMA SIFONU","group":"ISLETME MALZEMELERI / GENEL ISLETME MALZEMELERI","unit":"adet"},{"id":2071,"name":"KREMA SIFONU TUPU","group":"ISLETME MALZEMELERI / GENEL ISLETME MALZEMELERI","unit":"adet"},{"id":2072,"name":"MESRUBAT BARDAGI LOGOLU CASABLANCA 52703","group":"ISLETME MALZEMELERI / GENEL ISLETME MALZEMELERI","unit":"adet"},{"id":2073,"name":"MESRUBAT BARDAGI MINI LOGOSUZ CASABLANCA 52714","group":"ISLETME MALZEMELERI / GENEL ISLETME MALZEMELERI","unit":"adet"},{"id":2074,"name":"PASTA SUNUM TABAGI BEYAZ YENI 26,5X32,5","group":"ISLETME MALZEMELERI / GENEL ISLETME MALZEMELERI","unit":"adet"},{"id":2075,"name":"PASTA TABAGI 22CM PORSELEN","group":"ISLETME MALZEMELERI / GENEL ISLETME MALZEMELERI","unit":"adet"},{"id":2076,"name":"BARISTA PULYCAFF TEMIZLEME TOZU 900GR","group":"ISLETME MALZEMELERI / TEMIZLIK MALZEMELERI","unit":"adet"},{"id":2077,"name":"COP POSETI HANTAL BOY SIYAH 120X150CM*100","group":"ISLETME MALZEMELERI / TEMIZLIK MALZEMELERI","unit":"adet"},{"id":2078,"name":"COP POSETI JUMBO BOY 80X110CM*200","group":"ISLETME MALZEMELERI / TEMIZLIK MALZEMELERI","unit":"adet"},{"id":2079,"name":"COP POSETI MINI BOY 40X44CM*2000","group":"ISLETME MALZEMELERI / TEMIZLIK MALZEMELERI","unit":"adet"},{"id":2080,"name":"DISCOVER SPREY 320ML","group":"ISLETME MALZEMELERI / TEMIZLIK MALZEMELERI","unit":"adet"},{"id":2081,"name":"GRINDZ URNEX TEMIZLEME TABLETI 430GR","group":"ISLETME MALZEMELERI / TEMIZLIK MALZEMELERI","unit":"adet"},{"id":2082,"name":"KAYA TUZU 25KG","group":"ISLETME MALZEMELERI / TEMIZLIK MALZEMELERI","unit":"adet"},{"id":2083,"name":"MERMERSAHI TEMIZLIK BEZI (TULBENT) 45CMX90CM","group":"ISLETME MALZEMELERI / TEMIZLIK MALZEMELERI","unit":"adet"},{"id":2084,"name":"NEO EXPERT OVEN CLEANER (FIRIN TEMIZLEME ILACI)500ML","group":"ISLETME MALZEMELERI / TEMIZLIK MALZEMELERI","unit":"adet"},{"id":2085,"name":"NEO EXPERT OVEN PROTECTOR(FIRIN KORUYUCU ILACI)500ML","group":"ISLETME MALZEMELERI / TEMIZLIK MALZEMELERI","unit":"adet"},{"id":2086,"name":"GLORIOUS BLEND 250GR","group":"KAHVE / 250GR KAHVELER","unit":"adet"},{"id":2087,"name":"HAZELNUT FLAVORED FILTER COFFEE 250GR","group":"KAHVE / 250GR KAHVELER","unit":"adet"},{"id":2088,"name":"NEW YEAR BRAZIL ESPRESSO 250GR","group":"KAHVE / 250GR KAHVELER","unit":"adet"},{"id":2089,"name":"NEW YEAR BRAZIL FILTER 250GR","group":"KAHVE / 250GR KAHVELER","unit":"adet"},{"id":2090,"name":"SPECIAL ESPRESSO BLEND 250GR","group":"KAHVE / 250GR KAHVELER","unit":"adet"},{"id":2091,"name":"SUMMER CELEBRATION SINGLE 250GR","group":"KAHVE / 250GR KAHVELER","unit":"adet"},{"id":2092,"name":"SUMMER ESPRESSO BLEND 250GR","group":"KAHVE / 250GR KAHVELER","unit":"adet"},{"id":2093,"name":"SUMMER FILTRE BLEND 250GR","group":"KAHVE / 250GR KAHVELER","unit":"adet"},{"id":2094,"name":"VANILLA FLAVORED FILTER COFFEE 250GR","group":"KAHVE / 250GR KAHVELER","unit":"adet"},{"id":2095,"name":"BLONDE ESPRESSO BLEND 1KG","group":"KAHVE / CEKIRDEK KAHVE","unit":"adet"},{"id":2096,"name":"GLORIOUS BLEND 1KG","group":"KAHVE / CEKIRDEK KAHVE","unit":"adet"},{"id":2097,"name":"SPECIAL ESPRESSO BLEND 1KG","group":"KAHVE / CEKIRDEK KAHVE","unit":"adet"},{"id":2098,"name":"CARAMEL ( KARAMEL ) SUGAR FREE SYRUP 700ML","group":"KAHVE / SURUPLAR","unit":"lt"},{"id":2099,"name":"CARAMEL ( KARAMEL ) SYRUP 700ML","group":"KAHVE / SURUPLAR","unit":"lt"},{"id":2100,"name":"COCONUT ( HINDISTAN CEVIZI ) SYRUP 700ML","group":"KAHVE / SURUPLAR","unit":"lt"},{"id":2101,"name":"HAZELNUT ( FINDIK ) SYRUP 700ML","group":"KAHVE / SURUPLAR","unit":"lt"},{"id":2102,"name":"IRISH CREME SYRUP 700ML","group":"KAHVE / SURUPLAR","unit":"lt"},{"id":2103,"name":"MACADAMIA NUT SYRUP 700ML","group":"KAHVE / SURUPLAR","unit":"lt"},{"id":2104,"name":"PEPPERMINT (NANE) SYRUP 700ML","group":"KAHVE / SURUPLAR","unit":"lt"},{"id":2105,"name":"PUMPKIN (BALKABAGI) SYRUP 700 ML","group":"KAHVE / SURUPLAR","unit":"lt"},{"id":2106,"name":"STRAWBERRY (CILEK) SYRUP 700ML","group":"KAHVE / SURUPLAR","unit":"lt"},{"id":2107,"name":"VANILLA SUGAR FREE SYRUP 700ML","group":"KAHVE / SURUPLAR","unit":"lt"},{"id":2108,"name":"VANILLA SYRUP 700ML","group":"KAHVE / SURUPLAR","unit":"lt"},{"id":2109,"name":"TURK KAHVESI 100GR","group":"KAHVE / TURK KAHVESI","unit":"adet"},{"id":2110,"name":"TURK KAHVESI 500GR","group":"KAHVE / TURK KAHVESI","unit":"adet"},{"id":2111,"name":"BEAUTY MATCHA SLEEVE","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2112,"name":"DONDURMA KABI 200CC","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2113,"name":"DONDURMA KASIGI BEYAZ","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2114,"name":"DOYPACK BONCUK ASKI 10LU","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2115,"name":"DOYPACK TURUNCU SATEN ASKI 10LU","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2116,"name":"FILTRE KAGIDI 250MM KASE","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2117,"name":"GJ BASKILI TURUNCU DONDURMA KABI 100CC","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2118,"name":"GJ LOGOLU COOKIE KESE KAGIDI","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2119,"name":"IKILI BARDAK TASIYICI 2ADET","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2120,"name":"JAVA JACKET KUCUK BARDAK ICIN","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2121,"name":"JAVA JACKET ORTA-BUYUK BARDAKLAR ICIN","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2122,"name":"KAGIT HAVLU HAREKETLI 70M","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2123,"name":"KAPSUL ( LOKUM ICIN ) 3000 ADET","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2124,"name":"KARISTIRICI PLASTIK STANDART TURUNCU LOGOLU","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2125,"name":"Kutu TURUNCU ROLL KRUVASAN 500 ADET","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2126,"name":"NAPKINS (PECETE)","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2127,"name":"PIPET BASKILI FROZEN TURUNCU JELATINLI 7,5MM/24CM","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2128,"name":"PIPET KAGIT TURUNCU 20CM","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2129,"name":"SELEFON JELATINI PASTA ICIN 5X33","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2130,"name":"SULFIT TORBA PENCERELI","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2131,"name":"TEKCEK PECETE","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2132,"name":"YEMEK SETI PLASTIK 2LI SET","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2133,"name":"YEMEK SETI PLASTIK 3LU SET","group":"SARF MALZEMELER / GENEL SARF MALZEMELERI","unit":"adet"},{"id":2134,"name":"ANTIBAKTERIYEL EL YIKAMA URUNU M102 5LT","group":"SARF MALZEMELER / KIMYASAL TEMIZLIK URUNLERI","unit":"adet"},{"id":2135,"name":"ASIDIK BANYO TEMIZLIK URUNU M209 750ML","group":"SARF MALZEMELER / KIMYASAL TEMIZLIK URUNLERI","unit":"adet"},{"id":2136,"name":"BULASIK MAKINA DETERJANI M342 20LT","group":"SARF MALZEMELER / KIMYASAL TEMIZLIK URUNLERI","unit":"adet"},{"id":2137,"name":"BULASIK MAKINA KIREC COZUCUSU M304 5LT","group":"SARF MALZEMELER / KIMYASAL TEMIZLIK URUNLERI","unit":"adet"},{"id":2138,"name":"BULASIK MAKINA PARLATICI M343 20LT","group":"SARF MALZEMELER / KIMYASAL TEMIZLIK URUNLERI","unit":"adet"},{"id":2139,"name":"CAMASIR SUYU OPTIMA LAVO M625 5LT","group":"SARF MALZEMELER / KIMYASAL TEMIZLIK URUNLERI","unit":"adet"},{"id":2140,"name":"ELDE YIKAMA BULASIK DETERJANI M315 5LT","group":"SARF MALZEMELER / KIMYASAL TEMIZLIK URUNLERI","unit":"adet"},{"id":2141,"name":"GENEL TEM.MAD.YER VE YUZEY FLORA 5 LT","group":"SARF MALZEMELER / KIMYASAL TEMIZLIK URUNLERI","unit":"adet"},{"id":2142,"name":"HIJYENIK TEMIZLIK URUNU M273 5LT","group":"SARF MALZEMELER / KIMYASAL TEMIZLIK URUNLERI","unit":"adet"},{"id":2143,"name":"M105 ALKOL BAZLI EL DEZENFEKTANI 5LT","group":"SARF MALZEMELER / KIMYASAL TEMIZLIK URUNLERI","unit":"adet"},{"id":2144,"name":"SIVI ON DALDIRMA URUNU M312 5LT","group":"SARF MALZEMELER / KIMYASAL TEMIZLIK URUNLERI","unit":"adet"},{"id":2145,"name":"WC TEMIZLEME URUNU 1LT","group":"SARF MALZEMELER / KIMYASAL TEMIZLIK URUNLERI","unit":"adet"},{"id":2146,"name":"YAG COZUCU M325 750 ML","group":"SARF MALZEMELER / KIMYASAL TEMIZLIK URUNLERI","unit":"adet"},{"id":2147,"name":"DAILY BOOK KITABI VERSIYON 3","group":"SARF MALZEMELER / KIRTASIYE MALZEMELERI","unit":"adet"},{"id":2148,"name":"CUP COLD 16 OZ RG","group":"SARF MALZEMELER / LOGOLU BARDAKLAR","unit":"adet"},{"id":2149,"name":"CUP COLD 18 OZ LG","group":"SARF MALZEMELER / LOGOLU BARDAKLAR","unit":"adet"},{"id":2150,"name":"CUP HOT 12 OZ RG DOUBLE WALL NEW YEAR","group":"SARF MALZEMELER / LOGOLU BARDAKLAR","unit":"adet"},{"id":2151,"name":"CUP HOT 12 OZ RG DOUBLE WALL TURUNCU 500 ADET","group":"SARF MALZEMELER / LOGOLU BARDAKLAR","unit":"adet"},{"id":2152,"name":"CUP HOT 16 OZ LG DOUBLE WALL","group":"SARF MALZEMELER / LOGOLU BARDAKLAR","unit":"adet"},{"id":2153,"name":"CUP HOT 9 OZ SM","group":"SARF MALZEMELER / LOGOLU BARDAKLAR","unit":"adet"},{"id":2154,"name":"LID COLD 12/16/18 OZ SM/RG/LG","group":"SARF MALZEMELER / LOGOLU BARDAKLAR","unit":"adet"},{"id":2155,"name":"LID COLD EMZIKLI 12/16/18 OZ SM/RG/LG","group":"SARF MALZEMELER / LOGOLU BARDAKLAR","unit":"adet"},{"id":2156,"name":"LID HOT 12/14/16 OZ RG/LG","group":"SARF MALZEMELER / LOGOLU BARDAKLAR","unit":"adet"},{"id":2157,"name":"LID HOT 8/9 OZ SM","group":"SARF MALZEMELER / LOGOLU BARDAKLAR","unit":"adet"},{"id":2158,"name":"PICCOLO PAPER CUP 4 OZ","group":"SARF MALZEMELER / LOGOLU BARDAKLAR","unit":"adet"},{"id":2159,"name":"CHEESECAKE ANTEP FISTIKLI MINI","group":"YIYECEK / CHEESECAKE","unit":"adet"},{"id":2160,"name":"CHEESECAKE FRAMBUAZLI YENI 150GR","group":"YIYECEK / CHEESECAKE","unit":"adet"},{"id":2161,"name":"CHEESECAKE LIMONLU YENI 150GR","group":"YIYECEK / CHEESECAKE","unit":"adet"},{"id":2162,"name":"CHEESECAKE LOTUS MINI","group":"YIYECEK / CHEESECAKE","unit":"adet"},{"id":2163,"name":"CHEESECAKE MANGO COCONUT MINI","group":"YIYECEK / CHEESECAKE","unit":"adet"},{"id":2164,"name":"CHEESECAKE MONO MANGOLU","group":"YIYECEK / CHEESECAKE","unit":"adet"},{"id":2165,"name":"CHEESECAKE MONO YABAN MERSINLI","group":"YIYECEK / CHEESECAKE","unit":"adet"},{"id":2166,"name":"CHEESECAKE SAN SEBASTIAN 140GR","group":"YIYECEK / CHEESECAKE","unit":"adet"},{"id":2167,"name":"DONDURMA VANILYA","group":"YIYECEK / DONDURMALAR","unit":"adet"},{"id":2168,"name":"MB DONDURMA CIKOLATALI (KG)","group":"YIYECEK / DONDURMALAR","unit":"adet"},{"id":2169,"name":"MB DONDURMA KAVUNLU (KG)","group":"YIYECEK / DONDURMALAR","unit":"adet"},{"id":2170,"name":"MB DONDURMA SADE (KG)","group":"YIYECEK / DONDURMALAR","unit":"adet"},{"id":2171,"name":"CHOCOLATE BROWNIE PROTEIN BAR","group":"YIYECEK / GRABNS GO","unit":"adet"},{"id":2172,"name":"COLLAGEN BAR 30GR","group":"YIYECEK / GRABNS GO","unit":"adet"},{"id":2173,"name":"FINDIKLI SUTLU BEYOGLU CIKOLATASI 27GR","group":"YIYECEK / GRABNS GO","unit":"adet"},{"id":2174,"name":"FREEZE DRIED YABAN MERSINI BUTUN 200GR","group":"YIYECEK / GRABNS GO","unit":"adet"},{"id":2175,"name":"GJC GLUTENSIZ ACIBADEM","group":"YIYECEK / GRABNS GO","unit":"adet"},{"id":2176,"name":"GJC GLUTENSIZ BARDAK HASHASLI TUZLU","group":"YIYECEK / GRABNS GO","unit":"adet"},{"id":2177,"name":"GLORIA JEANS CARAMEL WAFFLE 72GR","group":"YIYECEK / GRABNS GO","unit":"adet"},{"id":2178,"name":"KURUYEMIS CIG KARISIK 50GR","group":"YIYECEK / GRABNS GO","unit":"adet"},{"id":2179,"name":"LEMON CHEESECAKE PROTEIN BAR","group":"YIYECEK / GRABNS GO","unit":"adet"},{"id":2180,"name":"MABEL SAKIZ","group":"YIYECEK / GRABNS GO","unit":"adet"},{"id":2181,"name":"ORIJINAL PATATES CEREZ 75GR","group":"YIYECEK / GRABNS GO","unit":"adet"},{"id":2182,"name":"CHOCOLATE SPRINGLES 1KG","group":"YIYECEK / PASTANE MALZEMELERI","unit":"adet"},{"id":2183,"name":"COCO STAR HINDISTAN CEVIZLI 28GR*24","group":"YIYECEK / PASTANE MALZEMELERI","unit":"adet"},{"id":2184,"name":"DYNAVIT DIAMOND COLLAGEN PRO SASE","group":"YIYECEK / PASTANE MALZEMELERI","unit":"adet"},{"id":2185,"name":"LOTUS BISCOFF KREMA 1,6KG","group":"YIYECEK / PASTANE MALZEMELERI","unit":"adet"},{"id":2186,"name":"LOTUS KIRINTISI 750GR","group":"YIYECEK / PASTANE MALZEMELERI","unit":"adet"},{"id":2187,"name":"MCV SUTLU OREO BISKUVI 90GR","group":"YIYECEK / PASTANE MALZEMELERI","unit":"adet"},{"id":2188,"name":"PASTA CARAMEL SOSU 750GR","group":"YIYECEK / PASTANE MALZEMELERI","unit":"adet"},{"id":2189,"name":"PASTA CIKOLATA SOSU 750GR","group":"YIYECEK / PASTANE MALZEMELERI","unit":"adet"},{"id":2190,"name":"SEKER POSET BEYAZ 3GR","group":"YIYECEK / PASTANE MALZEMELERI","unit":"adet"},{"id":2191,"name":"SEKER POSET ESMER 3GR","group":"YIYECEK / PASTANE MALZEMELERI","unit":"adet"},{"id":2192,"name":"SEKER POSET LIGHT TEKLI (STICK)","group":"YIYECEK / PASTANE MALZEMELERI","unit":"adet"},{"id":2193,"name":"SIGNATURE CHAI POWDER 1KG*12","group":"YIYECEK / PASTANE MALZEMELERI","unit":"adet"},{"id":2194,"name":"TARCIN TOZ 250GR","group":"YIYECEK / PASTANE MALZEMELERI","unit":"adet"},{"id":2195,"name":"ANTEP FISTIKLI KADAYIFLI PANNA COTTA 125GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2196,"name":"BERLINER VANILYALI 80GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2197,"name":"BITE CIKOLATALI 25GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2198,"name":"BITE FRAMBUAZLI 25GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2199,"name":"BROWNIE BITTER TEREYAGLI GLUTENSIZ 45GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2200,"name":"CAKE POPS","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2201,"name":"CAY YANI KURABIYE","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2202,"name":"CIKOLATA SOS SAN SEBASTIAN 900GR 6LI","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2203,"name":"KEK CELEBRATION GOKKUSAGI PASTA 155GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2204,"name":"KEK KREMALI HAVUCLU","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2205,"name":"KEK MARBLE KAKAOLU 85GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2206,"name":"KRUVASAN CIKOLATA 85GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2207,"name":"KRUVASAN NEWYORK SUTLU CIKOLATA 160GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2208,"name":"KRUVASAN TEREYAGLI 90GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2209,"name":"KURABIYE COREKOTLU TUZLU COOKIE 80GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2210,"name":"LOKUM GULLU 7GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2211,"name":"MB CHOCOLATE CHIP COOKIE 95GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2212,"name":"MB RED VELVET COOKIE 95GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2213,"name":"MB TRIPLE CHOCOLATE COOKIE 95GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2214,"name":"MB WHITE CHOCOLATE BROWNIE 125GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2215,"name":"MUFFIN CIKOLATALI 100GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2216,"name":"PARFE YABAN MERSINLI 160GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2217,"name":"PASTA BELCIKA CIKOLATALI 145GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2218,"name":"PASTA MOZAIK 100GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2219,"name":"PASTA ORMANMEYVELI 110GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2220,"name":"PASTA YABAN MERSINLI 250GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2221,"name":"POGACA COREKOTLU TAHILLI 90GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2222,"name":"POGACA EV KIYMALI 75GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2223,"name":"TIRAMISU SAWYER 130 GR","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2224,"name":"YILBAŞI HURMA BITE'S","group":"YIYECEK / PASTANE URUNLERI","unit":"adet"},{"id":2225,"name":"EKMEK USTU PEYNIRLI 95GR","group":"YIYECEK / SANDVIC VE TOSTLAR","unit":"adet"},{"id":2226,"name":"EKMEK USTU SEBZELI 85GR","group":"YIYECEK / SANDVIC VE TOSTLAR","unit":"adet"},{"id":2227,"name":"SANDVIC 3 PEYNIRLI BAGEL 130GR","group":"YIYECEK / SANDVIC VE TOSTLAR","unit":"adet"},{"id":2228,"name":"SANDVIC ARTIZAN JAMBON CHEDDAR 195GR","group":"YIYECEK / SANDVIC VE TOSTLAR","unit":"adet"},{"id":2229,"name":"SANDVIC CIABATTA GURME CITIR TAVUK 250GR","group":"YIYECEK / SANDVIC VE TOSTLAR","unit":"adet"},{"id":2230,"name":"SANDVIC PEYNIRLI SEBZELI CLUP","group":"YIYECEK / SANDVIC VE TOSTLAR","unit":"adet"},{"id":2231,"name":"TOST AYVALIK SOSLU 200GR","group":"YIYECEK / SANDVIC VE TOSTLAR","unit":"adet"},{"id":2232,"name":"TOSTIE DANA JAMBON CHEDDAR 210GR","group":"YIYECEK / SANDVIC VE TOSTLAR","unit":"adet"},{"id":2233,"name":"TOSTIE SOSLU BOL PEYNIRLI 185GR","group":"YIYECEK / SANDVIC VE TOSTLAR","unit":"adet"}];
 (function () {
-  var AUTH_KEY = "ygt_ops_auth_v1";
-  var USER_HASH = "750a2e844a91114a8c98e5374a3259bca05a9e6006136a570d14507306a3b7b8";
-  var PASS_HASH = "6032ca7be51d12f2f52c8c275242ace04415b37262ff3b7774b2d04b39c2bcd7";
+  var SB_URL = "https://gvoaygzcpxxsmbokvgxu.supabase.co";
+  var SB_ANON_KEY = "sb_publishable_JOyJH3JUsYNZvIQQ77oOgw_mrOhFtBR";
+  var sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SB_URL, SB_ANON_KEY) : null;
+
+  var currentProfile = null;
+  var rpDay = "mon", rpShift = "acilis";
+  var rpDmgPhotoBlob = null, rpDmgPhotoPreview = null;
+  var camStream = null, camTarget = null;
+  var DAYS = [{k:"mon",l:"Pzt"},{k:"tue",l:"Sal"},{k:"wed",l:"Çar"},{k:"thu",l:"Per"},{k:"fri",l:"Cum"},{k:"sat",l:"Cmt"},{k:"sun",l:"Paz"}];
+  var SHIFTS = [{k:"acilis",l:"Açılış"},{k:"ara",l:"Ara"},{k:"kapanis",l:"Kapanış"}];
+  var CASH_F = ["all","gsts","100","50","20","10","5","kredi","karekod","mobil","ticket","multinet","sodexo","setcard","metropol","trendyol","yemek","masraf","micros"];
 
   var lpDict = {
     tr: {
-      nav_overview: "Genel Bakış",
-      nav_scope: "Kapsam",
-      nav_process: "Gelişim Süreci",
-      btn_login: "Giriş Yap",
-      badge_status: "Geliştirme Aşamasında • Aktif Operasyonlarda Test Ediliyor",
-      hero_title: 'Perakende ve mağaza operasyonları için <span class="ygt-lp-accent">merkezi yönetim</span> uygulaması.',
-      hero_desc: "YGT OPS, günlük mağaza süreçlerini tek bir standartta toplamak ve operasyonel verimliliği artırmak amacıyla geliştirilen mobil öncelikli bir yönetim uygulamasıdır.",
-      sk1: "Platform", sv1: "Mobil Öncelikli Web",
-      sk2: "Sektör", sv2: "Perakende & Mağaza",
-      sk3: "Durum", sv3: "Aktif Test Sürecinde",
-      sc_title: "Proje Kartı", sc_pill: "Testte",
-      mk1: "Odak Alanı", mv1: "Operasyon & Takip",
-      mk2: "Tasarım Yaklaşımı", mv2: "Hızlı ve Sade Arayüz",
-      mk3: "Erişim", mv3: "Yetkili Kullanıcı Girişi",
-      privacy_note: "Modül detayları geliştirme sürecinde gizli tutulmaktadır.",
-      scope_kicker: "Proje Kapsamı",
-      scope_title: "Temel hedefler ve operasyonel yaklaşım",
-      scope_desc: "Mağaza içi günlük süreçlerde standart oluşturmak ve zaman kaybını en aza indirmek üzere yapılandırılmıştır.",
-      c1_title: "Operasyonel Bütünlük",
-      c1_desc: "Farklı kanallara dağılan günlük kontrol, planlama ve takip süreçlerini tek bir yönetim yapısında birleştirir.",
-      c2_title: "Ekip Koordinasyonu",
-      c2_desc: "Sorumluluk dağılımını netleştirerek vardiya geçişlerinde ve günlük iş paylaşımında düzen sağlar.",
-      c3_title: "Raporlama Standardı",
-      c3_desc: "Yönetim kararlarını destekleyen, okunaklı ve düzenli özet çıktılara odaklanan bir yapı sunar.",
-      proc_kicker: "Gelişim Süreci",
-      proc_title: "Proje aşamaları ve mevcut durum",
-      proc_desc: "Uygulama planlı bir geliştirme takvimi doğrultusunda aktif saha verileriyle iyileştirilmektedir.",
-      p1_badge: "Tamamlandı", p1_title: "Analiz ve Çekirdek Yapı",
-      p1_desc: "Operasyonel ihtiyaçların belirlenmesi, bilgi mimarisinin oluşturulması ve ilk çalışan sürümün hazırlanması.",
-      p2_badge: "Mevcut Aşama", p2_title: "Geliştirme ve Saha Testi",
-      p2_desc: "Aktif operasyonlarda kullanım, performans gözlemleri ve geri bildirimlere bağlı iyileştirmelerin uygulanması.",
-      p3_badge: "Planlanan", p3_title: "Kapsam Genişletme",
-      p3_desc: "Test sürecinin tamamlanmasının ardından altyapının güçlendirilmesi ve ileri aşama geliştirmelere geçilmesi.",
-      footer_sub: "Operasyon Yönetim Projesi",
-      footer_note: "© 2026 YGT OPS • Geliştirme ve aktif test sürecindedir.",
-      lg_title: "Giriş Yap",
-      lg_sub: "Uygulamaya erişmek için kullanıcı adı ve parolanızı girin.",
-      lg_user: "Kullanıcı Adı", lg_pass: "Parola",
-      lg_rem: "Bu cihazda oturumu açık tut",
-      lg_submit: "Giriş Yap",
-      lg_err: "Kullanıcı adı veya parola hatalı."
+      nav_overview:"Genel Bakış", nav_scope:"Kapsam", nav_process:"Gelişim Süreci", btn_login:"Giriş Yap",
+      badge_status:"Geliştirme Aşamasında • Aktif Operasyonlarda Test Ediliyor",
+      hero_title:'Perakende ve mağaza operasyonları için <span class="ygt-lp-accent">merkezi yönetim</span> uygulaması.',
+      hero_desc:"YGT OPS, günlük mağaza süreçlerini tek bir standartta toplamak ve operasyonel verimliliği artırmak amacıyla geliştirilen mobil öncelikli bir yönetim uygulamasıdır.",
+      sk1:"Platform", sv1:"Mobil Öncelikli Web", sk2:"Sektör", sv2:"Perakende & Mağaza", sk3:"Durum", sv3:"Aktif Test Sürecinde",
+      sc_title:"Proje Kartı", sc_pill:"Testte", mk1:"Odak Alanı", mv1:"Operasyon & Takip", mk2:"Tasarım Yaklaşımı", mv2:"Hızlı ve Sade Arayüz", mk3:"Erişim", mv3:"Yetkili Kullanıcı Girişi",
+      privacy_note:"Modül detayları geliştirme sürecinde gizli tutulmaktadır.",
+      scope_kicker:"Proje Kapsamı", scope_title:"Temel hedefler ve operasyonel yaklaşım", scope_desc:"Mağaza içi günlük süreçlerde standart oluşturmak ve zaman kaybını en aza indirmek üzere yapılandırılmıştır.",
+      c1_title:"Operasyonel Bütünlük", c1_desc:"Farklı kanallara dağılan günlük kontrol, planlama ve takip süreçlerini tek bir yönetim yapısında birleştirir.",
+      c2_title:"Ekip Koordinasyonu", c2_desc:"Sorumluluk dağılımını netleştirerek vardiya geçişlerinde ve günlük iş paylaşımında düzen sağlar.",
+      c3_title:"Raporlama Standardı", c3_desc:"Yönetim kararlarını destekleyen, okunaklı ve düzenli özet çıktılara odaklanan bir yapı sunar.",
+      proc_kicker:"Gelişim Süreci", proc_title:"Proje aşamaları ve mevcut durum", proc_desc:"Uygulama planlı bir geliştirme takvimi doğrultusunda aktif saha verileriyle iyileştirilmektedir.",
+      p1_badge:"Tamamlandı", p1_title:"Analiz ve Çekirdek Yapı", p1_desc:"Operasyonel ihtiyaçların belirlenmesi, bilgi mimarisinin oluşturulması ve ilk çalışan sürümün hazırlanması.",
+      p2_badge:"Mevcut Aşama", p2_title:"Geliştirme ve Saha Testi", p2_desc:"Aktif operasyonlarda kullanım, performans gözlemleri ve geri bildirimlere bağlı iyileştirmelerin uygulanması.",
+      p3_badge:"Planlanan", p3_title:"Kapsam Genişletme", p3_desc:"Test sürecinin tamamlanmasının ardından altyapının güçlendirilmesi ve ileri aşama geliştirmelere geçilmesi.",
+      footer_sub:"Operasyon Yönetim Projesi", footer_note:"© 2026 YGT OPS • Geliştirme ve aktif test sürecindedir.",
+      lg_title:"Giriş Yap", lg_sub:"Uygulamaya erişmek için kullanıcı adı ve parolanızı girin.",
+      lg_user:"Kullanıcı Adı", lg_pass:"Parola", lg_rem:"Bu cihazda oturumu açık tut", lg_submit:"Giriş Yap",
+      lg_err:"Kullanıcı adı veya parola hatalı."
     },
     en: {
-      nav_overview: "Overview",
-      nav_scope: "Scope",
-      nav_process: "Progress",
-      btn_login: "Sign In",
-      badge_status: "In Development • Tested in Active Operations",
-      hero_title: 'A <span class="ygt-lp-accent">central management</span> application for retail and store operations.',
-      hero_desc: "YGT OPS is a mobile-first management application developed to standardize daily store workflows and improve operational efficiency.",
-      sk1: "Platform", sv1: "Mobile-First Web",
-      sk2: "Sector", sv2: "Retail & Store Ops",
-      sk3: "Status", sv3: "Active Field Testing",
-      sc_title: "Project Card", sc_pill: "Testing",
-      mk1: "Focus Area", mv1: "Operations & Tracking",
-      mk2: "Design Approach", mv2: "Fast & Clean Interface",
-      mk3: "Access", mv3: "Authorized Login",
-      privacy_note: "Module details remain private during active development.",
-      scope_kicker: "Project Scope",
-      scope_title: "Core objectives and operational approach",
-      scope_desc: "Structured to bring consistency to daily store workflows and minimize operational time loss.",
-      c1_title: "Operational Integrity",
-      c1_desc: "Consolidates daily checks, planning, and tracking routines previously spread across separate channels into one structure.",
-      c2_title: "Team Coordination",
-      c2_desc: "Clarifies role responsibilities to maintain order across shift handovers and daily task allocation.",
-      c3_title: "Reporting Standard",
-      c3_desc: "Focuses on clear, consistent summary outputs designed to support timely management decisions.",
-      proc_kicker: "Development Process",
-      proc_title: "Project milestones and current stage",
-      proc_desc: "The application is continuously refined through active operational feedback on a structured roadmap.",
-      p1_badge: "Completed", p1_title: "Analysis & Core Structure",
-      p1_desc: "Defining operational requirements, establishing information architecture, and delivering the first working version.",
-      p2_badge: "Current Stage", p2_title: "Development & Field Testing",
-      p2_desc: "Usage in active operations, performance evaluation, and iterative refinements based on real feedback.",
-      p3_badge: "Planned", p3_title: "Scope Expansion",
-      p3_desc: "Strengthening infrastructure and moving into advanced development phases after field testing concludes.",
-      footer_sub: "Operations Management Project",
-      footer_note: "© 2026 YGT OPS • Under development and active testing.",
-      lg_title: "Sign In",
-      lg_sub: "Enter your username and password to access the application.",
-      lg_user: "Username", lg_pass: "Password",
-      lg_rem: "Keep me signed in on this device",
-      lg_submit: "Sign In",
-      lg_err: "Invalid username or password."
+      nav_overview:"Overview", nav_scope:"Scope", nav_process:"Progress", btn_login:"Sign In",
+      badge_status:"In Development • Tested in Active Operations",
+      hero_title:'A <span class="ygt-lp-accent">central management</span> application for retail and store operations.',
+      hero_desc:"YGT OPS is a mobile-first management application developed to standardize daily store workflows and improve operational efficiency.",
+      sk1:"Platform", sv1:"Mobile-First Web", sk2:"Sector", sv2:"Retail & Store Ops", sk3:"Status", sv3:"Active Field Testing",
+      sc_title:"Project Card", sc_pill:"Testing", mk1:"Focus Area", mv1:"Operations & Tracking", mk2:"Design Approach", mv2:"Fast & Clean Interface", mk3:"Access", mv3:"Authorized Login",
+      privacy_note:"Module details remain private during active development.",
+      scope_kicker:"Project Scope", scope_title:"Core objectives and operational approach", scope_desc:"Structured to bring consistency to daily store workflows and minimize operational time loss.",
+      c1_title:"Operational Integrity", c1_desc:"Consolidates daily checks, planning, and tracking routines previously spread across separate channels into one structure.",
+      c2_title:"Team Coordination", c2_desc:"Clarifies role responsibilities to maintain order across shift handovers and daily task allocation.",
+      c3_title:"Reporting Standard", c3_desc:"Focuses on clear, consistent summary outputs designed to support timely management decisions.",
+      proc_kicker:"Development Process", proc_title:"Project milestones and current stage", proc_desc:"The application is continuously refined through active operational feedback on a structured roadmap.",
+      p1_badge:"Completed", p1_title:"Analysis & Core Structure", p1_desc:"Defining operational requirements, establishing information architecture, and delivering the first working version.",
+      p2_badge:"Current Stage", p2_title:"Development & Field Testing", p2_desc:"Usage in active operations, performance evaluation, and iterative refinements based on real feedback.",
+      p3_badge:"Planned", p3_title:"Scope Expansion", p3_desc:"Strengthening infrastructure and moving into advanced development phases after field testing concludes.",
+      footer_sub:"Operations Management Project", footer_note:"© 2026 YGT OPS • Under development and active testing.",
+      lg_title:"Sign In", lg_sub:"Enter your username and password to access the application.",
+      lg_user:"Username", lg_pass:"Password", lg_rem:"Keep me signed in on this device", lg_submit:"Sign In",
+      lg_err:"Invalid username or password."
     }
   };
 
   var lpLang = "tr";
-  try {
-    var savedLang = localStorage.getItem("ygt_lp_lang");
-    if (savedLang === "en" || savedLang === "tr") lpLang = savedLang;
-  } catch (e) {}
+  try { var sl = localStorage.getItem("ygt_lp_lang"); if (sl === "en" || sl === "tr") lpLang = sl; } catch (e) {}
 
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function hydrateGateLogos() {
+    var origL = document.querySelector(".home-logo.logo-light");
+    var origD = document.querySelector(".home-logo.logo-dark");
+    if (origL && origL.getAttribute("src")) {
+      document.querySelectorAll('[data-ygt-sync-logo="light"]').forEach(function (img) { img.src = origL.getAttribute("src"); });
+    }
+    if (origD && origD.getAttribute("src")) {
+      document.querySelectorAll('[data-ygt-sync-logo="dark"]').forEach(function (img) { img.src = origD.getAttribute("src"); });
+    }
+  }
   function syncLpThemeLabel() {
     var btn = document.getElementById("ygtLpThemeBtn");
     if (!btn) return;
     var isDark = document.documentElement.getAttribute("data-theme") === "dark";
     btn.textContent = lpLang === "tr" ? (isDark ? "Açık" : "Koyu") : (isDark ? "Light" : "Dark");
   }
-
   function applyLpLang(lang) {
     lpLang = lang;
     var dict = lpDict[lang] || lpDict.tr;
-    document.querySelectorAll("[data-lp-i18n]").forEach(function (el) {
-      var k = el.getAttribute("data-lp-i18n");
-      if (dict[k]) el.textContent = dict[k];
-    });
-    document.querySelectorAll("[data-lp-i18n-html]").forEach(function (el) {
-      var k = el.getAttribute("data-lp-i18n-html");
-      if (dict[k]) el.innerHTML = dict[k];
-    });
-    var lb = document.getElementById("ygtLpLangBtn");
-    if (lb) lb.textContent = lang === "tr" ? "EN" : "TR";
-    var err = document.getElementById("ygtLoginErr");
-    if (err) err.textContent = dict.lg_err;
-    var pwBtn = document.getElementById("ygtPwToggle");
-    var pwInp = document.getElementById("ygtLoginPass");
-    if (pwBtn && pwInp) {
-      pwBtn.textContent = pwInp.type === "password" ? (lang === "tr" ? "Göster" : "Show") : (lang === "tr" ? "Gizle" : "Hide");
-    }
+    document.querySelectorAll("[data-lp-i18n]").forEach(function (el) { var k = el.getAttribute("data-lp-i18n"); if (dict[k]) el.textContent = dict[k]; });
+    document.querySelectorAll("[data-lp-i18n-html]").forEach(function (el) { var k = el.getAttribute("data-lp-i18n-html"); if (dict[k]) el.innerHTML = dict[k]; });
+    var lb = document.getElementById("ygtLpLangBtn"); if (lb) lb.textContent = lang === "tr" ? "EN" : "TR";
     syncLpThemeLabel();
     try { localStorage.setItem("ygt_lp_lang", lang); } catch (e) {}
   }
 
-  function isAuthenticated() {
-    try {
-      if (localStorage.getItem(AUTH_KEY) === "1") return true;
-    } catch (e) {}
-    try {
-      if (sessionStorage.getItem(AUTH_KEY) === "1") return true;
-    } catch (e) {}
-    return false;
-  }
-
-  function sha256Fallback(str) {
-    function rrot(v, a) { return (v >>> a) | (v << (32 - a)); }
-    var maxWord = Math.pow(2, 32);
-    var i, j, result = "";
-    var words = [];
-    var ascii = unescape(encodeURIComponent(str));
-    var asciiBitLength = ascii.length * 8;
-    var hash = [], k = [];
-    var primeCounter = 0;
-    var isComposite = {};
-    for (var candidate = 2; primeCounter < 64; candidate++) {
-      if (!isComposite[candidate]) {
-        for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
-        hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
-        k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
-      }
-    }
-    ascii += "\x80";
-    while (ascii.length % 64 - 56) ascii += "\x00";
-    for (i = 0; i < ascii.length; i++) {
-      j = ascii.charCodeAt(i);
-      words[i >> 2] |= j << ((3 - i) % 4) * 8;
-    }
-    words[words.length] = (asciiBitLength / maxWord) | 0;
-    words[words.length] = asciiBitLength;
-    for (j = 0; j < words.length;) {
-      var w = words.slice(j, j += 16);
-      var oldHash = hash.slice(0);
-      for (i = 0; i < 64; i++) {
-        var w15 = w[i - 15], w2 = w[i - 2];
-        var a = hash[0], e = hash[4];
-        var temp1 = hash[7]
-          + (rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25))
-          + ((e & hash[5]) ^ ((~e) & hash[6]))
-          + k[i]
-          + (w[i] = (i < 16) ? w[i] : (
-            w[i - 16]
-            + (rrot(w15, 7) ^ rrot(w15, 18) ^ (w15 >>> 3))
-            + w[i - 7]
-            + (rrot(w2, 17) ^ rrot(w2, 19) ^ (w2 >>> 10))
-          ) | 0);
-        var temp2 = (rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22))
-          + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
-        hash = [(temp1 + temp2) | 0].concat(hash);
-        hash[4] = (hash[4] + temp1) | 0;
-        hash.pop();
-      }
-      for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
-    }
-    for (i = 0; i < 8; i++) {
-      for (j = 3; j + 1; j--) {
-        var b = (hash[i] >> (j * 8)) & 255;
-        result += ((b < 16) ? 0 : "") + b.toString(16);
-      }
-    }
-    return result;
-  }
-
-  function sha256Hex(str) {
-    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
-      return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)).then(function (buf) {
-        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
-      }).catch(function () { return sha256Fallback(str); });
-    }
-    return Promise.resolve(sha256Fallback(str));
-  }
-
   function showLanding() {
-    var gate = document.getElementById("ygtLandingGate");
-    if (gate) gate.classList.add("ygt-open");
+    document.getElementById("ygtRolePortal").classList.remove("open");
+    document.getElementById("ygtLandingGate").classList.add("ygt-open");
     document.body.classList.add("ygt-gate-locked");
   }
-
-  function hideLanding() {
-    var gate = document.getElementById("ygtLandingGate");
-    if (gate) gate.classList.remove("ygt-open");
+  function hideAllGates() {
+    document.getElementById("ygtLandingGate").classList.remove("ygt-open");
+    document.getElementById("ygtLoginBackdrop").classList.remove("ygt-open");
     document.body.classList.remove("ygt-gate-locked");
-    ygtCloseLogin();
+  }
+
+  function enterByProfile(prof) {
+    currentProfile = prof;
+    hideAllGates();
+    if (prof.role === "mudur") {
+      document.getElementById("ygtRolePortal").classList.remove("open");
+      return;
+    }
+    var rp = document.getElementById("ygtRolePortal");
+    rp.classList.add("open");
+    document.body.classList.add("ygt-gate-locked");
+    var badge = document.getElementById("rpRoleBadge");
+    badge.className = "rp-badge " + prof.role;
+    badge.textContent = prof.role === "head_barista" ? "HEAD BARİSTA" : "BARİSTA";
+    document.getElementById("rpUserGreet").textContent = prof.full_name + " • Canlı havuza bağlı";
+
+    var items = [
+      { id:"checklist", t:"GÖREV ÇİZELGELERİ", d: prof.role === "head_barista" ? "Kanıt fotoğraflarını kontrol ve tamamlama" : "18 çizelge — canlı kameralı kanıt fotoğrafı" },
+      { id:"damage", t:"HASAR-KIRIK / ZAYİİ", d: prof.role === "head_barista" ? "Kayıtları onaylama ve yeni hasar girişi" : "233 ürün — canlı kameralı kayıt" }
+    ];
+    if (prof.role === "head_barista") {
+      items.push({ id:"cash", t:"KASA KAPANIŞ", d:"Gün sonu nakit, kart ve yemek kartı girişi" });
+    }
+    items.push({ id:"shift", t:"HAFTALIK SHIFT PLANI", d:"Vardiya tablosu (salt okunur)" });
+    document.getElementById("rpMenuGrid").innerHTML = items.map(function (it) {
+      return '<button type="button" class="rp-mcard" onclick="rpOpen(\''+it.id+'\')"><div class="rp-mcard-t">'+it.t+'</div><div class="rp-mcard-d">'+it.d+'</div></button>';
+    }).join("");
+    rpGoHome();
   }
 
   window.ygtOpenLogin = function () {
-    var bd = document.getElementById("ygtLoginBackdrop");
-    var err = document.getElementById("ygtLoginErr");
-    if (err) err.classList.remove("ygt-show");
-    if (bd) bd.classList.add("ygt-open");
-    setTimeout(function () {
-      var u = document.getElementById("ygtLoginUser");
-      if (u) u.focus();
-    }, 60);
+    document.getElementById("ygtLoginErr").classList.remove("ygt-show");
+    document.getElementById("ygtLoginBackdrop").classList.add("ygt-open");
+    setTimeout(function () { var u = document.getElementById("ygtLoginUser"); if (u) u.focus(); }, 60);
   };
-
-  window.ygtCloseLogin = function () {
-    var bd = document.getElementById("ygtLoginBackdrop");
-    if (bd) bd.classList.remove("ygt-open");
-  };
-
+  window.ygtCloseLogin = function () { document.getElementById("ygtLoginBackdrop").classList.remove("ygt-open"); };
   window.ygtTogglePw = function () {
-    var inp = document.getElementById("ygtLoginPass");
-    var btn = document.getElementById("ygtPwToggle");
-    if (!inp || !btn) return;
+    var inp = document.getElementById("ygtLoginPass"), btn = document.getElementById("ygtPwToggle");
     inp.type = inp.type === "password" ? "text" : "password";
     btn.textContent = inp.type === "password" ? (lpLang === "tr" ? "Göster" : "Show") : (lpLang === "tr" ? "Gizle" : "Hide");
   };
 
   window.ygtHandleLogin = function (e) {
     if (e && e.preventDefault) e.preventDefault();
-    var u = (document.getElementById("ygtLoginUser").value || "").trim();
+    var rawU = (document.getElementById("ygtLoginUser").value || "").trim().toLowerCase();
     var p = document.getElementById("ygtLoginPass").value || "";
-    var rem = document.getElementById("ygtLoginRemember").checked;
     var err = document.getElementById("ygtLoginErr");
     var card = document.getElementById("ygtLoginCard");
+    if (!sb) { err.textContent = "Sunucu bağlantısı yüklenemedi."; err.classList.add("ygt-show"); return false; }
+    var email = rawU.indexOf("@") !== -1 ? rawU : (rawU + "@ygtops.local");
 
-    Promise.all([sha256Hex(u), sha256Hex(p)]).then(function (hashes) {
-      if (hashes[0] === USER_HASH && hashes[1] === PASS_HASH) {
-        if (err) err.classList.remove("ygt-show");
-        try {
-          if (rem) localStorage.setItem(AUTH_KEY, "1");
-          else sessionStorage.setItem(AUTH_KEY, "1");
-        } catch (ex) {}
-        document.getElementById("ygtLoginPass").value = "";
-        hideLanding();
-      } else {
-        if (err) err.classList.add("ygt-show");
-        if (card) {
-          card.classList.remove("ygt-shake");
-          void card.offsetWidth;
-          card.classList.add("ygt-shake");
-        }
+    sb.auth.signInWithPassword({ email: email, password: p }).then(function (res) {
+      if (res.error || !res.data || !res.data.user) {
+        err.textContent = (lpDict[lpLang] || lpDict.tr).lg_err;
+        err.classList.add("ygt-show");
+        card.classList.remove("ygt-shake"); void card.offsetWidth; card.classList.add("ygt-shake");
+        return;
       }
+      sb.from("profiles").select("*").eq("id", res.data.user.id).single().then(function (pr) {
+        if (pr.error || !pr.data) {
+          err.textContent = "Bu kullanıcıya rol atanmamış (profiles tablosu).";
+          err.classList.add("ygt-show");
+          return;
+        }
+        document.getElementById("ygtLoginPass").value = "";
+        enterByProfile(pr.data);
+      });
     });
     return false;
   };
 
   window.ygtLockApp = function () {
-    try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
-    try { sessionStorage.removeItem(AUTH_KEY); } catch (e) {}
+    if (sb) sb.auth.signOut().catch(function () {});
+    currentProfile = null;
     if (typeof closeHomeMenu === "function") closeHomeMenu();
     showLanding();
   };
 
-  document.addEventListener("DOMContentLoaded", function () {
-  function hydrateGateLogos() {
-    var origL = document.querySelector('.home-logo.logo-light');
-    var origD = document.querySelector('.home-logo.logo-dark');
-    if (origL && origL.getAttribute('src')) {
-      document.querySelectorAll('[data-ygt-sync-logo="light"]').forEach(function (img) { img.src = origL.getAttribute('src'); });
-    }
-    if (origD && origD.getAttribute('src')) {
-      document.querySelectorAll('[data-ygt-sync-logo="dark"]').forEach(function (img) { img.src = origD.getAttribute('src'); });
-    }
-  }
-  hydrateGateLogos();
+  /* === ROLE PORTAL LOGIC === */
+  window.rpGoHome = function () {
+    document.querySelectorAll(".rp-panel").forEach(function (p) { p.classList.remove("active"); });
+    document.getElementById("rpHome").style.display = "block";
+  };
+  window.rpOpen = function (id) {
+    document.getElementById("rpHome").style.display = "none";
+    document.querySelectorAll(".rp-panel").forEach(function (p) { p.classList.remove("active"); });
+    document.getElementById("rpPanel-" + id).classList.add("active");
+    if (id === "checklist") {
+      if (!document.getElementById("rpClDate").value) document.getElementById("rpClDate").value = todayStr();
+      rpRenderTabs(); rpLoadChecklist();
+    } else if (id === "damage") { rpFilterCatalog(); rpLoadDamage(); }
+    else if (id === "cash") {
+      if (!document.getElementById("rpCashDate").value) document.getElementById("rpCashDate").value = todayStr();
+      rpLoadCash();
+    } else if (id === "shift") { rpLoadShift(); }
+  };
 
+  function rpRenderTabs() {
+    document.getElementById("rpDayTabs").innerHTML = DAYS.map(function (d) {
+      return '<button type="button" class="rp-pill '+(d.k===rpDay?"active":"")+'" onclick="rpSetDay(\''+d.k+'\')">'+d.l+'</button>';
+    }).join("");
+    document.getElementById("rpShiftTabs").innerHTML = SHIFTS.map(function (s) {
+      return '<button type="button" class="rp-pill '+(s.k===rpShift?"active":"")+'" onclick="rpSetShift(\''+s.k+'\')">'+s.l+'</button>';
+    }).join("");
+  }
+  window.rpSetDay = function (k) { rpDay = k; rpRenderTabs(); rpLoadChecklist(); };
+  window.rpSetShift = function (k) { rpShift = k; rpRenderTabs(); rpLoadChecklist(); };
+
+  window.rpLoadChecklist = function () {
+    var dt = document.getElementById("rpClDate").value || todayStr();
+    var tasks = (YGT_SB_CL_TEMPLATES[rpDay] || {})[rpShift] || [];
+    document.getElementById("rpClList").innerHTML = "<div class='rp-card'>Yükleniyor...</div>";
+    sb.from("checklist_entries").select("*").eq("entry_date", dt).then(function (res) {
+      var map = {};
+      (res.data || []).forEach(function (r) { map[r.task_id] = r; });
+      var done = 0, ph = 0;
+      document.getElementById("rpClList").innerHTML = tasks.map(function (t) {
+        var e = map[t.id] || {};
+        if (e.done) done++;
+        if (e.photo_url) ph++;
+        return '<div class="rp-task '+(e.done?"done":"")+'"><div style="display:flex;gap:10px;align-items:flex-start;">' +
+          '<button type="button" class="rp-check" onclick="rpToggleTask(\''+t.id+'\','+(!e.done)+')">'+(e.done?"✓":"")+'</button>' +
+          '<div style="flex:1;font-size:0.86rem;font-weight:600;">'+esc(t.text)+'</div></div>' +
+          '<div class="rp-row" style="justify-content:space-between;margin-top:8px;padding-left:34px;">' +
+          '<span style="font-size:0.73rem;color:var(--muted);">'+(e.done ? esc(e.done_by||"Tamamlandı") : "Bekliyor")+'</span>' +
+          '<div style="display:flex;gap:6px;align-items:center;">' +
+          (e.photo_url ? '<img class="rp-thumb" src="'+esc(e.photo_url)+'" onclick="ygtShowPhoto(this.src)" />' : '') +
+          '<button type="button" class="rp-btn sm" onclick="ygtOpenCam({type:\'task\',taskId:\''+t.id+'\'})">Kamerayla Çek</button>' +
+          '</div></div></div>';
+      }).join("");
+      document.getElementById("rpClStats").textContent = done + "/" + tasks.length + " tamamlandı • " + ph + " fotoğraflı";
+    });
+  };
+
+  window.rpToggleTask = function (taskId, nextDone) {
+    var dt = document.getElementById("rpClDate").value || todayStr();
+    var id = dt + "_" + taskId;
+    sb.from("checklist_entries").upsert({
+      id: id, entry_date: dt, task_id: taskId, done: nextDone,
+      done_by: nextDone ? (currentProfile ? currentProfile.full_name : "") : "",
+      updated_by: currentProfile ? currentProfile.id : null,
+      updated_at: new Date().toISOString()
+    }).then(function () { rpLoadChecklist(); });
+  };
+
+  window.rpFilterCatalog = function () {
+    var q = (document.getElementById("rpDmgSearch").value || "").toLocaleLowerCase("tr-TR").trim();
+    var list = YGT_SB_CATALOG.filter(function (p) { return !q || p.name.toLocaleLowerCase("tr-TR").includes(q); });
+    document.getElementById("rpDmgProd").innerHTML = list.slice(0, 120).map(function (p) {
+      return '<option value="'+p.id+'">'+esc(p.name)+' ('+esc(p.unit)+')</option>';
+    }).join("");
+  };
+
+  function uploadProofBlob(blob, folder) {
+    var fname = folder + "/" + todayStr() + "_" + Date.now() + ".jpg";
+    return sb.storage.from("ygt-proofs").upload(fname, blob, { contentType: "image/jpeg", upsert: false }).then(function (up) {
+      if (up.error) throw up.error;
+      return sb.storage.from("ygt-proofs").getPublicUrl(fname).data.publicUrl;
+    });
+  }
+
+  window.rpSubmitDamage = function () {
+    var pid = Number(document.getElementById("rpDmgProd").value);
+    var prod = YGT_SB_CATALOG.find(function (p) { return p.id === pid; });
+    var qty = parseFloat(document.getElementById("rpDmgQty").value);
+    if (!prod || !qty || qty <= 0) return;
+    var reason = document.getElementById("rpDmgReason").value;
+    var note = document.getElementById("rpDmgNote").value.trim();
+
+    var photoPromise = rpDmgPhotoBlob ? uploadProofBlob(rpDmgPhotoBlob, "damage") : Promise.resolve(null);
+    photoPromise.then(function (photoUrl) {
+      return sb.from("damage_logs").insert({
+        id: "dmg_" + Date.now(), entry_date: todayStr(), prod_id: prod.id,
+        name: prod.name, unit: prod.unit, qty: qty, reason: reason, note: note,
+        reported_by: currentProfile ? currentProfile.full_name : "",
+        photo_url: photoUrl, approved: currentProfile && currentProfile.role === "head_barista",
+        created_by: currentProfile ? currentProfile.id : null
+      });
+    }).then(function () {
+      rpDmgPhotoBlob = null; rpDmgPhotoPreview = null;
+      document.getElementById("rpDmgPhotoBox").innerHTML = '<button type="button" class="rp-btn sm" onclick="ygtOpenCam({type:\'damage\'})">Kamerayla Fotoğraf Çek</button>';
+      document.getElementById("rpDmgQty").value = "1";
+      document.getElementById("rpDmgNote").value = "";
+      rpLoadDamage();
+    });
+  };
+
+  window.rpLoadDamage = function () {
+    sb.from("damage_logs").select("*").eq("entry_date", todayStr()).order("created_at", { ascending: false }).then(function (res) {
+      var rows = res.data || [];
+      document.getElementById("rpDmgList").innerHTML = rows.length ? rows.map(function (r) {
+        var canApprove = currentProfile && currentProfile.role === "head_barista";
+        return '<div class="rp-dmg '+(r.approved?"approved":"")+'">' +
+          (r.photo_url ? '<img class="rp-thumb" src="'+esc(r.photo_url)+'" onclick="ygtShowPhoto(this.src)" />' : '') +
+          '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:0.85rem;">'+esc(r.name)+' — '+r.qty+' '+esc(r.unit)+'</div>' +
+          '<div style="font-size:0.74rem;color:var(--muted);">'+esc(r.reason)+' • '+esc(r.reported_by||"")+(r.approved?" • Onaylı":" • Bekliyor")+'</div></div>' +
+          (canApprove ? '<button type="button" class="rp-btn ok sm" onclick="rpApproveDmg(\''+r.id+'\','+(!r.approved)+')">'+(r.approved?"Geri Al":"Onayla")+'</button>' : '') +
+          '</div>';
+      }).join("") : '<p style="font-size:0.83rem;color:var(--muted);text-align:center;padding:10px 0;">Bugün kayıt yok.</p>';
+    });
+  };
+  window.rpApproveDmg = function (id, next) {
+    sb.from("damage_logs").update({ approved: next }).eq("id", id).then(function () { rpLoadDamage(); });
+  };
+
+  function pNum(v) { var n = parseFloat(String(v||"").replace(/\./g,"").replace(",",".")); return isNaN(n)?0:n; }
+  function fmtTL(n) { return n.toLocaleString("tr-TR", { minimumFractionDigits:2, maximumFractionDigits:2 }) + " TL"; }
+  window.rpCalcCash = function () {
+    var c = pNum(document.getElementById("rc_100").value)*100 + pNum(document.getElementById("rc_50").value)*50 + pNum(document.getElementById("rc_20").value)*20 + pNum(document.getElementById("rc_10").value)*10 + pNum(document.getElementById("rc_5").value)*5;
+    var kk = pNum(document.getElementById("rc_kredi").value) + pNum(document.getElementById("rc_karekod").value);
+    var m = pNum(document.getElementById("rc_multinet").value) + pNum(document.getElementById("rc_sodexo").value) + pNum(document.getElementById("rc_setcard").value) + pNum(document.getElementById("rc_metropol").value);
+    var d = pNum(document.getElementById("rc_trendyol").value) + pNum(document.getElementById("rc_yemek").value);
+    document.getElementById("rt_cash").textContent = fmtTL(c);
+    document.getElementById("rt_kk").textContent = fmtTL(kk);
+    document.getElementById("rt_meal").textContent = fmtTL(m);
+    document.getElementById("rt_del").textContent = fmtTL(d);
+  };
+  window.rpLoadCash = function () {
+    var dt = document.getElementById("rpCashDate").value || todayStr();
+    sb.from("cash_closes").select("data").eq("entry_date", dt).maybeSingle().then(function (res) {
+      var data = (res.data && res.data.data) || {};
+      CASH_F.forEach(function (f) { document.getElementById("rc_" + f).value = data[f] || ""; });
+      rpCalcCash();
+    });
+  };
+  window.rpSaveCash = function () {
+    var dt = document.getElementById("rpCashDate").value || todayStr();
+    var data = {}; CASH_F.forEach(function (f) { data[f] = document.getElementById("rc_" + f).value; });
+    sb.from("cash_closes").upsert({ entry_date: dt, data: data, updated_by: currentProfile ? currentProfile.id : null, updated_at: new Date().toISOString() }).then(function () {
+      if (typeof showToast === "function") showToast("Kasa kaydedildi");
+    });
+  };
+
+  window.rpLoadShift = function () {
+    sb.from("shift_plans").select("*").order("updated_at", { ascending: false }).limit(1).then(function (res) {
+      var box = document.getElementById("rpShiftBox");
+      var row = res.data && res.data[0];
+      if (!row || !row.data || !row.data.sections) {
+        box.innerHTML = '<p style="font-size:0.84rem;color:var(--muted);text-align:center;padding:14px 0;">Yayınlanmış shift planı henüz yok.</p>';
+        return;
+      }
+      var days = ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
+      var html = '<div style="font-weight:800;margin-bottom:8px;">'+esc(row.title||"Haftalık Shift Planı")+'</div><table style="width:100%;border-collapse:collapse;min-width:520px;font-size:0.76rem;"><tr><th style="border:1px solid var(--border);padding:6px;">Vardiya</th>'+days.map(function(d){return '<th style="border:1px solid var(--border);padding:6px;">'+d+'</th>';}).join("")+'</tr>';
+      row.data.sections.forEach(function (sec) {
+        html += '<tr><td colspan="8" style="border:1px solid var(--border);padding:6px;font-weight:800;background:var(--accent-soft);color:var(--accent);">'+esc(sec.name)+'</td></tr>';
+        (sec.rows||[]).forEach(function (r) {
+          html += '<tr><td style="border:1px solid var(--border);padding:6px;font-weight:700;">'+esc(r.label||"")+'</td>'+days.map(function(_,i){return '<td style="border:1px solid var(--border);padding:6px;text-align:center;">'+esc((r.cells&&r.cells[i]&&r.cells[i].name)||(r.cells&&r.cells[i])||"—")+'</td>';}).join("")+'</tr>';
+        });
+      });
+      box.innerHTML = html + '</table>';
+    });
+  };
+
+  /* === MANAGER LIVE POOL === */
+  window.ygtOpenManagerPool = function () {
+    document.getElementById("ygtPoolModal").classList.add("open");
+    ygtRefreshManagerPool();
+  };
+  window.ygtRefreshManagerPool = function () {
+    var body = document.getElementById("ygtPoolBody");
+    body.innerHTML = "Yükleniyor...";
+    Promise.all([
+      sb.from("damage_logs").select("*").order("created_at", { ascending: false }).limit(30),
+      sb.from("checklist_entries").select("*").order("updated_at", { ascending: false }).limit(30)
+    ]).then(function (all) {
+      var dmgs = all[0].data || [];
+      var cls = (all[1].data || []).filter(function (c) { return c.photo_url; });
+      var h = '<h4 style="margin:0 0 8px;">Son Hasar-Kırık Kayıtları ('+dmgs.length+')</h4>';
+      h += dmgs.length ? dmgs.map(function (r) {
+        return '<div class="rp-dmg '+(r.approved?"approved":"")+'">' +
+          (r.photo_url ? '<img class="rp-thumb" src="'+esc(r.photo_url)+'" onclick="ygtShowPhoto(this.src)" />' : '') +
+          '<div style="flex:1;"><div style="font-weight:700;">'+esc(r.name)+' — '+r.qty+' '+esc(r.unit)+'</div>' +
+          '<div style="font-size:0.75rem;color:var(--muted);">'+esc(r.entry_date)+' • '+esc(r.reason)+' • '+esc(r.reported_by||"")+(r.approved?" • Onaylı":" • Bekliyor")+'</div></div>' +
+          '<button type="button" class="rp-btn ok sm" onclick="ygtMgrApprove(\''+r.id+'\','+(!r.approved)+')">'+(r.approved?"Geri Al":"Onayla")+'</button></div>';
+      }).join("") : '<p style="color:var(--muted);">Kayıt yok.</p>';
+
+      h += '<h4 style="margin:14px 0 8px;">Son Görev Kanıt Fotoğrafları ('+cls.length+')</h4>';
+      h += cls.length ? '<div style="display:flex;flex-wrap:wrap;gap:8px;">' + cls.map(function (c) {
+        return '<div style="text-align:center;"><img class="rp-thumb" style="width:68px;height:68px;" src="'+esc(c.photo_url)+'" onclick="ygtShowPhoto(this.src)" /><div style="font-size:0.68rem;color:var(--muted);">'+esc(c.done_by||"")+'</div></div>';
+      }).join("") + '</div>' : '<p style="color:var(--muted);">Fotoğraf yok.</p>';
+      body.innerHTML = h;
+    });
+  };
+  window.ygtMgrApprove = function (id, next) {
+    sb.from("damage_logs").update({ approved: next }).eq("id", id).then(function () { ygtRefreshManagerPool(); });
+  };
+
+  /* === STRICT LIVE CAMERA (NO GALLERY) === */
+  window.ygtOpenCam = function (target) {
+    camTarget = target;
+    var m = document.getElementById("ygtLiveCamModal"), v = document.getElementById("ygtLiveCamVideo"), e = document.getElementById("ygtLiveCamErr"), s = document.getElementById("ygtCamShutter");
+    m.classList.add("open"); e.style.display = "none"; v.style.display = "block"; s.style.display = "block";
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { v.style.display="none"; s.style.display="none"; e.style.display="block"; return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false })
+      .then(function (st) { camStream = st; v.srcObject = st; })
+      .catch(function () { v.style.display="none"; s.style.display="none"; e.style.display="block"; });
+  };
+  window.ygtCloseCam = function () {
+    if (camStream) { camStream.getTracks().forEach(function (t) { t.stop(); }); camStream = null; }
+    document.getElementById("ygtLiveCamVideo").srcObject = null;
+    document.getElementById("ygtLiveCamModal").classList.remove("open");
+  };
+  window.ygtCaptureCam = function () {
+    var v = document.getElementById("ygtLiveCamVideo");
+    if (!v.videoWidth) return;
+    var sc = Math.min(1, 900 / v.videoWidth), w = Math.round(v.videoWidth * sc), h = Math.round(v.videoHeight * sc);
+    var c = document.createElement("canvas"); c.width = w; c.height = h;
+    var ctx = c.getContext("2d"); ctx.drawImage(v, 0, 0, w, h);
+    var d = new Date(), stamp = todayStr()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+" • "+(currentProfile?currentProfile.full_name:"");
+    ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(10, h-36, Math.min(w-20, stamp.length*8.5+24), 26);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 13px sans-serif"; ctx.fillText(stamp, 18, h-18);
+    ygtCloseCam();
+
+    c.toBlob(function (blob) {
+      if (!blob) return;
+      if (camTarget && camTarget.type === "damage") {
+        rpDmgPhotoBlob = blob;
+        rpDmgPhotoPreview = URL.createObjectURL(blob);
+        document.getElementById("rpDmgPhotoBox").innerHTML = '<div style="display:flex;gap:6px;align-items:center;"><img class="rp-thumb" src="'+rpDmgPhotoPreview+'" onclick="ygtShowPhoto(this.src)" /><button type="button" class="rp-btn sm" onclick="ygtOpenCam({type:\'damage\'})">Yenile</button></div>';
+      } else if (camTarget && camTarget.type === "task") {
+        var dt = document.getElementById("rpClDate").value || todayStr();
+        uploadProofBlob(blob, "checklist").then(function (url) {
+          return sb.from("checklist_entries").upsert({
+            id: dt + "_" + camTarget.taskId, entry_date: dt, task_id: camTarget.taskId,
+            done: true, done_by: currentProfile ? currentProfile.full_name : "", photo_url: url,
+            updated_by: currentProfile ? currentProfile.id : null, updated_at: new Date().toISOString()
+          });
+        }).then(function () { rpLoadChecklist(); });
+      }
+    }, "image/jpeg", 0.72);
+  };
+
+  window.ygtShowPhoto = function (src) {
+    document.getElementById("ygtPhotoViewImg").src = src;
+    document.getElementById("ygtPhotoView").classList.add("open");
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    hydrateGateLogos();
     applyLpLang(lpLang);
 
     var lb = document.getElementById("ygtLpLangBtn");
-    if (lb) lb.addEventListener("click", function () {
-      applyLpLang(lpLang === "tr" ? "en" : "tr");
-    });
-
+    if (lb) lb.addEventListener("click", function () { applyLpLang(lpLang === "tr" ? "en" : "tr"); });
     var tb = document.getElementById("ygtLpThemeBtn");
-    if (tb) tb.addEventListener("click", function () {
-      if (typeof toggleTheme === "function") toggleTheme();
-      else {
-        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", cur);
-      }
-      syncLpThemeLabel();
-    });
-
+    if (tb) tb.addEventListener("click", function () { if (typeof toggleTheme === "function") toggleTheme(); syncLpThemeLabel(); });
     var bd = document.getElementById("ygtLoginBackdrop");
-    if (bd) bd.addEventListener("click", function (ev) {
-      if (ev.target === bd) ygtCloseLogin();
-    });
+    if (bd) bd.addEventListener("click", function (ev) { if (ev.target === bd) ygtCloseLogin(); });
 
-    document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape") ygtCloseLogin();
-    });
-
-    if (!isAuthenticated()) {
+    if (sb) {
+      sb.auth.getSession().then(function (sres) {
+        var sess = sres.data && sres.data.session;
+        if (!sess || !sess.user) { showLanding(); return; }
+        sb.from("profiles").select("*").eq("id", sess.user.id).single().then(function (pr) {
+          if (pr.data) enterByProfile(pr.data);
+          else showLanding();
+        });
+      });
+    } else {
       showLanding();
     }
 
     setTimeout(function () {
       var sp = document.getElementById("ygtSplashOverlay");
       if (sp) sp.classList.add("ygt-splash-hide");
-      setTimeout(function () {
-        if (sp && sp.parentNode) sp.parentNode.removeChild(sp);
-      }, 500);
-    }, 1450);
+      setTimeout(function () { if (sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 500);
+    }, 1400);
   });
 })();
 </script>
