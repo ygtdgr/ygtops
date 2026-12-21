@@ -2838,8 +2838,890 @@
     align-items: center;
   }
 </style>
+
+<style id="ygtGateStyles">
+  /* === YGT OPS SPLASH, CORPORATE LANDING & LOGIN GATE === */
+  body.ygt-gate-locked {
+    overflow: hidden !important;
+  }
+
+  #ygtSplashOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: var(--bg, #f6f7f9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+  html[data-theme="dark"] #ygtSplashOverlay {
+    background: var(--bg, #121116);
+  }
+  #ygtSplashOverlay.ygt-splash-hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .ygt-splash-logo-box {
+    width: min(260px, 68vw);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: ygtSplashPop 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .ygt-splash-logo-box img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+  .ygt-splash-bar {
+    width: min(180px, 48vw);
+    height: 3px;
+    border-radius: 99px;
+    background: var(--border, #e2e8f0);
+    overflow: hidden;
+  }
+  .ygt-splash-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: var(--accent, #d30303);
+    animation: ygtSplashLoad 1.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  .ygt-splash-sub {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted, #64748b);
+    opacity: 0;
+    animation: ygtFadeIn 0.5s ease 0.2s forwards;
+  }
+  @keyframes ygtSplashPop {
+    from { opacity: 0; transform: scale(0.92) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes ygtSplashLoad {
+    from { width: 0%; }
+    to { width: 100%; }
+  }
+  @keyframes ygtFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Corporate Landing Gate */
+  #ygtLandingGate {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background-color: var(--bg, #f6f7f9);
+    color: var(--text, #0f172a);
+    display: none;
+    line-height: 1.6;
+  }
+  #ygtLandingGate.ygt-open {
+    display: block;
+  }
+  .ygt-lp-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      radial-gradient(circle at 15% -5%, rgba(211, 3, 3, 0.08), transparent 42%),
+      radial-gradient(circle at 88% 105%, rgba(15, 23, 42, 0.05), transparent 40%),
+      linear-gradient(to right, rgba(15, 23, 42, 0.032) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(15, 23, 42, 0.032) 1px, transparent 1px);
+    background-size: auto, auto, 44px 44px, 44px 44px;
+  }
+  html[data-theme="dark"] .ygt-lp-bg {
+    background-image:
+      radial-gradient(circle at 18% -5%, rgba(239, 68, 68, 0.14), transparent 44%),
+      radial-gradient(circle at 85% 105%, rgba(255, 255, 255, 0.03), transparent 42%),
+      linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: auto, auto, 44px 44px, 44px 44px;
+  }
+  .ygt-lp-container {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 22px;
+    position: relative;
+    z-index: 1;
+  }
+  .ygt-lp-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--surface, #ffffff);
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .ygt-lp-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 66px;
+    gap: 12px;
+  }
+  .ygt-lp-nav-logo {
+    height: 28px;
+    width: auto;
+    max-width: 140px;
+    object-fit: contain;
+  }
+  .ygt-lp-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .ygt-lp-links a {
+    color: var(--text-secondary, #475569);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+  .ygt-lp-links a:hover {
+    color: var(--text, #0f172a);
+  }
+  .ygt-lp-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ygt-lp-ctrl-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--surface-subtle, #f1f5f9);
+    border: 1px solid var(--border, #e2e8f0);
+  }
+  .ygt-lp-ctrl {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary, #475569);
+    font-size: 0.77rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ygt-lp-ctrl:hover {
+    color: var(--text, #0f172a);
+    background: var(--surface, #ffffff);
+  }
+  .ygt-lp-login-btn {
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border-hover, #cbd5e1);
+    background: var(--surface, #ffffff);
+    color: var(--text, #0f172a);
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .ygt-lp-login-btn:hover {
+    background: var(--surface-subtle, #f1f5f9);
+    border-color: var(--text, #0f172a);
+  }
+  .ygt-lp-login-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  .ygt-lp-hero {
+    padding: 64px 0 56px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 44px;
+    align-items: center;
+  }
+  .ygt-lp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    color: var(--text-secondary, #475569);
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+  .ygt-lp-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent, #d30303);
+    box-shadow: 0 0 0 4px var(--accent-soft, rgba(211, 3, 3, 0.08));
+    flex-shrink: 0;
+  }
+  .ygt-lp-hero h1 {
+    font-size: clamp(1.95rem, 3.8vw, 2.95rem);
+    line-height: 1.14;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    margin: 0 0 18px;
+    color: var(--text, #0f172a);
+  }
+  .ygt-lp-accent {
+    color: var(--accent, #d30303);
+  }
+  .ygt-lp-lead {
+    font-size: 1.02rem;
+    line-height: 1.65;
+    color: var(--text-secondary, #475569);
+    max-width: 520px;
+    margin: 0 0 26px;
+  }
+  .ygt-lp-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border, #e2e8f0);
+  }
+  .ygt-lp-spec {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ygt-lp-spec-k {
+    font-size: 0.69rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted, #64748b);
+  }
+  .ygt-lp-spec-v {
+    font-size: 0.87rem;
+    font-weight: 600;
+    color: var(--text, #0f172a);
+  }
+  .ygt-lp-showcase {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 20px;
+    box-shadow: var(--shadow-md, 0 20px 36px -12px rgba(15, 23, 42, 0.14));
+    overflow: hidden;
+  }
+  .ygt-lp-sc-top {
+    padding: 26px 22px 22px;
+    display: flex;
+    justify-content: center;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    background: var(--surface-subtle, #f1f5f9);
+  }
+  .ygt-lp-sc-top img {
+    max-width: 200px;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+  .ygt-lp-sc-body {
+    padding: 20px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ygt-lp-sc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ygt-lp-sc-title {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted, #64748b);
+  }
+  .ygt-lp-sc-pill {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--success-bg, #f0fdf4);
+    color: var(--success, #15803d);
+    border: 1px solid var(--success-border, #bbf7d0);
+  }
+  .ygt-lp-chart {
+    background: var(--surface-subtle, #f1f5f9);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 14px;
+    padding: 14px 12px 10px;
+  }
+  .ygt-lp-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 7px;
+    height: 62px;
+  }
+  .ygt-lp-bar {
+    flex: 1;
+    border-radius: 5px 5px 2px 2px;
+    background: var(--border-hover, #cbd5e1);
+  }
+  .ygt-lp-bar.hi {
+    background: var(--accent, #d30303);
+  }
+  .ygt-lp-meta-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    font-size: 0.84rem;
+    gap: 10px;
+  }
+  .ygt-lp-meta-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .ygt-lp-mk { color: var(--muted, #64748b); font-weight: 500; }
+  .ygt-lp-mv { color: var(--text, #0f172a); font-weight: 600; text-align: right; }
+  .ygt-lp-lock {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.76rem;
+    color: var(--muted, #64748b);
+    background: var(--surface-subtle, #f1f5f9);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 10px;
+    padding: 9px 11px;
+  }
+  .ygt-lp-lock svg { width: 14px; height: 14px; color: var(--accent, #d30303); flex-shrink: 0; }
+  .ygt-lp-sec {
+    padding: 50px 0;
+    border-top: 1px solid var(--border, #e2e8f0);
+  }
+  .ygt-lp-sec-head {
+    max-width: 600px;
+    margin-bottom: 28px;
+  }
+  .ygt-lp-kicker {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent, #d30303);
+    margin-bottom: 6px;
+  }
+  .ygt-lp-sec-head h2 {
+    font-size: clamp(1.4rem, 2.6vw, 1.95rem);
+    letter-spacing: -0.025em;
+    margin: 0 0 8px;
+    color: var(--text, #0f172a);
+  }
+  .ygt-lp-sec-head p {
+    font-size: 0.93rem;
+    color: var(--text-secondary, #475569);
+    margin: 0;
+  }
+  .ygt-lp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .ygt-lp-card {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 16px;
+    padding: 22px 20px;
+    box-shadow: var(--shadow-xs, 0 1px 2px rgba(15, 23, 42, 0.05));
+    position: relative;
+    overflow: hidden;
+  }
+  .ygt-lp-card.active {
+    border-color: var(--accent-border, rgba(211, 3, 3, 0.28));
+  }
+  .ygt-lp-card.active::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent, #d30303);
+  }
+  .ygt-lp-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--accent-soft, rgba(211, 3, 3, 0.08));
+    border: 1px solid var(--accent-border, rgba(211, 3, 3, 0.28));
+    color: var(--accent, #d30303);
+    display: grid;
+    place-items: center;
+    margin-bottom: 14px;
+  }
+  .ygt-lp-icon svg { width: 19px; height: 19px; }
+  .ygt-lp-card h3 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    margin: 0 0 8px;
+    color: var(--text, #0f172a);
+  }
+  .ygt-lp-card p {
+    font-size: 0.9rem;
+    color: var(--text-secondary, #475569);
+    margin: 0;
+  }
+  .ygt-lp-step-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .ygt-lp-num {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--muted, #64748b);
+  }
+  .ygt-lp-card.active .ygt-lp-num { color: var(--accent, #d30303); }
+  .ygt-lp-step-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-subtle, #f1f5f9);
+    color: var(--muted, #64748b);
+    border: 1px solid var(--border, #e2e8f0);
+  }
+  .ygt-lp-card.done .ygt-lp-step-badge {
+    background: var(--success-bg, #f0fdf4);
+    color: var(--success, #15803d);
+    border-color: var(--success-border, #bbf7d0);
+  }
+  .ygt-lp-card.active .ygt-lp-step-badge {
+    background: var(--accent-soft, rgba(211, 3, 3, 0.08));
+    color: var(--accent, #d30303);
+    border-color: var(--accent-border, rgba(211, 3, 3, 0.28));
+  }
+  .ygt-lp-footer {
+    border-top: 1px solid var(--border, #e2e8f0);
+    padding: 24px 0 36px;
+    background: var(--surface, #ffffff);
+  }
+  .ygt-lp-footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.82rem;
+    color: var(--muted, #64748b);
+  }
+  .ygt-lp-footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ygt-lp-footer-logo {
+    height: 22px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  /* Login Modal */
+  #ygtLoginBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  #ygtLoginBackdrop.ygt-open {
+    display: flex;
+  }
+  .ygt-login-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface-elevated, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 20px;
+    padding: 26px 24px 24px;
+    box-shadow: var(--shadow-md, 0 20px 36px -12px rgba(15, 23, 42, 0.25));
+    position: relative;
+  }
+  .ygt-login-card.ygt-shake {
+    animation: ygtShake 0.36s ease;
+  }
+  @keyframes ygtShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+  .ygt-login-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border, #e2e8f0);
+    background: var(--surface-subtle, #f1f5f9);
+    color: var(--text-secondary, #475569);
+    cursor: pointer;
+    font-size: 1rem;
+    display: grid;
+    place-items: center;
+  }
+  .ygt-login-logo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .ygt-login-logo img {
+    height: 36px;
+    width: auto;
+    object-fit: contain;
+  }
+  .ygt-login-title {
+    text-align: center;
+    font-size: 1.12rem;
+    font-weight: 800;
+    margin: 0 0 4px;
+    color: var(--text, #0f172a);
+  }
+  .ygt-login-sub {
+    text-align: center;
+    font-size: 0.84rem;
+    color: var(--muted, #64748b);
+    margin: 0 0 18px;
+  }
+  .ygt-login-field {
+    margin-bottom: 13px;
+  }
+  .ygt-login-field label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: var(--text-secondary, #475569);
+  }
+  .ygt-login-input-wrap {
+    position: relative;
+  }
+  .ygt-login-field input {
+    width: 100%;
+    height: 44px;
+    padding: 0 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border, #e2e8f0);
+    background: var(--surface-subtle, #f1f5f9);
+    color: var(--text, #0f172a);
+    font-size: 0.94rem;
+    font-family: inherit;
+    outline: none;
+    box-sizing: border-box;
+  }
+  .ygt-login-field input:focus {
+    border-color: var(--accent, #d30303);
+    background: var(--surface, #ffffff);
+  }
+  .ygt-pw-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: var(--muted, #64748b);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
+  .ygt-login-remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.83rem;
+    color: var(--text-secondary, #475569);
+    margin: 6px 0 16px;
+    cursor: pointer;
+  }
+  .ygt-login-submit {
+    width: 100%;
+    height: 44px;
+    border-radius: 10px;
+    border: none;
+    background: var(--primary, #0f172a);
+    color: var(--primary-fg, #ffffff);
+    font-size: 0.94rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ygt-login-submit:hover {
+    opacity: 0.92;
+  }
+  .ygt-login-err {
+    display: none;
+    margin-top: 12px;
+    font-size: 0.83rem;
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: var(--danger-bg, #fef2f2);
+    color: var(--danger, #b91c1c);
+    border: 1px solid var(--danger-border, #fecaca);
+    text-align: center;
+  }
+  .ygt-login-err.ygt-show {
+    display: block;
+  }
+
+  @media (max-width: 860px) {
+    .ygt-lp-hero { grid-template-columns: 1fr; padding: 40px 0 38px; gap: 28px; }
+    .ygt-lp-grid { grid-template-columns: 1fr; }
+    .ygt-lp-links { display: none; }
+    .ygt-lp-sec { padding: 38px 0; }
+  }
+</style>
+
 </head>
 <body>
+
+<!-- YGT OPS SPLASH SCREEN -->
+<div id="ygtSplashOverlay" aria-label="YGT OPS Yükleniyor">
+  <div class="ygt-splash-logo-box">
+    <img class="logo-light" src="" data-ygt-sync-logo="light" alt="YGT OPS" />
+    <img class="logo-dark" src="" data-ygt-sync-logo="dark" alt="YGT OPS" />
+  </div>
+  <div class="ygt-splash-bar"><div class="ygt-splash-bar-fill"></div></div>
+  <div class="ygt-splash-sub">OPERASYON YÖNETİM SİSTEMİ</div>
+</div>
+
+<!-- YGT OPS CORPORATE LANDING GATE -->
+<div id="ygtLandingGate" aria-label="YGT OPS Tanıtım">
+  <div class="ygt-lp-bg" aria-hidden="true"></div>
+  <header class="ygt-lp-header">
+    <div class="ygt-lp-container ygt-lp-nav">
+      <a href="#ygtLpTop" style="display:inline-flex;align-items:center;">
+        <img class="ygt-lp-nav-logo logo-light" src="" data-ygt-sync-logo="light" alt="YGT OPS" />
+        <img class="ygt-lp-nav-logo logo-dark" src="" data-ygt-sync-logo="dark" alt="YGT OPS" />
+      </a>
+
+      <nav class="ygt-lp-links" aria-label="Menü">
+        <a href="#ygtLpTop" data-lp-i18n="nav_overview">Genel Bakış</a>
+        <a href="#ygtLpScope" data-lp-i18n="nav_scope">Kapsam</a>
+        <a href="#ygtLpProcess" data-lp-i18n="nav_process">Gelişim Süreci</a>
+      </nav>
+
+      <div class="ygt-lp-actions">
+        <div class="ygt-lp-ctrl-group">
+          <button type="button" class="ygt-lp-ctrl" id="ygtLpLangBtn">EN</button>
+          <button type="button" class="ygt-lp-ctrl" id="ygtLpThemeBtn">Koyu</button>
+        </div>
+        <button type="button" class="ygt-lp-login-btn" onclick="ygtOpenLogin()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span data-lp-i18n="btn_login">Giriş Yap</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ygt-lp-container" id="ygtLpTop">
+    <div class="ygt-lp-hero">
+      <div>
+        <div class="ygt-lp-badge">
+          <span class="ygt-lp-dot"></span>
+          <span data-lp-i18n="badge_status">Geliştirme Aşamasında • Aktif Operasyonlarda Test Ediliyor</span>
+        </div>
+        <h1 data-lp-i18n-html="hero_title">
+          Perakende ve mağaza operasyonları için <span class="ygt-lp-accent">merkezi yönetim</span> uygulaması.
+        </h1>
+        <p class="ygt-lp-lead" data-lp-i18n="hero_desc">
+          YGT OPS, günlük mağaza süreçlerini tek bir standartta toplamak ve operasyonel verimliliği artırmak amacıyla geliştirilen mobil öncelikli bir yönetim uygulamasıdır.
+        </p>
+        <div class="ygt-lp-specs">
+          <div class="ygt-lp-spec">
+            <span class="ygt-lp-spec-k" data-lp-i18n="sk1">Platform</span>
+            <span class="ygt-lp-spec-v" data-lp-i18n="sv1">Mobil Öncelikli Web</span>
+          </div>
+          <div class="ygt-lp-spec">
+            <span class="ygt-lp-spec-k" data-lp-i18n="sk2">Sektör</span>
+            <span class="ygt-lp-spec-v" data-lp-i18n="sv2">Perakende & Mağaza</span>
+          </div>
+          <div class="ygt-lp-spec">
+            <span class="ygt-lp-spec-k" data-lp-i18n="sk3">Durum</span>
+            <span class="ygt-lp-spec-v" data-lp-i18n="sv3">Aktif Test Sürecinde</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ygt-lp-showcase">
+        <div class="ygt-lp-sc-top">
+          <img class="logo-light" src="" data-ygt-sync-logo="light" alt="YGT OPS" />
+          <img class="logo-dark" src="" data-ygt-sync-logo="dark" alt="YGT OPS" />
+        </div>
+        <div class="ygt-lp-sc-body">
+          <div class="ygt-lp-sc-head">
+            <span class="ygt-lp-sc-title" data-lp-i18n="sc_title">Proje Kartı</span>
+            <span class="ygt-lp-sc-pill" data-lp-i18n="sc_pill">Testte</span>
+          </div>
+          <div class="ygt-lp-chart" aria-hidden="true">
+            <div class="ygt-lp-bars">
+              <div class="ygt-lp-bar" style="height:36%"></div>
+              <div class="ygt-lp-bar" style="height:54%"></div>
+              <div class="ygt-lp-bar" style="height:46%"></div>
+              <div class="ygt-lp-bar hi" style="height:78%"></div>
+              <div class="ygt-lp-bar" style="height:62%"></div>
+              <div class="ygt-lp-bar hi" style="height:92%"></div>
+              <div class="ygt-lp-bar" style="height:70%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="ygt-lp-meta-row">
+              <span class="ygt-lp-mk" data-lp-i18n="mk1">Odak Alanı</span>
+              <span class="ygt-lp-mv" data-lp-i18n="mv1">Operasyon & Takip</span>
+            </div>
+            <div class="ygt-lp-meta-row">
+              <span class="ygt-lp-mk" data-lp-i18n="mk2">Tasarım Yaklaşımı</span>
+              <span class="ygt-lp-mv" data-lp-i18n="mv2">Hızlı ve Sade Arayüz</span>
+            </div>
+            <div class="ygt-lp-meta-row">
+              <span class="ygt-lp-mk" data-lp-i18n="mk3">Erişim</span>
+              <span class="ygt-lp-mv" data-lp-i18n="mv3">Yetkili Kullanıcı Girişi</span>
+            </div>
+          </div>
+          <div class="ygt-lp-lock">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span data-lp-i18n="privacy_note">Modül detayları geliştirme sürecinde gizli tutulmaktadır.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="ygt-lp-sec" id="ygtLpScope">
+      <div class="ygt-lp-sec-head">
+        <div class="ygt-lp-kicker" data-lp-i18n="scope_kicker">Proje Kapsamı</div>
+        <h2 data-lp-i18n="scope_title">Temel hedefler ve operasyonel yaklaşım</h2>
+        <p data-lp-i18n="scope_desc">Mağaza içi günlük süreçlerde standart oluşturmak ve zaman kaybını en aza indirmek üzere yapılandırılmıştır.</p>
+      </div>
+      <div class="ygt-lp-grid">
+        <div class="ygt-lp-card">
+          <div class="ygt-lp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></div>
+          <h3 data-lp-i18n="c1_title">Operasyonel Bütünlük</h3>
+          <p data-lp-i18n="c1_desc">Farklı kanallara dağılan günlük kontrol, planlama ve takip süreçlerini tek bir yönetim yapısında birleştirir.</p>
+        </div>
+        <div class="ygt-lp-card">
+          <div class="ygt-lp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <h3 data-lp-i18n="c2_title">Ekip Koordinasyonu</h3>
+          <p data-lp-i18n="c2_desc">Sorumluluk dağılımını netleştirerek vardiya geçişlerinde ve günlük iş paylaşımında düzen sağlar.</p>
+        </div>
+        <div class="ygt-lp-card">
+          <div class="ygt-lp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <h3 data-lp-i18n="c3_title">Raporlama Standardı</h3>
+          <p data-lp-i18n="c3_desc">Yönetim kararlarını destekleyen, okunaklı ve düzenli özet çıktılara odaklanan bir yapı sunar.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ygt-lp-sec" id="ygtLpProcess">
+      <div class="ygt-lp-sec-head">
+        <div class="ygt-lp-kicker" data-lp-i18n="proc_kicker">Gelişim Süreci</div>
+        <h2 data-lp-i18n="proc_title">Proje aşamaları ve mevcut durum</h2>
+        <p data-lp-i18n="proc_desc">Uygulama planlı bir geliştirme takvimi doğrultusunda aktif saha verileriyle iyileştirilmektedir.</p>
+      </div>
+      <div class="ygt-lp-grid">
+        <div class="ygt-lp-card done">
+          <div class="ygt-lp-step-head">
+            <span class="ygt-lp-num">01</span>
+            <span class="ygt-lp-step-badge" data-lp-i18n="p1_badge">Tamamlandı</span>
+          </div>
+          <h3 data-lp-i18n="p1_title">Analiz ve Çekirdek Yapı</h3>
+          <p data-lp-i18n="p1_desc">Operasyonel ihtiyaçların belirlenmesi, bilgi mimarisinin oluşturulması ve ilk çalışan sürümün hazırlanması.</p>
+        </div>
+        <div class="ygt-lp-card active">
+          <div class="ygt-lp-step-head">
+            <span class="ygt-lp-num">02</span>
+            <span class="ygt-lp-step-badge" data-lp-i18n="p2_badge">Mevcut Aşama</span>
+          </div>
+          <h3 data-lp-i18n="p2_title">Geliştirme ve Saha Testi</h3>
+          <p data-lp-i18n="p2_desc">Aktif operasyonlarda kullanım, performans gözlemleri ve geri bildirimlere bağlı iyileştirmelerin uygulanması.</p>
+        </div>
+        <div class="ygt-lp-card">
+          <div class="ygt-lp-step-head">
+            <span class="ygt-lp-num">03</span>
+            <span class="ygt-lp-step-badge" data-lp-i18n="p3_badge">Planlanan</span>
+          </div>
+          <h3 data-lp-i18n="p3_title">Kapsam Genişletme</h3>
+          <p data-lp-i18n="p3_desc">Test sürecinin tamamlanmasının ardından altyapının güçlendirilmesi ve ileri aşama geliştirmelere geçilmesi.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="ygt-lp-footer">
+    <div class="ygt-lp-container ygt-lp-footer-inner">
+      <div class="ygt-lp-footer-brand">
+        <img class="ygt-lp-footer-logo logo-light" src="" data-ygt-sync-logo="light" alt="YGT OPS" />
+        <img class="ygt-lp-footer-logo logo-dark" src="" data-ygt-sync-logo="dark" alt="YGT OPS" />
+        <span data-lp-i18n="footer_sub">Operasyon Yönetim Projesi</span>
+      </div>
+      <div data-lp-i18n="footer_note">© 2026 YGT OPS • Geliştirme ve aktif test sürecindedir.</div>
+    </div>
+  </footer>
+</div>
+
+<!-- YGT OPS LOGIN MODAL -->
+<div id="ygtLoginBackdrop" role="dialog" aria-modal="true" aria-labelledby="ygtLoginTitle">
+  <div class="ygt-login-card" id="ygtLoginCard">
+    <button type="button" class="ygt-login-close" onclick="ygtCloseLogin()" aria-label="Kapat">×</button>
+    <div class="ygt-login-logo">
+      <img class="logo-light" src="" data-ygt-sync-logo="light" alt="YGT OPS" />
+      <img class="logo-dark" src="" data-ygt-sync-logo="dark" alt="YGT OPS" />
+    </div>
+    <h2 class="ygt-login-title" id="ygtLoginTitle" data-lp-i18n="lg_title">Giriş Yap</h2>
+    <p class="ygt-login-sub" data-lp-i18n="lg_sub">Uygulamaya erişmek için kullanıcı adı ve parolanızı girin.</p>
+    <form id="ygtLoginForm" onsubmit="return ygtHandleLogin(event)" autocomplete="off">
+      <div class="ygt-login-field">
+        <label for="ygtLoginUser" data-lp-i18n="lg_user">Kullanıcı Adı</label>
+        <input type="text" id="ygtLoginUser" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Kullanıcı adı" />
+      </div>
+      <div class="ygt-login-field">
+        <label for="ygtLoginPass" data-lp-i18n="lg_pass">Parola</label>
+        <div class="ygt-login-input-wrap">
+          <input type="password" id="ygtLoginPass" placeholder="Parola" style="padding-right:64px;" />
+          <button type="button" class="ygt-pw-toggle" id="ygtPwToggle" onclick="ygtTogglePw()">Göster</button>
+        </div>
+      </div>
+      <label class="ygt-login-remember">
+        <input type="checkbox" id="ygtLoginRemember" checked />
+        <span data-lp-i18n="lg_rem">Bu cihazda oturumu açık tut</span>
+      </label>
+      <button type="submit" class="ygt-login-submit" data-lp-i18n="lg_submit">Giriş Yap</button>
+      <div class="ygt-login-err" id="ygtLoginErr">Kullanıcı adı veya parola hatalı.</div>
+    </form>
+  </div>
+</div>
+
 
 <!-- ANA MENÜ ÇEKMECESİ -->
 <div class="home-menu-overlay" id="homeMenuOverlay" onclick="closeHomeMenu()"></div>
@@ -2908,6 +3790,20 @@
       </span>
     </button>
     <input type="file" id="backupImportInput" accept="application/json,.json" style="display:none;" onchange="importFullBackup(event)">
+  </div>
+
+  <div class="home-menu-section">
+    <div class="home-menu-label">Oturum</div>
+    <button type="button" class="home-menu-action" onclick="ygtLockApp()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;flex-shrink:0;">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+      <span>
+        Kilitle / Çıkış Yap
+        <span class="home-menu-action-sub">Tanıtım ekranına dön</span>
+      </span>
+    </button>
   </div>
 </aside>
 
@@ -17250,4 +18146,341 @@ renderActionReport();
   });
 })();
 </script>
+
+<script id="ygtGateScript">
+(function () {
+  var AUTH_KEY = "ygt_ops_auth_v1";
+  var USER_HASH = "750a2e844a91114a8c98e5374a3259bca05a9e6006136a570d14507306a3b7b8";
+  var PASS_HASH = "6032ca7be51d12f2f52c8c275242ace04415b37262ff3b7774b2d04b39c2bcd7";
+
+  var lpDict = {
+    tr: {
+      nav_overview: "Genel Bakış",
+      nav_scope: "Kapsam",
+      nav_process: "Gelişim Süreci",
+      btn_login: "Giriş Yap",
+      badge_status: "Geliştirme Aşamasında • Aktif Operasyonlarda Test Ediliyor",
+      hero_title: 'Perakende ve mağaza operasyonları için <span class="ygt-lp-accent">merkezi yönetim</span> uygulaması.',
+      hero_desc: "YGT OPS, günlük mağaza süreçlerini tek bir standartta toplamak ve operasyonel verimliliği artırmak amacıyla geliştirilen mobil öncelikli bir yönetim uygulamasıdır.",
+      sk1: "Platform", sv1: "Mobil Öncelikli Web",
+      sk2: "Sektör", sv2: "Perakende & Mağaza",
+      sk3: "Durum", sv3: "Aktif Test Sürecinde",
+      sc_title: "Proje Kartı", sc_pill: "Testte",
+      mk1: "Odak Alanı", mv1: "Operasyon & Takip",
+      mk2: "Tasarım Yaklaşımı", mv2: "Hızlı ve Sade Arayüz",
+      mk3: "Erişim", mv3: "Yetkili Kullanıcı Girişi",
+      privacy_note: "Modül detayları geliştirme sürecinde gizli tutulmaktadır.",
+      scope_kicker: "Proje Kapsamı",
+      scope_title: "Temel hedefler ve operasyonel yaklaşım",
+      scope_desc: "Mağaza içi günlük süreçlerde standart oluşturmak ve zaman kaybını en aza indirmek üzere yapılandırılmıştır.",
+      c1_title: "Operasyonel Bütünlük",
+      c1_desc: "Farklı kanallara dağılan günlük kontrol, planlama ve takip süreçlerini tek bir yönetim yapısında birleştirir.",
+      c2_title: "Ekip Koordinasyonu",
+      c2_desc: "Sorumluluk dağılımını netleştirerek vardiya geçişlerinde ve günlük iş paylaşımında düzen sağlar.",
+      c3_title: "Raporlama Standardı",
+      c3_desc: "Yönetim kararlarını destekleyen, okunaklı ve düzenli özet çıktılara odaklanan bir yapı sunar.",
+      proc_kicker: "Gelişim Süreci",
+      proc_title: "Proje aşamaları ve mevcut durum",
+      proc_desc: "Uygulama planlı bir geliştirme takvimi doğrultusunda aktif saha verileriyle iyileştirilmektedir.",
+      p1_badge: "Tamamlandı", p1_title: "Analiz ve Çekirdek Yapı",
+      p1_desc: "Operasyonel ihtiyaçların belirlenmesi, bilgi mimarisinin oluşturulması ve ilk çalışan sürümün hazırlanması.",
+      p2_badge: "Mevcut Aşama", p2_title: "Geliştirme ve Saha Testi",
+      p2_desc: "Aktif operasyonlarda kullanım, performans gözlemleri ve geri bildirimlere bağlı iyileştirmelerin uygulanması.",
+      p3_badge: "Planlanan", p3_title: "Kapsam Genişletme",
+      p3_desc: "Test sürecinin tamamlanmasının ardından altyapının güçlendirilmesi ve ileri aşama geliştirmelere geçilmesi.",
+      footer_sub: "Operasyon Yönetim Projesi",
+      footer_note: "© 2026 YGT OPS • Geliştirme ve aktif test sürecindedir.",
+      lg_title: "Giriş Yap",
+      lg_sub: "Uygulamaya erişmek için kullanıcı adı ve parolanızı girin.",
+      lg_user: "Kullanıcı Adı", lg_pass: "Parola",
+      lg_rem: "Bu cihazda oturumu açık tut",
+      lg_submit: "Giriş Yap",
+      lg_err: "Kullanıcı adı veya parola hatalı."
+    },
+    en: {
+      nav_overview: "Overview",
+      nav_scope: "Scope",
+      nav_process: "Progress",
+      btn_login: "Sign In",
+      badge_status: "In Development • Tested in Active Operations",
+      hero_title: 'A <span class="ygt-lp-accent">central management</span> application for retail and store operations.',
+      hero_desc: "YGT OPS is a mobile-first management application developed to standardize daily store workflows and improve operational efficiency.",
+      sk1: "Platform", sv1: "Mobile-First Web",
+      sk2: "Sector", sv2: "Retail & Store Ops",
+      sk3: "Status", sv3: "Active Field Testing",
+      sc_title: "Project Card", sc_pill: "Testing",
+      mk1: "Focus Area", mv1: "Operations & Tracking",
+      mk2: "Design Approach", mv2: "Fast & Clean Interface",
+      mk3: "Access", mv3: "Authorized Login",
+      privacy_note: "Module details remain private during active development.",
+      scope_kicker: "Project Scope",
+      scope_title: "Core objectives and operational approach",
+      scope_desc: "Structured to bring consistency to daily store workflows and minimize operational time loss.",
+      c1_title: "Operational Integrity",
+      c1_desc: "Consolidates daily checks, planning, and tracking routines previously spread across separate channels into one structure.",
+      c2_title: "Team Coordination",
+      c2_desc: "Clarifies role responsibilities to maintain order across shift handovers and daily task allocation.",
+      c3_title: "Reporting Standard",
+      c3_desc: "Focuses on clear, consistent summary outputs designed to support timely management decisions.",
+      proc_kicker: "Development Process",
+      proc_title: "Project milestones and current stage",
+      proc_desc: "The application is continuously refined through active operational feedback on a structured roadmap.",
+      p1_badge: "Completed", p1_title: "Analysis & Core Structure",
+      p1_desc: "Defining operational requirements, establishing information architecture, and delivering the first working version.",
+      p2_badge: "Current Stage", p2_title: "Development & Field Testing",
+      p2_desc: "Usage in active operations, performance evaluation, and iterative refinements based on real feedback.",
+      p3_badge: "Planned", p3_title: "Scope Expansion",
+      p3_desc: "Strengthening infrastructure and moving into advanced development phases after field testing concludes.",
+      footer_sub: "Operations Management Project",
+      footer_note: "© 2026 YGT OPS • Under development and active testing.",
+      lg_title: "Sign In",
+      lg_sub: "Enter your username and password to access the application.",
+      lg_user: "Username", lg_pass: "Password",
+      lg_rem: "Keep me signed in on this device",
+      lg_submit: "Sign In",
+      lg_err: "Invalid username or password."
+    }
+  };
+
+  var lpLang = "tr";
+  try {
+    var savedLang = localStorage.getItem("ygt_lp_lang");
+    if (savedLang === "en" || savedLang === "tr") lpLang = savedLang;
+  } catch (e) {}
+
+  function syncLpThemeLabel() {
+    var btn = document.getElementById("ygtLpThemeBtn");
+    if (!btn) return;
+    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    btn.textContent = lpLang === "tr" ? (isDark ? "Açık" : "Koyu") : (isDark ? "Light" : "Dark");
+  }
+
+  function applyLpLang(lang) {
+    lpLang = lang;
+    var dict = lpDict[lang] || lpDict.tr;
+    document.querySelectorAll("[data-lp-i18n]").forEach(function (el) {
+      var k = el.getAttribute("data-lp-i18n");
+      if (dict[k]) el.textContent = dict[k];
+    });
+    document.querySelectorAll("[data-lp-i18n-html]").forEach(function (el) {
+      var k = el.getAttribute("data-lp-i18n-html");
+      if (dict[k]) el.innerHTML = dict[k];
+    });
+    var lb = document.getElementById("ygtLpLangBtn");
+    if (lb) lb.textContent = lang === "tr" ? "EN" : "TR";
+    var err = document.getElementById("ygtLoginErr");
+    if (err) err.textContent = dict.lg_err;
+    var pwBtn = document.getElementById("ygtPwToggle");
+    var pwInp = document.getElementById("ygtLoginPass");
+    if (pwBtn && pwInp) {
+      pwBtn.textContent = pwInp.type === "password" ? (lang === "tr" ? "Göster" : "Show") : (lang === "tr" ? "Gizle" : "Hide");
+    }
+    syncLpThemeLabel();
+    try { localStorage.setItem("ygt_lp_lang", lang); } catch (e) {}
+  }
+
+  function isAuthenticated() {
+    try {
+      if (localStorage.getItem(AUTH_KEY) === "1") return true;
+    } catch (e) {}
+    try {
+      if (sessionStorage.getItem(AUTH_KEY) === "1") return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function sha256Fallback(str) {
+    function rrot(v, a) { return (v >>> a) | (v << (32 - a)); }
+    var maxWord = Math.pow(2, 32);
+    var i, j, result = "";
+    var words = [];
+    var ascii = unescape(encodeURIComponent(str));
+    var asciiBitLength = ascii.length * 8;
+    var hash = [], k = [];
+    var primeCounter = 0;
+    var isComposite = {};
+    for (var candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+        hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+    ascii += "\x80";
+    while (ascii.length % 64 - 56) ascii += "\x00";
+    for (i = 0; i < ascii.length; i++) {
+      j = ascii.charCodeAt(i);
+      words[i >> 2] |= j << ((3 - i) % 4) * 8;
+    }
+    words[words.length] = (asciiBitLength / maxWord) | 0;
+    words[words.length] = asciiBitLength;
+    for (j = 0; j < words.length;) {
+      var w = words.slice(j, j += 16);
+      var oldHash = hash.slice(0);
+      for (i = 0; i < 64; i++) {
+        var w15 = w[i - 15], w2 = w[i - 2];
+        var a = hash[0], e = hash[4];
+        var temp1 = hash[7]
+          + (rrot(e, 6) ^ rrot(e, 11) ^ rrot(e, 25))
+          + ((e & hash[5]) ^ ((~e) & hash[6]))
+          + k[i]
+          + (w[i] = (i < 16) ? w[i] : (
+            w[i - 16]
+            + (rrot(w15, 7) ^ rrot(w15, 18) ^ (w15 >>> 3))
+            + w[i - 7]
+            + (rrot(w2, 17) ^ rrot(w2, 19) ^ (w2 >>> 10))
+          ) | 0);
+        var temp2 = (rrot(a, 2) ^ rrot(a, 13) ^ rrot(a, 22))
+          + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(temp1 + temp2) | 0].concat(hash);
+        hash[4] = (hash[4] + temp1) | 0;
+        hash.pop();
+      }
+      for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+    for (i = 0; i < 8; i++) {
+      for (j = 3; j + 1; j--) {
+        var b = (hash[i] >> (j * 8)) & 255;
+        result += ((b < 16) ? 0 : "") + b.toString(16);
+      }
+    }
+    return result;
+  }
+
+  function sha256Hex(str) {
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      return window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)).then(function (buf) {
+        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      }).catch(function () { return sha256Fallback(str); });
+    }
+    return Promise.resolve(sha256Fallback(str));
+  }
+
+  function showLanding() {
+    var gate = document.getElementById("ygtLandingGate");
+    if (gate) gate.classList.add("ygt-open");
+    document.body.classList.add("ygt-gate-locked");
+  }
+
+  function hideLanding() {
+    var gate = document.getElementById("ygtLandingGate");
+    if (gate) gate.classList.remove("ygt-open");
+    document.body.classList.remove("ygt-gate-locked");
+    ygtCloseLogin();
+  }
+
+  window.ygtOpenLogin = function () {
+    var bd = document.getElementById("ygtLoginBackdrop");
+    var err = document.getElementById("ygtLoginErr");
+    if (err) err.classList.remove("ygt-show");
+    if (bd) bd.classList.add("ygt-open");
+    setTimeout(function () {
+      var u = document.getElementById("ygtLoginUser");
+      if (u) u.focus();
+    }, 60);
+  };
+
+  window.ygtCloseLogin = function () {
+    var bd = document.getElementById("ygtLoginBackdrop");
+    if (bd) bd.classList.remove("ygt-open");
+  };
+
+  window.ygtTogglePw = function () {
+    var inp = document.getElementById("ygtLoginPass");
+    var btn = document.getElementById("ygtPwToggle");
+    if (!inp || !btn) return;
+    inp.type = inp.type === "password" ? "text" : "password";
+    btn.textContent = inp.type === "password" ? (lpLang === "tr" ? "Göster" : "Show") : (lpLang === "tr" ? "Gizle" : "Hide");
+  };
+
+  window.ygtHandleLogin = function (e) {
+    if (e && e.preventDefault) e.preventDefault();
+    var u = (document.getElementById("ygtLoginUser").value || "").trim();
+    var p = document.getElementById("ygtLoginPass").value || "";
+    var rem = document.getElementById("ygtLoginRemember").checked;
+    var err = document.getElementById("ygtLoginErr");
+    var card = document.getElementById("ygtLoginCard");
+
+    Promise.all([sha256Hex(u), sha256Hex(p)]).then(function (hashes) {
+      if (hashes[0] === USER_HASH && hashes[1] === PASS_HASH) {
+        if (err) err.classList.remove("ygt-show");
+        try {
+          if (rem) localStorage.setItem(AUTH_KEY, "1");
+          else sessionStorage.setItem(AUTH_KEY, "1");
+        } catch (ex) {}
+        document.getElementById("ygtLoginPass").value = "";
+        hideLanding();
+      } else {
+        if (err) err.classList.add("ygt-show");
+        if (card) {
+          card.classList.remove("ygt-shake");
+          void card.offsetWidth;
+          card.classList.add("ygt-shake");
+        }
+      }
+    });
+    return false;
+  };
+
+  window.ygtLockApp = function () {
+    try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
+    try { sessionStorage.removeItem(AUTH_KEY); } catch (e) {}
+    if (typeof closeHomeMenu === "function") closeHomeMenu();
+    showLanding();
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+  function hydrateGateLogos() {
+    var origL = document.querySelector('.home-logo.logo-light');
+    var origD = document.querySelector('.home-logo.logo-dark');
+    if (origL && origL.getAttribute('src')) {
+      document.querySelectorAll('[data-ygt-sync-logo="light"]').forEach(function (img) { img.src = origL.getAttribute('src'); });
+    }
+    if (origD && origD.getAttribute('src')) {
+      document.querySelectorAll('[data-ygt-sync-logo="dark"]').forEach(function (img) { img.src = origD.getAttribute('src'); });
+    }
+  }
+  hydrateGateLogos();
+
+    applyLpLang(lpLang);
+
+    var lb = document.getElementById("ygtLpLangBtn");
+    if (lb) lb.addEventListener("click", function () {
+      applyLpLang(lpLang === "tr" ? "en" : "tr");
+    });
+
+    var tb = document.getElementById("ygtLpThemeBtn");
+    if (tb) tb.addEventListener("click", function () {
+      if (typeof toggleTheme === "function") toggleTheme();
+      else {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+      }
+      syncLpThemeLabel();
+    });
+
+    var bd = document.getElementById("ygtLoginBackdrop");
+    if (bd) bd.addEventListener("click", function (ev) {
+      if (ev.target === bd) ygtCloseLogin();
+    });
+
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") ygtCloseLogin();
+    });
+
+    if (!isAuthenticated()) {
+      showLanding();
+    }
+
+    setTimeout(function () {
+      var sp = document.getElementById("ygtSplashOverlay");
+      if (sp) sp.classList.add("ygt-splash-hide");
+      setTimeout(function () {
+        if (sp && sp.parentNode) sp.parentNode.removeChild(sp);
+      }, 500);
+    }, 1450);
+  });
+})();
+</script>
+
 </body></html>
