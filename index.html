@@ -3710,7 +3710,7 @@ body.ygt-logged-in #ygtNotifBtn { display: inline-flex; }
 </style>
 
 <link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#d30303" />
+<meta name="theme-color" id="ygtThemeColorMeta" content="#f6f7f9" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="YGT OPS" />
 <link rel="apple-touch-icon" href="icon-192.png" />
@@ -3940,6 +3940,257 @@ body.ygt-logged-in #ygtNotifBtn { display: inline-flex; }
   .rp-trn-dot.active {
     width: 16px;
     background: var(--accent, #d30303);
+  }
+</style>
+
+<style id="ygtRpDrawerStyles">
+  .rp-hamburger-btn {
+    position: relative;
+    z-index: 9000;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    border: 1px solid var(--border, rgba(15,23,42,0.14));
+    background: var(--surface, #fff);
+    color: var(--text, #0f172a);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(15,23,42,0.06);
+  }
+  #rpDrawerBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9550;
+    display: none;
+    background: rgba(0,0,0,0.45);
+  }
+  #rpDrawerBackdrop.open {
+    display: block;
+  }
+  #rpDrawerPanel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(290px, 84vw);
+    z-index: 9560;
+    background: var(--surface, #fff);
+    color: var(--text, #0f172a);
+    border-right: 1px solid var(--border, rgba(15,23,42,0.12));
+    box-shadow: 16px 0 42px rgba(0,0,0,0.22);
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 16px 22px;
+    box-sizing: border-box;
+  }
+  #rpDrawerPanel.open {
+    transform: translateX(0);
+  }
+  .rp-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border, rgba(15,23,42,0.10));
+  }
+  .rp-drawer-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 13px;
+    margin-bottom: 8px;
+    border-radius: 13px;
+    border: 1px solid var(--border, rgba(15,23,42,0.12));
+    background: var(--surface-subtle, rgba(15,23,42,0.03));
+    color: var(--text, #0f172a);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+  }
+  .rp-drawer-item.danger {
+    margin-top: auto;
+    color: #d30303;
+    border-color: rgba(211,3,3,0.28);
+    background: rgba(211,3,3,0.06);
+  }
+</style>
+
+<style id="ygtSplashAestheticStyles">
+  @keyframes ygtSplashFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  #ygtSplashNotice {
+    position: fixed;
+    inset: 0;
+    z-index: 9700;
+    display: none;
+    background: var(--bg, #f6f7f9);
+    color: var(--text, #0f172a);
+    flex-direction: column;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+  }
+  #ygtSplashNotice[style*="display: flex"] .ygt-sp-inner,
+  #ygtSplashNotice[style*="display:flex"] .ygt-sp-inner {
+    animation: ygtSplashFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .ygt-sp-accent {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 9720;
+    background: linear-gradient(90deg, #d30303, #ef4444, #0f172a);
+  }
+  html[data-theme="dark"] .ygt-sp-accent {
+    background: linear-gradient(90deg, #ef4444, #f87171, #e2e8f0);
+  }
+  .ygt-sp-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 9715;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 12px;
+    pointer-events: none;
+  }
+  .ygt-sp-close {
+    pointer-events: auto;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #0f172a;
+    font-size: 1.45rem;
+    font-weight: 600;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  }
+  html[data-theme="dark"] .ygt-sp-close {
+    background: rgba(24, 24, 27, 0.78);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #f8fafc;
+  }
+  .ygt-sp-inner {
+    width: 100%;
+    max-width: 720px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    background: var(--surface, #fff);
+  }
+  .ygt-sp-hero {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    display: none;
+    background: #0f172a;
+  }
+  .ygt-sp-hero img {
+    width: 100%;
+    max-height: 48vh;
+    object-fit: cover;
+    display: block;
+    cursor: pointer;
+  }
+  .ygt-sp-hero-fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 72px;
+    background: linear-gradient(to bottom, transparent, var(--surface, #fff));
+    pointer-events: none;
+  }
+  .ygt-sp-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 22px calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+  .ygt-sp-content.no-img {
+    padding-top: calc(74px + env(safe-area-inset-top, 0px));
+  }
+  .ygt-sp-title {
+    margin: 0 0 12px;
+    font-size: clamp(1.38rem, 5vw, 1.9rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.18;
+    color: var(--text, #0f172a);
+  }
+  .ygt-sp-rule {
+    width: 44px;
+    height: 3px;
+    border-radius: 999px;
+    background: #d30303;
+    margin-bottom: 16px;
+  }
+  .ygt-sp-body {
+    font-size: 0.98rem;
+    line-height: 1.68;
+    white-space: pre-wrap;
+    color: var(--text, #0f172a);
+    opacity: 0.92;
+  }
+  .ygt-sp-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    margin-top: 20px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--muted, #64748b);
+    background: var(--surface-subtle, rgba(15, 23, 42, 0.05));
+    border: 1px solid var(--border, rgba(15, 23, 42, 0.09));
+  }
+  .ygt-sp-foot {
+    margin-top: auto;
+    padding-top: 26px;
+  }
+  .ygt-sp-cta {
+    width: 100%;
+    padding: 14px 18px;
+    border: none;
+    border-radius: 14px;
+    background: #0f172a;
+    color: #fff;
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+  }
+  html[data-theme="dark"] .ygt-sp-cta {
+    background: #ef4444;
+    color: #fff;
+    box-shadow: 0 10px 24px rgba(239, 68, 68, 0.28);
   }
 </style>
 </head>
@@ -4186,6 +4437,18 @@ body.ygt-logged-in #ygtNotifBtn { display: inline-flex; }
         <span>Karanlık</span>
       </button>
     </div>
+  </div>
+
+  <div class="home-menu-section">
+    <div class="home-menu-label">Yardım</div>
+    <button type="button" class="home-menu-action-btn" onclick="closeHomeMenu(); ygtOpenTutorial('mudur');">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"></path>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <span>Kullanım Rehberi</span>
+    </button>
   </div>
 
   <div class="home-menu-section">
@@ -13290,6 +13553,7 @@ function syncSsBrandLogo() {
 
 function applyTheme() {
   document.documentElement.setAttribute("data-theme", theme);
+  var _tc = document.getElementById("ygtThemeColorMeta"); if (_tc) _tc.setAttribute("content", theme === "dark" ? "#0f172a" : "#f6f7f9");
   syncSsBrandLogo();
   const lightBtn = document.getElementById("themeLightBtn");
   const darkBtn = document.getElementById("themeDarkBtn");
@@ -18782,9 +19046,14 @@ renderActionReport();
 <div id="ygtRolePortal">
   <div class="rp-wrap">
     <div id="rpHome">
-      <div class="rp-top">
-        <button type="button" class="rp-btn sm" onclick="if(typeof toggleTheme==='function')toggleTheme();">Tema</button>
-        <div style="display:flex;gap:6px;align-items:center;"><button type="button" class="rp-btn sm ygt-install-btn" onclick="ygtTriggerInstall()">Uygulamayı İndir</button><button type="button" class="rp-btn sm" onclick="ygtLockApp()">Çıkış Yap</button></div>
+      <div class="rp-top" style="justify-content:flex-start;min-height:42px;">
+        <button type="button" class="rp-hamburger-btn" id="rpMenuBtn" onclick="rpOpenDrawer()" aria-label="Menüyü Aç" title="Menü">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
       </div>
       <div class="rp-hero">
         <img class="logo-light" src="" data-ygt-sync-logo="light" alt="YGT OPS" />
@@ -19038,6 +19307,13 @@ renderActionReport();
           <label class="rp-lbl">Fotoğraf Ekle (Galeri veya Kamera)</label>
           <div id="rpTrnPhotoBox" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></div>
           <input type="file" id="rpTrnFile" accept="image/*" multiple style="display:none;" onchange="rpPickTrnFiles(this)" />
+        </div>
+        <label id="rpTrnSplashWrap" style="display:none;align-items:center;gap:8px;font-size:0.8rem;font-weight:700;color:var(--text);margin:8px 0 10px;cursor:pointer;">
+          <input type="checkbox" id="rpTrnSplashChk" style="width:17px;height:17px;accent-color:#d30303;" />
+          <span>Uygulama açılışında tüm ekibe tam ekran duyuru olarak göster</span>
+        </label>
+        <div id="rpTrnClearSplashWrap" style="display:none;margin:0 0 10px;">
+          <button type="button" class="rp-btn sm" id="rpTrnClearSplashBtn" onclick="ygtClearSplashNotice()" style="border-color:rgba(211,3,3,0.35);color:#d30303;">Açılış Duyurusunu Yayından Kaldır</button>
         </div>
         <button type="button" class="rp-btn primary" style="width:100%;" onclick="rpAddTraining()">Yayınla</button>
       </div>
@@ -19856,6 +20132,262 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
       }, function () {});
     }
   };
+  window.rpSyncThemeBtns = function () {
+    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    var lb = document.getElementById("rpThemeLightBtn");
+    var db = document.getElementById("rpThemeDarkBtn");
+    if (lb) lb.classList.toggle("active", !isDark);
+    if (db) db.classList.toggle("active", isDark);
+  };
+  window.ygtOpenTutorial = function (forcedRole) {
+    var role = forcedRole || (currentProfile ? currentProfile.role : "barista");
+    var titleEl = document.getElementById("ygtTutorialTitle");
+    var bodyEl = document.getElementById("ygtTutorialBody");
+    var modal = document.getElementById("ygtTutorialModal");
+    if (!titleEl || !bodyEl || !modal) return;
+    var steps = [];
+    if (role === "mudur") {
+      titleEl.textContent = "Müdür Kullanım Rehberi";
+      steps = [
+        ["ENVANTER / AKSİYON / OPERASYON", "Üst sekmelerden sayım & zayii (Envanter), puantaj / personel / satış / shift / kasa (Aksiyon) ve çizelge / havuz / içecek / WC / yarışma / eğitim (Operasyon) panellerine geçebilirsiniz."],
+        ["Personel Listesi (Supabase'den Çek)", "Aksiyon → Personel → Supabase'den Çek butonuyla Supabase'de açtığınız tüm personelleri tek tıkla listeye çekebilirsiniz."],
+        ["Zayii Paneli", "Personelin girdiği Hasar-Kırık (canlı fotoğraflı) ve Personel İçecek kayıtları otomatik olarak Zayii Paneline düşer. Düzenle ve Onayla / Geri Al butonlarıyla kontrol edebilirsiniz."],
+        ["Shift & Yarışma Paylaşma", "Shift Planı ekranındaki kırmızı Shifti Paylaş ve Personel Satış → Sonuç Listesi'ndeki Yarışmada Paylaş butonlarıyla tüm ekibin ekranına anlık gönderebilirsiniz."],
+        ["Tam Ekran Duyuru", "Operasyon → Eğitim & Bilgilendirme panelinde fotoğraf (galeri veya kamera) ekleyip 'Uygulama açılışında tüm ekibe tam ekran duyuru olarak göster' kutusunu işaretleyerek açılış popup'ı yayınlayabilirsiniz."],
+        ["Foto & Hasar Havuzu", "Ekibin yüklediği tüm kanıt fotoğraflarını tarih/onay filtresiyle görebilir, Excel (CSV) dışa aktarabilir ve 90+ gün temizliği yapabilirsiniz."]
+      ];
+    } else if (role === "head_barista") {
+      titleEl.textContent = "Head Barista Kullanım Rehberi";
+      steps = [
+        ["Duyuru & Bilgilendirme Şeridi", "Logonun altındaki kaydırmalı şeritte en son paylaşılan Eğitim, Shift Planı ve Yarışma kartlarını sağa/sola kaydırıp dokunarak açabilirsiniz."],
+        ["Görev Çizelgeleri & Atama", "Görevlerin yanındaki Ata butonuyla açılır listeden baristalara görev atayabilirsiniz. Günlük Lobi ve Prosedür sekmeleri de çizelgede yer alır."],
+        ["Canlı Kamera Kanıtı", "Görev, Hasar-Kırık ve Saatlik WC kanıt fotoğrafları yalnızca canlı arka kamerayla çekilir."],
+        ["Mola Takip & Bildirimler", "5 / 15 / 30 / 45 dk mola sürelerini başlatabilirsiniz. Baristaların mola ve hasar bildirimleri sağ üstteki zil ikonuna düşer."],
+        ["Eğitim & Bilgilendirme", "Ekip için duyuru/reçete paylaşırken galeriden veya kameradan çoklu fotoğraf ekleyebilirsiniz."]
+      ];
+    } else {
+      titleEl.textContent = "Barista Kullanım Rehberi";
+      steps = [
+        ["Duyuru & Bilgilendirme Şeridi", "Logonun hemen altındaki kartlarda en son paylaşılan Eğitim, Shift Planı ve Yarışma özetlerini sağa/sola kaydırarak görebilir, dokunarak ilgili paneli açabilirsiniz."],
+        ["Bugünkü Görevlerim", "Sol üstteki üç çizgi (☰) menüsünden bugün size atanmış bekleyen ve tamamlanan görevleri tek tıkla görebilirsiniz."],
+        ["Görev Çizelgeleri", "Yalnızca size atanan görevleri işaretleyip canlı arka kamerayla kanıt fotoğrafı yükleyebilirsiniz."],
+        ["Hasar-Kırık & Saatlik WC", "Hasar-Kırık ve Saatlik WC Temizliği bildirimleri canlı arka kamerayla fotoğraflanır ve Müdürün Zayii Paneline / Havuzuna düşer."],
+        ["Mola Takip & İçecek", "5 / 15 / 30 / 45 dk molanızı başlatabilir, içtiğiniz içecekleri ürün havuzundan seçip kaydedebilirsiniz."]
+      ];
+    }
+    bodyEl.innerHTML = steps.map(function (st, idx) {
+      return '<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border,rgba(15,23,42,0.08));">' +
+        '<span style="flex:0 0 24px;height:24px;border-radius:999px;background:#d30303;color:#fff;font-size:0.74rem;font-weight:900;display:flex;align-items:center;justify-content:center;">' + (idx + 1) + '</span>' +
+        '<div style="flex:1;min-width:0;"><div style="font-weight:800;margin-bottom:2px;">' + esc(st[0]) + '</div><div style="color:var(--muted,#64748b);font-size:0.8rem;">' + esc(st[1]) + '</div></div>' +
+      '</div>';
+    }).join("");
+    modal.style.display = "flex";
+  };
+  var ygtActiveSplashKey = "";
+  var ygtClearSplashArmed = 0;
+  window.ygtClearSplashNotice = function () {
+    if (!currentProfile || currentProfile.role !== "mudur") return;
+    var btn = document.getElementById("rpTrnClearSplashBtn");
+    var now = Date.now();
+    if (now - ygtClearSplashArmed > 4000) {
+      ygtClearSplashArmed = now;
+      if (btn) btn.textContent = "Emin misin? Kaldırmak için tekrar bas";
+      setTimeout(function () {
+        if (Date.now() - ygtClearSplashArmed >= 3900 && btn) {
+          btn.textContent = "Açılış Duyurusunu Yayından Kaldır";
+        }
+      }, 4100);
+      return;
+    }
+    ygtClearSplashArmed = 0;
+    if (btn) btn.textContent = "Açılış Duyurusunu Yayından Kaldır";
+    try { localStorage.removeItem("ygt_splash_local"); } catch (e) {}
+    if (sb) {
+      sb.from("shift_plans").delete().eq("id", "active_splash_announcement").then(function (res) {
+        if (res && res.error) {
+          if (typeof showToast === "function") showToast("Kaldırılamadı: " + (res.error.message || "Hata"));
+          return;
+        }
+        if (typeof showToast === "function") showToast("Açılış duyurusu yayından kaldırıldı.");
+      }, function () {
+        if (typeof showToast === "function") showToast("Bağlantı hatası: duyuru kaldırılamadı.");
+      });
+    } else {
+      if (typeof showToast === "function") showToast("Açılış duyurusu önizlemeden kaldırıldı.");
+    }
+  };
+  window.ygtDismissSplashNotice = function () {
+    var el = document.getElementById("ygtSplashNotice");
+    if (el) el.style.display = "none";
+    if (ygtActiveSplashKey) {
+      try { localStorage.setItem("ygt_splash_dismissed", ygtActiveSplashKey); } catch (e) {}
+    }
+  };
+  function ygtTermsStorageKey() {
+    var uid = (currentProfile && (currentProfile.id || currentProfile.username || currentProfile.full_name)) || "guest";
+    return "ygt_terms_accepted_v1_" + String(uid).replace(/[^a-zA-Z0-9_@.-]/g, "_");
+  }
+  window.ygtCheckTerms = function () {
+    if (!currentProfile || currentProfile.role === "mudur") return;
+    var k = ygtTermsStorageKey();
+    try { if (localStorage.getItem(k)) return; } catch (e) {}
+    var modal = document.getElementById("ygtTermsModal");
+    if (!modal) return;
+    var chk = document.getElementById("ygtTermsChk");
+    var btn = document.getElementById("ygtTermsAcceptBtn");
+    if (chk) chk.checked = false;
+    if (btn) { btn.disabled = true; btn.style.opacity = "0.5"; }
+    modal.style.display = "flex";
+  };
+  window.ygtAcceptTerms = function () {
+    var chk = document.getElementById("ygtTermsChk");
+    if (!chk || !chk.checked) return;
+    var nowIso = new Date().toISOString();
+    var k = ygtTermsStorageKey();
+    try { localStorage.setItem(k, nowIso); } catch (e) {}
+    var modal = document.getElementById("ygtTermsModal");
+    if (modal) modal.style.display = "none";
+    if (sb && currentProfile) {
+      var recId = "terms_ack_" + String(currentProfile.id || currentProfile.username || "user").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 60);
+      sb.from("shift_plans").upsert({
+        id: recId,
+        title: (currentProfile.full_name || currentProfile.username || "Personel"),
+        data: {
+          version: "v1",
+          accepted_at: nowIso,
+          user_id: currentProfile.id || "",
+          username: currentProfile.username || "",
+          full_name: currentProfile.full_name || "",
+          role: currentProfile.role || ""
+        },
+        updated_at: nowIso
+      }).then(function () {}, function () {});
+    }
+    if (typeof showToast === "function") showToast("Bilgilendirme onaylandı.");
+    if (typeof ygtCheckTerms === "function") ygtCheckTerms();
+    if (typeof ygtCheckSplashNotice === "function" && (!document.getElementById("ygtTermsModal") || document.getElementById("ygtTermsModal").style.display === "none")) ygtCheckSplashNotice(false);
+  };
+  window.ygtCheckSplashNotice = function (forceShow) {
+    if (!currentProfile) return;
+    if (!forceShow && currentProfile.role === "mudur") return;
+    var showData = function (row) {
+      if (!row || !row.data) return;
+      var d = row.data;
+      var key = String(row.updated_at || d.updated_at || d.title || "");
+      if (!forceShow && key) {
+        try { if (localStorage.getItem("ygt_splash_dismissed") === key) return; } catch (e) {}
+      }
+      ygtActiveSplashKey = key;
+      var el = document.getElementById("ygtSplashNotice");
+      var t = document.getElementById("ygtSplashTitle");
+      var b = document.getElementById("ygtSplashBody");
+      var m = document.getElementById("ygtSplashMeta");
+      var iw = document.getElementById("ygtSplashImgWrap");
+      if (!el || !t || !b) return;
+      t.textContent = d.title || row.title || "Duyuru";
+      b.textContent = d.body || "";
+      if (m) m.textContent = (d.author_name || "Müdür") + (d.entry_date ? (" • " + d.entry_date) : "");
+      var photos = typeof parsePhotoUrls === "function" ? parsePhotoUrls(d.photo_url) : [];
+      var spCnt = document.getElementById("ygtSplashContent");
+      if (iw) {
+        if (photos.length) {
+          iw.style.display = "block";
+          if (spCnt) spCnt.classList.remove("no-img");
+          iw.innerHTML = photos.map(function (u, i) {
+            return '<img src="' + esc(u) + '" onclick="ygtShowPhoto(this.src)" style="' + (i > 0 ? 'margin-top:4px;' : '') + '" />';
+          }).join("") + '<div class="ygt-sp-hero-fade"></div>';
+        } else {
+          iw.style.display = "none";
+          iw.innerHTML = "";
+          if (spCnt) spCnt.classList.add("no-img");
+        }
+      }
+      el.style.display = "flex";
+    };
+    if (sb) {
+      sb.from("shift_plans").select("id,title,data,updated_at").eq("id", "active_splash_announcement").maybeSingle().then(function (res) {
+        if (res && !res.error && res.data) showData(res.data);
+      }, function () {});
+    } else {
+      var loc = lsGet("ygt_splash_local", null);
+      if (loc) showData(loc);
+    }
+  };
+  window.rpRefreshMyTasksBadge = function () {
+    var badge = document.getElementById("rpMyTasksBadge");
+    if (!badge || !currentProfile) return;
+    if (!sb) { badge.textContent = "0"; return; }
+    var dt = todayStr();
+    sb.from("checklist_entries").select("task_id,done_by,done,entry_date").eq("entry_date", dt).then(function (res) {
+      var rows = (res && !res.error && Array.isArray(res.data)) ? res.data : [];
+      var mine = rows.filter(function (r) {
+        if (!r || !r.done_by) return false;
+        var who = typeof cleanAssignee === "function" ? cleanAssignee(r.done_by) : String(r.done_by).toLocaleLowerCase("tr-TR");
+        var fn = String(currentProfile.full_name || "").trim().toLocaleLowerCase("tr-TR");
+        var un = String(currentProfile.username || "").trim().toLocaleLowerCase("tr-TR");
+        return ((fn && who === fn) || (un && who === un)) && !r.done;
+      });
+      badge.textContent = String(mine.length);
+    }, function () {});
+  };
+  window.rpOpenMyTasks = function () {
+    var modal = document.getElementById("rpMyTasksModal");
+    var listEl = document.getElementById("rpMyTasksList");
+    if (!modal || !listEl) return;
+    modal.style.display = "flex";
+    listEl.innerHTML = '<div style="color:var(--muted);">Yükleniyor...</div>';
+    if (!sb || !currentProfile) {
+      listEl.innerHTML = '<div style="color:var(--muted);">Bugün sana atanmış görev görünmüyor.</div>';
+      return;
+    }
+    var dt = todayStr();
+    sb.from("checklist_entries").select("*").eq("entry_date", dt).then(function (res) {
+      var rows = (res && !res.error && Array.isArray(res.data)) ? res.data : [];
+      var mine = rows.filter(function (r) {
+        if (!r || !r.done_by) return false;
+        var who = typeof cleanAssignee === "function" ? cleanAssignee(r.done_by) : String(r.done_by).toLocaleLowerCase("tr-TR");
+        var fn = String(currentProfile.full_name || "").trim().toLocaleLowerCase("tr-TR");
+        var un = String(currentProfile.username || "").trim().toLocaleLowerCase("tr-TR");
+        return (fn && who === fn) || (un && who === un);
+      });
+      if (!mine.length) {
+        listEl.innerHTML = '<div style="color:var(--muted);">Bugün sana atanmış görev yok.</div>';
+        return;
+      }
+      listEl.innerHTML = mine.map(function (r) {
+        var ti = typeof getTaskInfo === "function" ? getTaskInfo(r.task_id) : { text: r.task_id || "Görev", meta: "" };
+        var stBadge = r.done
+          ? '<span style="font-size:0.66rem;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(22,163,74,0.14);color:#16a34a;">Tamamlandı</span>'
+          : '<span style="font-size:0.66rem;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(211,3,3,0.12);color:#d30303;">Bekliyor</span>';
+        return '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px;margin-bottom:8px;border:1px solid var(--border,rgba(15,23,42,0.12));border-radius:12px;">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div style="font-weight:700;color:var(--text);">' + esc(ti.text) + '</div>' +
+            (ti.meta ? '<div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">' + esc(ti.meta) + '</div>' : '') +
+          '</div>' + stBadge +
+        '</div>';
+      }).join("");
+    }, function () {
+      listEl.innerHTML = '<div style="color:var(--muted);">Bağlantı hatası: görevler alınamadı.</div>';
+    });
+  };
+  window.rpOpenDrawer = function () {
+    var bd = document.getElementById("rpDrawerBackdrop");
+    var pn = document.getElementById("rpDrawerPanel");
+    var nm = document.getElementById("rpDrawerName");
+    var rl = document.getElementById("rpDrawerRole");
+    if (nm) nm.textContent = (currentProfile && (currentProfile.full_name || currentProfile.username)) || "YGT OPS";
+    if (rl) rl.textContent = (currentProfile && currentProfile.role === "head_barista") ? "HEAD BARİSTA" : "BARİSTA";
+    if (bd) bd.classList.add("open");
+    if (pn) pn.classList.add("open");
+    if (typeof rpRefreshMyTasksBadge === "function") rpRefreshMyTasksBadge();
+    if (typeof rpSyncThemeBtns === "function") rpSyncThemeBtns();
+  };
+  window.rpCloseDrawer = function () {
+    var bd = document.getElementById("rpDrawerBackdrop");
+    var pn = document.getElementById("rpDrawerPanel");
+    if (bd) bd.classList.remove("open");
+    if (pn) pn.classList.remove("open");
+  };
   window.rpGoHome = function () {
     document.querySelectorAll(".rp-panel").forEach(function (p) { p.classList.remove("active"); });
     if (currentProfile && currentProfile.role === "mudur") {
@@ -19865,6 +20397,7 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
     }
     document.getElementById("rpHome").style.display = "block";
     rpLoadTrainingStrip();
+    if (typeof ygtCheckSplashNotice === "function") ygtCheckSplashNotice(false);
   };
   window.rpOpen = function (id) {
     if (id === "pool") { ygtOpenManagerPool("photos"); return; }
@@ -20628,6 +21161,10 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
     var isLead = currentProfile && (currentProfile.role === "mudur" || currentProfile.role === "head_barista");
     var adm = document.getElementById("rpTrnAdminBox");
     if (adm) adm.style.display = isLead ? "block" : "none";
+    var spWrap = document.getElementById("rpTrnSplashWrap");
+    if (spWrap) spWrap.style.display = (currentProfile && currentProfile.role === "mudur") ? "flex" : "none";
+    var spClrWrap = document.getElementById("rpTrnClearSplashWrap");
+    if (spClrWrap) spClrWrap.style.display = (currentProfile && currentProfile.role === "mudur") ? "block" : "none";
     var myName = currentProfile ? (currentProfile.full_name || currentProfile.username || "") : "";
     var render = function (rows) {
       var el = document.getElementById("rpTrnList");
@@ -20657,6 +21194,23 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
     } else render(lsGet("ygt_training_local", []));
   };
   window.rpAddTraining = function () {
+    var _spChk = document.getElementById("rpTrnSplashChk");
+    if (_spChk && _spChk.checked && currentProfile && currentProfile.role === "mudur") {
+      var _spTitle = (document.getElementById("rpTrnTitle") && document.getElementById("rpTrnTitle").value.trim()) || "Duyuru";
+      var _spBody = (document.getElementById("rpTrnBody") && document.getElementById("rpTrnBody").value.trim()) || "";
+      var _spCat = (document.getElementById("rpTrnCat") && document.getElementById("rpTrnCat").value) || "Duyuru";
+      var _spPhotos = trnPhotos.map(function (p) { return p.uploadedUrl || p.preview || ""; }).filter(Boolean);
+      var _spPayload = {
+        id: "active_splash_announcement",
+        title: _spTitle,
+        data: { title: _spTitle, body: _spBody, category: _spCat, author_name: (currentProfile.full_name || "Müdür"), entry_date: todayStr(), photo_url: packPhotoUrls(_spPhotos), updated_at: new Date().toISOString() },
+        updated_at: new Date().toISOString()
+      };
+      lsSet("ygt_splash_local", _spPayload);
+      if (sb) { sb.from("shift_plans").upsert(_spPayload).then(function(){}, function(){}); }
+      _spChk.checked = false;
+    }
+
     var cat = document.getElementById("rpTrnCat").value || "Eğitim";
     var title = (document.getElementById("rpTrnTitle").value || "").trim();
     var body = (document.getElementById("rpTrnBody").value || "").trim();
@@ -21544,4 +22098,109 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
 })();
 </script>
 
+
+<div id="rpDrawerBackdrop" onclick="rpCloseDrawer()"></div>
+<aside id="rpDrawerPanel" aria-label="Kullanıcı Menüsü">
+  <div class="rp-drawer-head">
+    <div style="min-width:0;">
+      <div id="rpDrawerName" style="font-weight:800;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">YGT OPS</div>
+      <div id="rpDrawerRole" style="font-size:0.72rem;font-weight:700;color:var(--muted);margin-top:2px;">BARİSTA</div>
+    </div>
+    <button type="button" class="rp-btn sm" onclick="rpCloseDrawer()" aria-label="Kapat">×</button>
+  </div>
+  <button type="button" class="rp-drawer-item" onclick="rpCloseDrawer(); rpOpenMyTasks();">
+    <span style="flex:1;">Bugünkü Görevlerim</span>
+    <span id="rpMyTasksBadge" style="font-size:0.72rem;font-weight:900;padding:2px 8px;border-radius:999px;background:rgba(211,3,3,0.14);color:#d30303;">0</span>
+  </button>
+  <div class="home-menu-section" style="margin:4px 0 12px;">
+    <div class="home-menu-label">Görünüm</div>
+    <div class="theme-choice-grid">
+      <button type="button" class="theme-choice-btn" id="rpThemeLightBtn" onclick="if(typeof setTheme==='function')setTheme('light'); rpSyncThemeBtns();">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"></path>
+        </svg>
+        <span>Gündüz</span>
+      </button>
+      <button type="button" class="theme-choice-btn" id="rpThemeDarkBtn" onclick="if(typeof setTheme==='function')setTheme('dark'); rpSyncThemeBtns();">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span>Karanlık</span>
+      </button>
+    </div>
+  </div>
+  <button type="button" class="rp-drawer-item" onclick="rpCloseDrawer(); ygtOpenTutorial();">
+    <span>Kullanım Rehberi</span>
+  </button>
+  <button type="button" class="rp-drawer-item ygt-install-btn" onclick="ygtTriggerInstall(); rpCloseDrawer();">
+    <span>Uygulamayı İndir</span>
+  </button>
+  <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
+    <span>Çıkış Yap</span>
+  </button>
+</aside>
+
+<div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:min(420px,100%);max-height:82vh;overflow-y:auto;background:var(--surface,#fff);color:var(--text,#111);border:1px solid var(--border,rgba(15,23,42,0.14));border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.28);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong style="font-size:0.98rem;">Bugünkü Görevlerim</strong>
+      <button type="button" class="rp-btn sm" onclick="document.getElementById('rpMyTasksModal').style.display='none'">Kapat</button>
+    </div>
+    <div id="rpMyTasksList" style="font-size:0.86rem;">Yükleniyor...</div>
+    <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+      <button type="button" class="rp-btn primary sm" onclick="document.getElementById('rpMyTasksModal').style.display='none'; rpOpen('checklist');">Görev Çizelgelerine Git →</button>
+    </div>
+  </div>
+</div>
+
+<div id="ygtTutorialModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9620;display:none;background:rgba(0,0,0,0.52);align-items:center;justify-content:center;padding:16px;">
+  <div style="width:min(460px,100%);max-height:84vh;overflow-y:auto;background:var(--surface,#fff);color:var(--text,#111);border:1px solid var(--border,rgba(15,23,42,0.14));border-radius:20px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,0.32);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong id="ygtTutorialTitle" style="font-size:1rem;">Kullanım Rehberi</strong>
+      <button type="button" class="rp-btn sm" onclick="document.getElementById('ygtTutorialModal').style.display='none'">Kapat</button>
+    </div>
+    <div id="ygtTutorialBody" style="font-size:0.84rem;line-height:1.5;color:var(--text,#111);"></div>
+  </div>
+</div>
+
+<div id="ygtSplashNotice">
+  <div class="ygt-sp-accent"></div>
+  <div class="ygt-sp-topbar">
+    <span></span>
+    <button type="button" class="ygt-sp-close" onclick="ygtDismissSplashNotice()" aria-label="Kapat">×</button>
+  </div>
+  <div class="ygt-sp-inner">
+    <div class="ygt-sp-hero" id="ygtSplashImgWrap"></div>
+    <div class="ygt-sp-content no-img" id="ygtSplashContent">
+      <h3 class="ygt-sp-title" id="ygtSplashTitle"></h3>
+      <div class="ygt-sp-rule"></div>
+      <div class="ygt-sp-body" id="ygtSplashBody"></div>
+      <div class="ygt-sp-meta" id="ygtSplashMeta"></div>
+      <div class="ygt-sp-foot">
+        <button type="button" class="ygt-sp-cta" onclick="ygtDismissSplashNotice()">Tamam, Kapat</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="ygtTermsModal" style="position:fixed;inset:0;z-index:9800;display:none;background:rgba(15,23,42,0.92);align-items:center;justify-content:center;padding:16px;box-sizing:border-box;">
+  <div style="width:min(520px,100%);max-height:90vh;overflow-y:auto;background:var(--surface,#fff);color:var(--text,#0f172a);border:1px solid var(--border,rgba(15,23,42,0.14));border-radius:22px;padding:22px 20px;box-shadow:0 30px 80px rgba(0,0,0,0.45);box-sizing:border-box;">
+    <div style="font-size:0.68rem;font-weight:900;letter-spacing:0.08em;color:#d30303;margin-bottom:6px;">İLK GİRİŞ BİLGİLENDİRMESİ</div>
+    <h3 style="margin:0 0 12px;font-size:1.05rem;font-weight:900;line-height:1.3;">YGT OPS Kullanım, Gizlilik ve Sorumluluk Bilgilendirmesi</h3>
+    <div style="font-size:0.82rem;line-height:1.55;color:var(--text,#0f172a);display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:var(--surface-subtle,rgba(15,23,42,0.04));border:1px solid var(--border,rgba(15,23,42,0.10));">
+      <p style="margin:0;">Bu uygulama, yalnızca kurum içi mağaza operasyonlarının (vardiya, görev çizelgesi, mola takibi, içecek/zayii/hasar-kırık bildirimleri, eğitim ve bilgilendirmeler) düzenli ve şeffaf biçimde yürütülmesi amacıyla kullanılmaktadır.</p>
+      <p style="margin:0;"><strong>1. Kişisel Veriler (KVKK):</strong> Uygulama kapsamında işlenen ad-soyad, görev rolü, vardiya, görev/mola zaman damgaları ve operasyon kayıtları, yalnızca iş süreçlerinin yürütülmesi, denetimi ve güvenliği amacıyla bulut altyapısında saklanır; üçüncü kişilerle ticari amaçla paylaşılmaz. Kanıt fotoğrafları periyodik olarak temizlenir.</p>
+      <p style="margin:0;"><strong>2. Canlı Kamera ve Gizlilik:</strong> Görev, hasar-kırık ve temizlik kanıtı olarak yüklenen fotoğraflarda yalnızca ilgili ürün, ekipman veya çalışma alanı yer almalıdır; müşteri yüzleri, kişisel eşyalar, kimlik bilgileri veya iş dışı özel görüntüler kesinlikle çekilmemelidir.</p>
+      <p style="margin:0;"><strong>3. Hesap Güvenliği ve Doğruluk:</strong> Tarafınıza tanımlanan kullanıcı hesabı ve giriş bilgileri kişiye özeldir, üçüncü kişilerle paylaşılmamalıdır. Uygulamaya girilen tüm bildirim ve kayıtların gerçeğe uygun ve eksiksiz olmasından ilgili kullanıcı sorumludur.</p>
+      <p style="margin:0;"><strong>4. İç Duyuru ve Talimatlar:</strong> Uygulama üzerinden paylaşılan vardiya planları, eğitim notları ve işletme duyuruları resmi iç bilgilendirme niteliğindedir; takip edilmesinden kullanıcı sorumludur.</p>
+      <p style="margin:0;"><strong>5. Kabul Beyanı:</strong> "Okudum, Anladım ve Kabul Ediyorum" butonuna basarak yukarıdaki kullanım esaslarını ve bilgilendirmeyi okuduğumu, anladığımı ve bu kurallara uygun hareket edeceğimi beyan ederim.</p>
+    </div>
+    <label style="display:flex;align-items:center;gap:9px;margin:14px 0 12px;font-size:0.84rem;font-weight:700;cursor:pointer;">
+      <input type="checkbox" id="ygtTermsChk" onchange="var b=document.getElementById('ygtTermsAcceptBtn');if(b){b.disabled=!this.checked;b.style.opacity=this.checked?'1':'0.5';}" style="width:18px;height:18px;accent-color:#d30303;" />
+      <span>Okudum, anladım ve kabul ediyorum</span>
+    </label>
+    <button type="button" id="ygtTermsAcceptBtn" class="rp-btn primary" disabled onclick="ygtAcceptTerms()" style="width:100%;opacity:0.5;">Kabul Et ve Devam Et</button>
+  </div>
+</div>
 </body></html>
