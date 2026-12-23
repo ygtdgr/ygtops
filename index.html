@@ -18894,6 +18894,7 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
       { id:"damage", t:"HASAR-KIRIK / ZAYİİ", d: prof.role === "head_barista" ? "Kayıtları onaylama ve yeni hasar girişi" : "233 ürün — canlı kameralı kayıt" }
     ];
     if (prof.role === "head_barista") {
+      items.push({ id:"pool", t:"FOTO & HASAR HAVUZU", d:"Tüm görev kanıt fotoğrafları ve hasar-kırık onayları" });
       items.push({ id:"cash", t:"KASA KAPANIŞ", d:"Gün sonu nakit, kart ve yemek kartı girişi" });
     }
     items.push({ id:"shift", t:"HAFTALIK SHIFT PLANI", d:"Vardiya tablosu (salt okunur)" });
@@ -18957,6 +18958,7 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
     document.getElementById("rpHome").style.display = "block";
   };
   window.rpOpen = function (id) {
+    if (id === "pool") { ygtOpenManagerPool("photos"); return; }
     document.getElementById("rpHome").style.display = "none";
     document.querySelectorAll(".rp-panel").forEach(function (p) { p.classList.remove("active"); });
     document.getElementById("rpPanel-" + id).classList.add("active");
@@ -19385,7 +19387,7 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
     setNotifSeenAt(Math.max(getNotifSeenAt(), it.ts));
     ygtCloseNotifs();
     renderNotifs();
-    if (currentProfile && currentProfile.role === "mudur") {
+    if (currentProfile && (currentProfile.role === "mudur" || currentProfile.role === "head_barista")) {
       if (it.photo && typeof ygtShowPhoto === "function") ygtShowPhoto(it.photo);
       else if (typeof ygtOpenManagerPool === "function") ygtOpenManagerPool();
     } else {
