@@ -3602,6 +3602,80 @@
     display: none; align-items: center; justify-content: center; padding: 14px;
   }
   #ygtPoolModal.open { display: flex; }
+
+/* === TOP-RIGHT LIVE NOTIFICATIONS === */
+#ygtRolePortal .rp-top, #ygtRolePortal .rp-hdr { padding-right: 52px; }
+#ygtNotifBtn {
+  position: fixed; top: 16px; right: 16px; z-index: 8950;
+  width: 42px; height: 42px; border-radius: 12px;
+  display: none; align-items: center; justify-content: center;
+  background: var(--surface, #fff); color: var(--text, #0f172a);
+  border: 1px solid var(--border, #e2e8f0);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+  cursor: pointer; padding: 0; transition: transform 0.14s ease, border-color 0.14s ease;
+}
+body.ygt-logged-in #ygtNotifBtn { display: inline-flex; }
+#ygtNotifBtn:active { transform: scale(0.95); }
+#ygtNotifBtn:hover { border-color: var(--accent, #d30303); }
+.ygt-notif-badge {
+  position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px;
+  padding: 0 5px; border-radius: 999px;
+  background: var(--accent, #d30303); color: #fff;
+  font-size: 0.68rem; font-weight: 800; line-height: 19px; text-align: center;
+  box-shadow: 0 2px 6px rgba(211,3,3,0.4); display: none;
+}
+.ygt-notif-badge.show { display: inline-block; }
+#ygtNotifBackdrop {
+  position: fixed; inset: 0; z-index: 9400; display: none;
+  background: rgba(0,0,0,0.38); backdrop-filter: blur(2px);
+}
+#ygtNotifBackdrop.open { display: block; }
+#ygtNotifPanel {
+  position: fixed; top: 66px; right: 14px; width: min(370px, calc(100vw - 28px));
+  max-height: min(74vh, 560px); z-index: 9410;
+  background: var(--surface, #fff); color: var(--text, #0f172a);
+  border: 1px solid var(--border, #e2e8f0); border-radius: 16px;
+  box-shadow: 0 18px 44px rgba(0,0,0,0.22);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.ygt-nf-hdr {
+  padding: 12px 14px; border-bottom: 1px solid var(--border, #e2e8f0);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.ygt-nf-title { font-size: 0.92rem; font-weight: 800; margin: 0; }
+.ygt-nf-actions { display: flex; gap: 6px; align-items: center; }
+.ygt-nf-list { overflow-y: auto; padding: 10px; display: grid; gap: 8px; }
+.ygt-nf-item {
+  display: flex; gap: 10px; align-items: flex-start; text-align: left;
+  width: 100%; border: 1px solid var(--border, #e2e8f0); border-radius: 12px;
+  background: var(--bg, #f6f7f9); color: var(--text, #0f172a);
+  padding: 10px; cursor: pointer; font-family: inherit;
+}
+.ygt-nf-item.unread { border-left: 3px solid var(--accent, #d30303); background: var(--surface, #fff); }
+.ygt-nf-dot {
+  width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem; font-weight: 800;
+  background: var(--accent-soft, rgba(211,3,3,0.1)); color: var(--accent, #d30303);
+}
+.ygt-nf-dot.task { background: rgba(22,163,74,0.12); color: #16a34a; }
+.ygt-nf-dot.cash { background: rgba(37,99,235,0.12); color: #2563eb; }
+.ygt-nf-dot.shift { background: rgba(147,51,234,0.12); color: #9333ea; }
+.ygt-nf-txt { flex: 1; min-width: 0; }
+.ygt-nf-msg { font-size: 0.82rem; font-weight: 700; line-height: 1.3; }
+.ygt-nf-meta { font-size: 0.72rem; color: var(--muted, #64748b); margin-top: 3px; }
+.ygt-nf-thumb { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border, #e2e8f0); }
+#ygtNotifToast {
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-90px);
+  z-index: 9500; max-width: calc(100vw - 120px);
+  background: var(--text, #0f172a); color: var(--surface, #fff);
+  padding: 10px 16px; border-radius: 999px;
+  font-size: 0.8rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 10px 26px rgba(0,0,0,0.28);
+  opacity: 0; pointer-events: none; transition: transform 0.22s ease, opacity 0.22s ease;
+}
+#ygtNotifToast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
   .ygt-pool-box {
     width: 100%; max-width: 680px; max-height: 86vh; overflow-y: auto;
     background: var(--surface, #fff); border: 1px solid var(--border, #e2e8f0);
@@ -4103,6 +4177,19 @@
       <div>
         <div class="menu-card-title">KASA KAPANIŞ</div>
         <div class="menu-card-desc">Günlük kasa, kart, yemek kartı, masraf ve Micros kapanışı</div>
+      </div>
+    </div>
+    <div class="menu-card" onclick="ygtOpenManagerPool('all')">
+      <div class="menu-card-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+          <circle cx="8.5" cy="9.5" r="1.5"></circle>
+          <path d="M21 15l-5-5L5 20"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="menu-card-title">FOTO &amp; HASAR HAVUZU</div>
+        <div class="menu-card-desc">Ekibin yüklediği kanıt fotoğrafları ve hasar-kırık kayıtları</div>
       </div>
     </div>
   </div>
@@ -18422,16 +18509,46 @@ renderActionReport();
 <!-- MANAGER LIVE POOL MODAL -->
 <div id="ygtPoolModal" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="ygt-pool-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <strong style="font-size:1rem;">Canlı Ekip Havuzu (Supabase)</strong>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+      <strong style="font-size:1rem;">Foto &amp; Hasar Havuzu</strong>
       <div style="display:flex;gap:6px;">
         <button type="button" class="rp-btn sm" onclick="ygtRefreshManagerPool()">Yenile</button>
         <button type="button" class="rp-btn sm" onclick="document.getElementById('ygtPoolModal').classList.remove('open')">Kapat</button>
       </div>
     </div>
+    <div class="rp-pills" id="ygtPoolTabs" style="margin-bottom:10px;">
+      <button type="button" class="rp-pill active" data-ptab="all" onclick="ygtSetPoolTab('all')">Tümü</button>
+      <button type="button" class="rp-pill" data-ptab="damage" onclick="ygtSetPoolTab('damage')">Hasar-Kırık</button>
+      <button type="button" class="rp-pill" data-ptab="photos" onclick="ygtSetPoolTab('photos')">Fotoğraflar</button>
+    </div>
     <div id="ygtPoolBody" style="font-size:0.86rem;">Yükleniyor...</div>
   </div>
 </div>
+
+<!-- TOP-RIGHT LIVE NOTIFICATION BELL & PANEL -->
+<button type="button" id="ygtNotifBtn" onclick="ygtToggleNotifs()" aria-label="Bildirimler" title="Bildirimler">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+  </svg>
+  <span class="ygt-notif-badge" id="ygtNotifBadge">0</span>
+</button>
+<div id="ygtNotifBackdrop" onclick="if(event.target===this)ygtCloseNotifs()">
+  <div id="ygtNotifPanel" role="dialog" aria-label="Bildirimler">
+    <div class="ygt-nf-hdr">
+      <h3 class="ygt-nf-title">Bildirimler</h3>
+      <div class="ygt-nf-actions">
+        <button type="button" class="rp-btn sm" onclick="ygtFetchNotifs(false)">Yenile</button>
+        <button type="button" class="rp-btn sm" onclick="ygtMarkNotifsRead()">Okundu</button>
+        <button type="button" class="rp-btn sm" onclick="ygtCloseNotifs()">×</button>
+      </div>
+    </div>
+    <div class="ygt-nf-list" id="ygtNotifList">
+      <p style="font-size:0.82rem;color:var(--muted);text-align:center;padding:18px 8px;margin:0;">Henüz bildirim yok.</p>
+    </div>
+  </div>
+</div>
+<div id="ygtNotifToast"></div>
 
 <script id="ygtGateScript">
 const YGT_SB_CL_TEMPLATES = {
@@ -18622,7 +18739,41 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
 
   var currentProfile = null;
   var rpDay = "mon", rpShift = "acilis";
-  var rpDmgPhotoBlob = null, rpDmgPhotoPreview = null;
+  var rpDmgPhotos = [];
+  function parsePhotoUrls(val) {
+    if (!val) return [];
+    if (Array.isArray(val)) return val.filter(Boolean);
+    var s = String(val).trim();
+    if (!s) return [];
+    if (s.charAt(0) === "[") {
+      try { var arr = JSON.parse(s); return Array.isArray(arr) ? arr.filter(Boolean) : []; } catch (e) { return []; }
+    }
+    return [s];
+  }
+  function packPhotoUrls(arr) {
+    var clean = (arr || []).filter(Boolean);
+    if (!clean.length) return null;
+    if (clean.length === 1) return clean[0];
+    return JSON.stringify(clean);
+  }
+  function renderDmgPhotoBox() {
+    var box = document.getElementById("rpDmgPhotoBox");
+    if (!box) return;
+    var h = '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">';
+    rpDmgPhotos.forEach(function (ph, i) {
+      h += '<div style="position:relative;display:inline-block;">' +
+        '<img class="rp-thumb" src="' + esc(ph.preview) + '" onclick="ygtShowPhoto(this.src)" />' +
+        '<button type="button" onclick="rpRemoveDmgPhoto(' + i + ')" aria-label="Kaldır" style="position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:999px;border:none;background:#d30303;color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0;cursor:pointer;">×</button>' +
+        '</div>';
+    });
+    h += '<button type="button" class="rp-btn sm" onclick="ygtOpenCam({type:\'damage\'})">' + (rpDmgPhotos.length ? '+ Fotoğraf Ekle' : 'Kamerayla Fotoğraf Çek') + '</button></div>';
+    box.innerHTML = h;
+  }
+  window.rpRemoveDmgPhoto = function (idx) {
+    rpDmgPhotos.splice(idx, 1);
+    renderDmgPhotoBox();
+  };
+
   var camStream = null, camTarget = null;
   var DAYS = [{k:"mon",l:"Pzt"},{k:"tue",l:"Sal"},{k:"wed",l:"Çar"},{k:"thu",l:"Per"},{k:"fri",l:"Cum"},{k:"sat",l:"Cmt"},{k:"sun",l:"Paz"}];
   var SHIFTS = [{k:"acilis",l:"Açılış"},{k:"ara",l:"Ara"},{k:"kapanis",l:"Kapanış"}];
@@ -18708,6 +18859,9 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
   }
 
   function showLanding() {
+    document.body.classList.remove("ygt-logged-in");
+    if (typeof ygtStopNotifFeed === "function") ygtStopNotifFeed();
+    if (typeof ygtCloseNotifs === "function") ygtCloseNotifs();
     document.getElementById("ygtRolePortal").classList.remove("open");
     document.getElementById("ygtLandingGate").classList.add("ygt-open");
     document.body.classList.add("ygt-gate-locked");
@@ -18721,6 +18875,8 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
   function enterByProfile(prof) {
     currentProfile = prof;
     hideAllGates();
+    document.body.classList.add("ygt-logged-in");
+    if (typeof ygtStartNotifFeed === "function") ygtStartNotifFeed();
     if (prof.role === "mudur") {
       document.getElementById("ygtRolePortal").classList.remove("open");
       return;
@@ -18843,8 +18999,8 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
           '<div class="rp-row" style="justify-content:space-between;margin-top:8px;padding-left:34px;">' +
           '<span style="font-size:0.73rem;color:var(--muted);">'+(e.done ? esc(e.done_by||"Tamamlandı") : "Bekliyor")+'</span>' +
           '<div style="display:flex;gap:6px;align-items:center;">' +
-          (e.photo_url ? '<img class="rp-thumb" src="'+esc(e.photo_url)+'" onclick="ygtShowPhoto(this.src)" />' : '') +
-          '<button type="button" class="rp-btn sm" onclick="ygtOpenCam({type:\'task\',taskId:\''+t.id+'\'})">Kamerayla Çek</button>' +
+          parsePhotoUrls(e.photo_url).map(function(u){ return '<img class="rp-thumb" src="'+esc(u)+'" onclick="ygtShowPhoto(this.src)" />'; }).join("") +
+          '<button type="button" class="rp-btn sm" onclick="ygtOpenCam({type:\'task\',taskId:\''+t.id+'\'})">'+(parsePhotoUrls(e.photo_url).length ? '+ Foto' : 'Kamerayla Çek')+'</button>' +
           '</div></div></div>';
       }).join("");
       document.getElementById("rpClStats").textContent = done + "/" + tasks.length + " tamamlandı • " + ph + " fotoğraflı";
@@ -18886,18 +19042,20 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
     var reason = document.getElementById("rpDmgReason").value;
     var note = document.getElementById("rpDmgNote").value.trim();
 
-    var photoPromise = rpDmgPhotoBlob ? uploadProofBlob(rpDmgPhotoBlob, "damage") : Promise.resolve(null);
-    photoPromise.then(function (photoUrl) {
+    var photoPromise = rpDmgPhotos.length
+      ? Promise.all(rpDmgPhotos.map(function (ph) { return uploadProofBlob(ph.blob, "damage"); }))
+      : Promise.resolve([]);
+    photoPromise.then(function (urls) {
       return sb.from("damage_logs").insert({
         id: "dmg_" + Date.now(), entry_date: todayStr(), prod_id: prod.id,
         name: prod.name, unit: prod.unit, qty: qty, reason: reason, note: note,
         reported_by: currentProfile ? currentProfile.full_name : "",
-        photo_url: photoUrl, approved: currentProfile && currentProfile.role === "head_barista",
+        photo_url: packPhotoUrls(urls), approved: currentProfile && currentProfile.role === "head_barista",
         created_by: currentProfile ? currentProfile.id : null
       });
     }).then(function () {
-      rpDmgPhotoBlob = null; rpDmgPhotoPreview = null;
-      document.getElementById("rpDmgPhotoBox").innerHTML = '<button type="button" class="rp-btn sm" onclick="ygtOpenCam({type:\'damage\'})">Kamerayla Fotoğraf Çek</button>';
+      rpDmgPhotos = [];
+      renderDmgPhotoBox();
       document.getElementById("rpDmgQty").value = "1";
       document.getElementById("rpDmgNote").value = "";
       rpLoadDamage();
@@ -18910,7 +19068,7 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
       document.getElementById("rpDmgList").innerHTML = rows.length ? rows.map(function (r) {
         var canApprove = currentProfile && currentProfile.role === "head_barista";
         return '<div class="rp-dmg '+(r.approved?"approved":"")+'">' +
-          (r.photo_url ? '<img class="rp-thumb" src="'+esc(r.photo_url)+'" onclick="ygtShowPhoto(this.src)" />' : '') +
+          (parsePhotoUrls(r.photo_url).length ? '<div style="display:flex;gap:4px;flex-wrap:wrap;max-width:110px;">' + parsePhotoUrls(r.photo_url).map(function(u){ return '<img class="rp-thumb" src="'+esc(u)+'" onclick="ygtShowPhoto(this.src)" />'; }).join("") + '</div>' : '') +
           '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:0.85rem;">'+esc(r.name)+' — '+r.qty+' '+esc(r.unit)+'</div>' +
           '<div style="font-size:0.74rem;color:var(--muted);">'+esc(r.reason)+' • '+esc(r.reported_by||"")+(r.approved?" • Onaylı":" • Bekliyor")+'</div></div>' +
           (canApprove ? '<button type="button" class="rp-btn ok sm" onclick="rpApproveDmg(\''+r.id+'\','+(!r.approved)+')">'+(r.approved?"Geri Al":"Onayla")+'</button>' : '') +
@@ -18970,8 +19128,20 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
     });
   };
 
-  /* === MANAGER LIVE POOL === */
-  window.ygtOpenManagerPool = function () {
+  /* === MANAGER LIVE POOL (FOTO & HASAR HAVUZU) === */
+  var poolTab = "all";
+  window.ygtSetPoolTab = function (tab) {
+    poolTab = tab || "all";
+    document.querySelectorAll("#ygtPoolTabs .rp-pill").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-ptab") === poolTab);
+    });
+    ygtRefreshManagerPool();
+  };
+  window.ygtOpenManagerPool = function (tab) {
+    if (tab) poolTab = tab;
+    document.querySelectorAll("#ygtPoolTabs .rp-pill").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-ptab") === poolTab);
+    });
     document.getElementById("ygtPoolModal").classList.add("open");
     ygtRefreshManagerPool();
   };
@@ -18979,24 +19149,42 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
     var body = document.getElementById("ygtPoolBody");
     body.innerHTML = "Yükleniyor...";
     Promise.all([
-      sb.from("damage_logs").select("*").order("created_at", { ascending: false }).limit(30),
-      sb.from("checklist_entries").select("*").order("updated_at", { ascending: false }).limit(30)
+      sb.from("damage_logs").select("*").order("created_at", { ascending: false }).limit(40),
+      sb.from("checklist_entries").select("*").order("updated_at", { ascending: false }).limit(40)
     ]).then(function (all) {
       var dmgs = all[0].data || [];
       var cls = (all[1].data || []).filter(function (c) { return c.photo_url; });
-      var h = '<h4 style="margin:0 0 8px;">Son Hasar-Kırık Kayıtları ('+dmgs.length+')</h4>';
-      h += dmgs.length ? dmgs.map(function (r) {
-        return '<div class="rp-dmg '+(r.approved?"approved":"")+'">' +
-          (r.photo_url ? '<img class="rp-thumb" src="'+esc(r.photo_url)+'" onclick="ygtShowPhoto(this.src)" />' : '') +
-          '<div style="flex:1;"><div style="font-weight:700;">'+esc(r.name)+' — '+r.qty+' '+esc(r.unit)+'</div>' +
-          '<div style="font-size:0.75rem;color:var(--muted);">'+esc(r.entry_date)+' • '+esc(r.reason)+' • '+esc(r.reported_by||"")+(r.approved?" • Onaylı":" • Bekliyor")+'</div></div>' +
-          '<button type="button" class="rp-btn ok sm" onclick="ygtMgrApprove(\''+r.id+'\','+(!r.approved)+')">'+(r.approved?"Geri Al":"Onayla")+'</button></div>';
-      }).join("") : '<p style="color:var(--muted);">Kayıt yok.</p>';
+      var allPhotos = [];
+      dmgs.forEach(function (r) { parsePhotoUrls(r.photo_url).forEach(function (u) { allPhotos.push({ src: u, label: (r.reported_by || "") + " • " + (r.name || "Hasar"), dt: r.entry_date || "" }); }); });
+      cls.forEach(function (c) { parsePhotoUrls(c.photo_url).forEach(function (u) { allPhotos.push({ src: u, label: (c.done_by || "") + " • Görev", dt: c.entry_date || "" }); }); });
 
-      h += '<h4 style="margin:14px 0 8px;">Son Görev Kanıt Fotoğrafları ('+cls.length+')</h4>';
-      h += cls.length ? '<div style="display:flex;flex-wrap:wrap;gap:8px;">' + cls.map(function (c) {
-        return '<div style="text-align:center;"><img class="rp-thumb" style="width:68px;height:68px;" src="'+esc(c.photo_url)+'" onclick="ygtShowPhoto(this.src)" /><div style="font-size:0.68rem;color:var(--muted);">'+esc(c.done_by||"")+'</div></div>';
-      }).join("") + '</div>' : '<p style="color:var(--muted);">Fotoğraf yok.</p>';
+      var tabAll = document.querySelector('#ygtPoolTabs [data-ptab="all"]');
+      var tabDmg = document.querySelector('#ygtPoolTabs [data-ptab="damage"]');
+      var tabPh = document.querySelector('#ygtPoolTabs [data-ptab="photos"]');
+      if (tabAll) tabAll.textContent = "Tümü (" + (dmgs.length + cls.length) + ")";
+      if (tabDmg) tabDmg.textContent = "Hasar-Kırık (" + dmgs.length + ")";
+      if (tabPh) tabPh.textContent = "Fotoğraflar (" + allPhotos.length + ")";
+
+      var h = "";
+      if (poolTab === "all" || poolTab === "damage") {
+        h += '<h4 style="margin:0 0 8px;">Hasar-Kırık Kayıtları (' + dmgs.length + ')</h4>';
+        h += dmgs.length ? dmgs.map(function (r) {
+          return '<div class="rp-dmg ' + (r.approved ? "approved" : "") + '">' +
+            (parsePhotoUrls(r.photo_url).length ? '<div style="display:flex;gap:4px;flex-wrap:wrap;max-width:110px;">' + parsePhotoUrls(r.photo_url).map(function(u){ return '<img class="rp-thumb" src="' + esc(u) + '" onclick="ygtShowPhoto(this.src)" />'; }).join("") + '</div>' : '') +
+            '<div style="flex:1;min-width:0;"><div style="font-weight:700;">' + esc(r.name) + ' — ' + r.qty + ' ' + esc(r.unit) + '</div>' +
+            '<div style="font-size:0.75rem;color:var(--muted);">' + esc(r.entry_date) + ' • ' + esc(r.reason) + ' • ' + esc(r.reported_by || "") + (r.approved ? " • Onaylı" : " • Bekliyor") + '</div></div>' +
+            '<button type="button" class="rp-btn ok sm" onclick="ygtMgrApprove(\'' + r.id + '\',' + (!r.approved) + ')">' + (r.approved ? "Geri Al" : "Onayla") + '</button></div>';
+        }).join("") : '<p style="color:var(--muted);">Hasar-kırık kaydı yok.</p>';
+      }
+      if (poolTab === "all" || poolTab === "photos") {
+        h += '<h4 style="margin:' + (poolTab === "all" ? "14px" : "0") + ' 0 8px;">Yüklenen Fotoğraflar (' + allPhotos.length + ')</h4>';
+        h += allPhotos.length ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;">' + allPhotos.map(function (ph) {
+          return '<div style="border:1px solid var(--border);border-radius:10px;padding:6px;background:var(--bg);text-align:center;">' +
+            '<img src="' + esc(ph.src) + '" onclick="ygtShowPhoto(this.src)" style="width:100%;height:84px;object-fit:cover;border-radius:8px;cursor:pointer;" />' +
+            '<div style="font-size:0.7rem;font-weight:700;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(ph.label) + '</div>' +
+            '<div style="font-size:0.65rem;color:var(--muted);">' + esc(ph.dt) + '</div></div>';
+        }).join("") + '</div>' : '<p style="color:var(--muted);">Henüz fotoğraf yüklenmemiş.</p>';
+      }
       body.innerHTML = h;
     });
   };
@@ -19033,15 +19221,22 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
     c.toBlob(function (blob) {
       if (!blob) return;
       if (camTarget && camTarget.type === "damage") {
-        rpDmgPhotoBlob = blob;
-        rpDmgPhotoPreview = URL.createObjectURL(blob);
-        document.getElementById("rpDmgPhotoBox").innerHTML = '<div style="display:flex;gap:6px;align-items:center;"><img class="rp-thumb" src="'+rpDmgPhotoPreview+'" onclick="ygtShowPhoto(this.src)" /><button type="button" class="rp-btn sm" onclick="ygtOpenCam({type:\'damage\'})">Yenile</button></div>';
+        rpDmgPhotos.push({ blob: blob, preview: URL.createObjectURL(blob) });
+        renderDmgPhotoBox();
       } else if (camTarget && camTarget.type === "task") {
         var dt = document.getElementById("rpClDate").value || todayStr();
-        uploadProofBlob(blob, "checklist").then(function (url) {
+        var tid = camTarget.taskId;
+        var rowId = dt + "_" + tid;
+        Promise.all([
+          uploadProofBlob(blob, "checklist"),
+          sb.from("checklist_entries").select("photo_url").eq("id", rowId).maybeSingle()
+        ]).then(function (res) {
+          var newUrl = res[0];
+          var existing = (res[1] && res[1].data) ? parsePhotoUrls(res[1].data.photo_url) : [];
+          existing.push(newUrl);
           return sb.from("checklist_entries").upsert({
-            id: dt + "_" + camTarget.taskId, entry_date: dt, task_id: camTarget.taskId,
-            done: true, done_by: currentProfile ? currentProfile.full_name : "", photo_url: url,
+            id: rowId, entry_date: dt, task_id: tid,
+            done: true, done_by: currentProfile ? currentProfile.full_name : "", photo_url: packPhotoUrls(existing),
             updated_by: currentProfile ? currentProfile.id : null, updated_at: new Date().toISOString()
           });
         }).then(function () { rpLoadChecklist(); });
@@ -19053,6 +19248,185 @@ const YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HE
     document.getElementById("ygtPhotoViewImg").src = src;
     document.getElementById("ygtPhotoView").classList.add("open");
   };
+
+
+  /* === LIVE NOTIFICATIONS (REALTIME + POLL FALLBACK) === */
+  var notifItems = [], notifChannel = null, notifPollTimer = null, notifToastTimer = null, notifLastTopId = null;
+
+  function notifSeenKey() {
+    return "ygt_notif_seen_" + (currentProfile && currentProfile.id ? currentProfile.id : "anon");
+  }
+  function getNotifSeenAt() {
+    try { return Number(localStorage.getItem(notifSeenKey()) || 0); } catch (e) { return 0; }
+  }
+  function setNotifSeenAt(ts) {
+    try { localStorage.setItem(notifSeenKey(), String(ts)); } catch (e) {}
+  }
+  function relTime(iso) {
+    var ts = new Date(iso || 0).getTime();
+    if (!ts) return "";
+    var diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (diff < 60) return "Az önce";
+    if (diff < 3600) return Math.floor(diff / 60) + " dk önce";
+    if (diff < 86400) return Math.floor(diff / 3600) + " sa önce";
+    var d = new Date(ts);
+    return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+  function showNotifToast(txt) {
+    var el = document.getElementById("ygtNotifToast");
+    if (!el) return;
+    el.textContent = txt;
+    el.classList.add("show");
+    if (notifToastTimer) clearTimeout(notifToastTimer);
+    notifToastTimer = setTimeout(function () { el.classList.remove("show"); }, 3600);
+  }
+  function renderNotifs() {
+    var seenAt = getNotifSeenAt();
+    var unread = 0;
+    notifItems.forEach(function (it) { if (it.ts > seenAt) unread++; });
+    var badge = document.getElementById("ygtNotifBadge");
+    if (badge) {
+      badge.textContent = unread > 9 ? "9+" : String(unread);
+      badge.classList.toggle("show", unread > 0);
+    }
+    var list = document.getElementById("ygtNotifList");
+    if (!list) return;
+    if (!notifItems.length) {
+      list.innerHTML = '<p style="font-size:0.82rem;color:var(--muted);text-align:center;padding:18px 8px;margin:0;">Henüz bildirim yok.</p>';
+      return;
+    }
+    list.innerHTML = notifItems.map(function (it, idx) {
+      var isUnread = it.ts > seenAt;
+      var sym = it.kind === "damage" ? "!" : (it.kind === "task" ? "✓" : (it.kind === "cash" ? "₺" : "≡"));
+      return '<button type="button" class="ygt-nf-item ' + (isUnread ? "unread" : "") + '" onclick="ygtClickNotif(' + idx + ')">' +
+        '<span class="ygt-nf-dot ' + it.kind + '">' + sym + '</span>' +
+        '<span class="ygt-nf-txt"><div class="ygt-nf-msg">' + esc(it.title) + '</div>' +
+        '<div class="ygt-nf-meta">' + esc(it.sub) + ' • ' + esc(relTime(it.iso)) + '</div></span>' +
+        (it.photo ? '<img class="ygt-nf-thumb" src="' + esc(it.photo) + '" alt="" />' : '') +
+        '</button>';
+    }).join("");
+  }
+
+  window.ygtFetchNotifs = function (allowToast) {
+    if (!sb || !currentProfile) return;
+    var reqs = [
+      sb.from("damage_logs").select("id,entry_date,name,qty,unit,reason,reported_by,photo_url,approved,created_at").order("created_at", { ascending: false }).limit(12),
+      sb.from("checklist_entries").select("id,entry_date,task_id,done,done_by,photo_url,updated_at").order("updated_at", { ascending: false }).limit(12)
+    ];
+    if (currentProfile.role === "head_barista" || currentProfile.role === "mudur") {
+      reqs.push(sb.from("cash_closes").select("entry_date,updated_at").order("updated_at", { ascending: false }).limit(5));
+    }
+    Promise.all(reqs).then(function (all) {
+      var items = [];
+      ((all[0] && all[0].data) || []).forEach(function (r) {
+        var iso = r.created_at || r.entry_date;
+        items.push({
+          uid: "dmg_" + r.id + "_" + (r.approved ? "1" : "0"),
+          kind: "damage",
+          title: (r.reported_by || "Personel") + " • " + (r.approved ? "Hasar onaylandı" : "Hasar/Kırık ekledi"),
+          sub: (r.name || "") + " (" + r.qty + " " + (r.unit || "") + " • " + (r.reason || "") + ")",
+          photo: parsePhotoUrls(r.photo_url)[0] || "",
+          iso: iso, ts: new Date(iso).getTime() || 0
+        });
+      });
+      ((all[1] && all[1].data) || []).forEach(function (c) {
+        var iso = c.updated_at || c.entry_date;
+        items.push({
+          uid: "cl_" + c.id + "_" + (c.photo_url ? "p" : (c.done ? "d" : "u")),
+          kind: "task",
+          title: (c.done_by || "Personel") + (c.photo_url ? " • Kanıt fotoğrafı yükledi" : (c.done ? " • Görev tamamladı" : " • Görev güncelledi")),
+          sub: "Tarih: " + (c.entry_date || ""),
+          photo: parsePhotoUrls(c.photo_url)[0] || "",
+          iso: iso, ts: new Date(iso).getTime() || 0
+        });
+      });
+      ((all[2] && all[2].data) || []).forEach(function (k) {
+        var iso = k.updated_at || k.entry_date;
+        items.push({
+          uid: "cash_" + k.entry_date + "_" + iso,
+          kind: "cash",
+          title: "Kasa kapanışı kaydedildi",
+          sub: "Tarih: " + (k.entry_date || ""),
+          photo: "",
+          iso: iso, ts: new Date(iso).getTime() || 0
+        });
+      });
+      items.sort(function (a, b) { return b.ts - a.ts; });
+      var prevTop = notifLastTopId;
+      notifItems = items.slice(0, 20);
+      if (notifItems.length) notifLastTopId = notifItems[0].uid;
+      if (allowToast && prevTop && notifItems.length && notifItems[0].uid !== prevTop) {
+        showNotifToast("Bildirim: " + notifItems[0].title);
+      }
+      renderNotifs();
+    }).catch(function () {});
+  };
+
+  window.ygtToggleNotifs = function () {
+    var bd = document.getElementById("ygtNotifBackdrop");
+    if (!bd) return;
+    if (bd.classList.contains("open")) { bd.classList.remove("open"); return; }
+    bd.classList.add("open");
+    ygtFetchNotifs(false);
+  };
+  window.ygtCloseNotifs = function () {
+    var bd = document.getElementById("ygtNotifBackdrop");
+    if (bd) bd.classList.remove("open");
+  };
+  window.ygtMarkNotifsRead = function () {
+    var maxTs = Date.now();
+    notifItems.forEach(function (it) { if (it.ts > maxTs) maxTs = it.ts; });
+    setNotifSeenAt(maxTs);
+    renderNotifs();
+  };
+  window.ygtClickNotif = function (idx) {
+    var it = notifItems[idx];
+    if (!it) return;
+    setNotifSeenAt(Math.max(getNotifSeenAt(), it.ts));
+    ygtCloseNotifs();
+    renderNotifs();
+    if (currentProfile && currentProfile.role === "mudur") {
+      if (it.photo && typeof ygtShowPhoto === "function") ygtShowPhoto(it.photo);
+      else if (typeof ygtOpenManagerPool === "function") ygtOpenManagerPool();
+    } else {
+      if (it.kind === "damage") rpOpen("damage");
+      else if (it.kind === "task") rpOpen("checklist");
+      else if (it.kind === "cash" && currentProfile && currentProfile.role === "head_barista") rpOpen("cash");
+      else if (it.kind === "shift") rpOpen("shift");
+    }
+  };
+
+  function ygtStopNotifFeed() {
+    if (notifPollTimer) { clearInterval(notifPollTimer); notifPollTimer = null; }
+    if (notifChannel && sb && typeof sb.removeChannel === "function") {
+      try { sb.removeChannel(notifChannel); } catch (e) {}
+    }
+    notifChannel = null;
+    notifItems = [];
+    notifLastTopId = null;
+    var badge = document.getElementById("ygtNotifBadge");
+    if (badge) badge.classList.remove("show");
+  }
+
+  function ygtStartNotifFeed() {
+    ygtStopNotifFeed();
+    if (!getNotifSeenAt()) setNotifSeenAt(Date.now() - 86400000);
+    ygtFetchNotifs(false);
+    notifPollTimer = setInterval(function () { ygtFetchNotifs(true); }, 30000);
+    if (sb && typeof sb.channel === "function") {
+      try {
+        notifChannel = sb.channel("ygt-live-notifs")
+          .on("postgres_changes", { event: "*", schema: "public", table: "damage_logs" }, function () { ygtFetchNotifs(true); })
+          .on("postgres_changes", { event: "*", schema: "public", table: "checklist_entries" }, function () { ygtFetchNotifs(true); })
+          .on("postgres_changes", { event: "*", schema: "public", table: "cash_closes" }, function () { ygtFetchNotifs(true); })
+          .on("postgres_changes", { event: "*", schema: "public", table: "shift_plans" }, function () {
+            showNotifToast("Bildirim: Haftalık shift planı güncellendi");
+            ygtFetchNotifs(false);
+          })
+          .subscribe();
+      } catch (e) {}
+    }
+  }
 
   document.addEventListener("DOMContentLoaded", function () {
     hydrateGateLogos();
