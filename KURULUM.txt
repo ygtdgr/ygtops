@@ -1,0 +1,9 @@
+YGT OPS KİLİT EKRANI WEB PUSH KURULUMU (3 ADIM)
+
+1. GitHub reposundaki `sw.js` dosyasını bu paketteki `sw.js` ile değiştirin.
+2. Supabase -> SQL Editor içinde `supabase_push_setup.sql` dosyasını çalıştırın.
+3. Bilgisayarda tek sefer `npx web-push generate-vapid-keys` komutuyla Public/Private anahtar üretin:
+   - `VAPID_PUBLIC_KEY` değerini `index.html` içindeki `var VAPID_PUBLIC_KEY = "";` satırına yapıştırın.
+   - Supabase -> Edge Functions -> `send-push` oluşturup `send_push_edge_function.ts` içeriğini yapıştırın ve Secrets kısmına `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:admin@ygtops.com.tr`) ekleyin.
+
+Not: iPhone'da kilit ekranı bildirimi için iOS 16.4+ üzerinde uygulamanın "Ana Ekrana Ekle" ile kurulmuş olması gerekir.
