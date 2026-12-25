@@ -14803,7 +14803,7 @@ function setChecklistTaskStaff(taskId, value) {
       multiMode: true,
       by: keep1,
       by2: cur.by2 || "",
-      done: (keep1 || cur.by2) ? true : cur.done,
+      done: Boolean(cur.done),
       at: cur.at || ""
     });
   } else if (value === "__ALL_TEAM__") {
@@ -14811,7 +14811,7 @@ function setChecklistTaskStaff(taskId, value) {
       multiMode: false,
       by: "__ALL_TEAM__",
       by2: "",
-      done: true,
+      done: Boolean(cur.done),
       at: cur.at || ""
     });
   } else {
@@ -14820,7 +14820,7 @@ function setChecklistTaskStaff(taskId, value) {
       multiMode: false,
       by: value || "",
       by2: "",
-      done: hasName ? true : cur.done,
+      done: Boolean(cur.done),
       at: cur.at || ""
     });
   }
@@ -14839,7 +14839,7 @@ function setChecklistTaskStaffPair(taskId, slot, value) {
     multiMode: true,
     by: by1,
     by2: by2,
-    done: hasAny ? true : cur.done,
+    done: Boolean(cur.done),
     at: cur.at || ""
   });
   // Taslak olarak yerelde kalır; yalnızca "Yayınla" butonuna basıldığında Supabase'e ve personele gönderilir.
@@ -20769,7 +20769,8 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
       Object.keys(shObj).forEach(function (sk) {
         (shObj[sk] || []).forEach(function (t) {
           YGT_TASK_MAP[t.id] = {
-            text: t.text,
+            text: t.highlight ? (t.text + " — " + t.highlight) : t.text,
+            highlight: t.highlight || "",
             meta: (dayNames[dk] || dk) + " • " + (shiftNames[sk] || sk)
           };
         });
@@ -21795,7 +21796,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
         if (canAct && parsePhotoUrls(e.photo_url).length) ph++;
         return '<div class="rp-task '+(e.done?"done":"")+'"><div style="display:flex;gap:10px;align-items:flex-start;">' +
           '<button type="button" class="rp-check" '+(canAct ? '' : 'disabled style="opacity:0.4;cursor:not-allowed;"')+' onclick="'+(canAct ? 'rpToggleTask(\''+t.id+'\','+(!e.done)+')' : '')+'">'+(e.done?"✓":"")+'</button>' +
-          '<div style="flex:1;font-size:0.86rem;font-weight:600;">'+esc(t.text)+'</div></div>' +
+          '<div style="flex:1;font-size:0.86rem;font-weight:600;">'+esc(t.text)+(t.highlight ? ' <span style="color:#d30303;font-weight:800;">'+esc(t.highlight)+'</span>' : '')+'</div></div>' +
           '<div class="rp-row" style="justify-content:space-between;margin-top:8px;padding-left:34px;">' +
           '<span style="font-size:0.73rem;color:var(--muted);">'+(e.done ? esc(e.done_by||"Tamamlandı") : esc(e.done_by||"Atama bekliyor"))+'</span>' +
           '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">' +
