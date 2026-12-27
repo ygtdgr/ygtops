@@ -6150,7 +6150,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.96 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.97 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -13028,7 +13028,7 @@ renderActionReport();
         <div id="rpTrnClearSplashWrap" style="display:none;margin:0 0 10px;">
           <button type="button" class="rp-btn sm" id="rpTrnClearSplashBtn" onclick="ygtClearSplashNotice()" style="border-color:rgba(211,3,3,0.35);color:#d30303;">Açılış Duyurusunu Yayından Kaldır</button>
         </div>
-        <button type="button" class="rp-btn primary" style="width:100%;" onclick="rpAddTraining()">Yayınla</button>
+        <button type="button" class="rp-btn primary" style="width:100%;justify-content:center;" onclick="rpAddTraining()">Yayınla</button>
       </div>
       <div id="rpTrnList"></div>
     </div>
@@ -14475,6 +14475,17 @@ let YGT_SB_CATALOG = [];
     });
   };
 
+  // Görevlerinin sonuncusunu bitirince yöneticilere günde bir kez haber gider (her tik için ayrı ayrı değil)
+  function tellDone(dt) {
+    if (!sb || !currentProfile || currentProfile.role !== "barista" || dt !== todayStr()) return;
+    var me = currentProfile, key = "ygt_done_told_" + me.id; if (lsGet(key, "") === dt) return;
+    sb.from("checklist_entries").select("done,done_by").eq("entry_date", dt).then(function (r) {
+      if (!r || r.error) return;
+      var mine = r.data.filter(function (x) { return isAssignedToMe(x); });
+      if (!mine.length || mine.some(function (x) { return !x.done; }) || lsGet(key, "") === dt) return;
+      lsSet(key, dt); window.ygtCallPush({ type: "cleaning", title: "Görevler tamamlandı", body: me.full_name + ", " + mine.length + " görevin hepsini bitirdi." }).then(null, function (e) { console.warn("[görev bildirimi]", e); });
+    }, function () {});
+  }
   window.rpToggleTask = function (taskId, nextDone) {
     var dt = document.getElementById("rpClDate").value || todayStr();
     var id = dt + "_" + taskId;
@@ -14489,7 +14500,7 @@ let YGT_SB_CATALOG = [];
         updated_by: currentProfile ? currentProfile.id : null,
         updated_at: new Date().toISOString()
       });
-    }).then(function (res) { if (res && res.error) throw res.error; }).catch(function (e) {
+    }).then(function (res) { if (res && res.error) throw res.error; if (nextDone) tellDone(dt); }).catch(function (e) {
       if (typeof showToast === "function") showToast("Görev kaydedilemedi: " + ((e && e.message) || "Bağlantı hatası"));
     }).then(function () { rpLoadChecklist(); });
   };
@@ -14573,6 +14584,20 @@ let YGT_SB_CATALOG = [];
     }).then(function () { window._ygtDmgBusy = false; });
   };
 
+  // Kendi kaydını ilk 10 dakika içinde geri alma
+  function undoBtn(table, r) {
+    if (!currentProfile || currentProfile.role !== "barista" || String(r.created_by) !== String(currentProfile.id)) return "";
+    if (Date.now() - new Date(r.created_at).getTime() > 9.5 * 60000) return "";
+    return '<button type="button" class="rp-btn sm" onclick="ygtUndoMine(\'' + table + "','" + esc(r.id) + '\')">Geri al</button>';
+  }
+  window.ygtUndoMine = function (table, id) {
+    requireConfirm("undo_" + id, "Kaydı geri almak için tekrar dokun", function () {
+      sb.from(table).delete().eq("id", id).select("id").then(function (r) {
+        if (r && r.error) throw r.error;
+        showToast(r.data && r.data.length ? "Kayıt geri alındı." : "Geri alma süresi geçti. Müdürüne söyle, o düzeltebilir.");
+      }).then(null, function (e) { showToast("Geri alınamadı: " + ((e && e.message) || "bağlantı hatası")); }).then(function () { if (table === "damage_logs") rpLoadDamage(); else rpLoadDrinks(); });
+    });
+  };
   window.rpLoadDamage = function () {
     sb.from("damage_logs").select("*").eq("entry_date", todayStr()).order("created_at", { ascending: false }).then(function (res) {
       var listEl = document.getElementById("rpDmgList");
@@ -14589,7 +14614,7 @@ let YGT_SB_CATALOG = [];
           (parsePhotoUrls(r.photo_url).length ? '<div style="display:flex;gap:4px;flex-wrap:wrap;max-width:110px;">' + parsePhotoUrls(r.photo_url).map(function(u){ return '<img class="rp-thumb" src="'+esc(u)+'" onclick="ygtShowPhoto(this.src)" />'; }).join("") + '</div>' : '') +
           '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:0.85rem;">'+esc(r.name)+' — '+r.qty+' '+esc(r.unit)+'</div>' +
           '<div style="font-size:0.74rem;color:var(--muted);">'+esc(r.reason)+' • '+esc(r.reported_by||"")+(r.approved?" • Onaylı":" • Bekliyor")+'</div></div>' +
-          (canApprove ? '<button type="button" class="rp-btn ok sm" onclick="rpApproveDmg(\''+r.id+'\','+(!r.approved)+')">'+(r.approved?"Geri Al":"Onayla")+'</button>' : '') +
+          (canApprove ? '<button type="button" class="rp-btn ok sm" onclick="rpApproveDmg(\''+r.id+'\','+(!r.approved)+')">'+(r.approved?"Onayı kaldır":"Onayla")+'</button>' : '') + undoBtn("damage_logs", r) +
           '</div>';
       }).join("") : '<p style="font-size:0.83rem;color:var(--muted);text-align:center;padding:10px 0;">Bugün kayıt yok.</p>';
     }).catch(function (err) {
@@ -14880,7 +14905,7 @@ let YGT_SB_CATALOG = [];
       if (!el) return;
       el.innerHTML = list.length ? list.map(function (r) {
         return '<div class="rp-dmg approved"><div style="flex:1;"><div style="font-weight:700;font-size:0.85rem;">' + esc(r.name) + ' — ' + r.qty + ' adet</div>' +
-          '<div style="font-size:0.74rem;color:var(--muted);">' + esc(r.staff_name || "") + (r.note ? (' • ' + esc(r.note)) : '') + '</div></div></div>';
+          '<div style="font-size:0.74rem;color:var(--muted);">' + esc(r.staff_name || "") + (r.note ? (' • ' + esc(r.note)) : '') + '</div></div>' + undoBtn("staff_drinks", r) + '</div>';
       }).join("") : '<p style="font-size:0.83rem;color:var(--muted);text-align:center;padding:10px 0;margin:0;">Bugün içecek kaydı yok.</p>';
     };
     if (sb) {
@@ -15056,6 +15081,7 @@ let YGT_SB_CATALOG = [];
       if (r && r.error) throw r.error;
       lsSet("ygt_sales_table_shared", snap); renderSalesTable(snap);
       showToast("Satış tablosu ekibe yayınlandı (" + snap.subtitle + ").");
+      ygtDispatchPushEvent("training", "Satış tablosu yayınlandı", snap.subtitle || "", "all");
     }).then(null, function (e) { showToast("Satış tablosu yayınlanamadı: " + ((e && e.message) || "bağlantı hatası")); });
   };
   window.rpLoadRace = function () {
@@ -15097,6 +15123,24 @@ let YGT_SB_CATALOG = [];
     inp.value = "";
     renderTrnPhotoBox();
   };
+  var trnTeam = null;
+  function unread(r, reads) {
+    var N = window.ygtNormPerson, done = reads.concat(r.author_name || "").map(N);
+    return (trnTeam || []).filter(function (n) { return done.indexOf(N(n)) < 0; });
+  }
+  function readLine(r, reads, isLead) {
+    if (!isLead || !trnTeam) return '<span style="font-size:0.8rem;color:var(--muted);">' + (reads.length ? reads.length + " kişi okudu" : "Henüz okuyan yok") + "</span>";
+    var u = unread(r, reads);
+    if (!u.length) return '<span style="font-size:0.8rem;font-weight:700;color:#15803d;">Herkes okudu</span>';
+    return '<div style="flex:1 1 100%;font-size:0.8rem;line-height:1.5;"><b>Okumayan ' + u.length + ' kişi:</b> ' + esc(u.join(", ")) + ' <button type="button" class="rp-btn sm" style="margin-top:6px;" onclick="ygtRemindTraining(this,\'' + esc(r.id) + '\')">Hatırlat</button></div>';
+  }
+  window.ygtRemindTraining = function (btn, id) {
+    var r = (window._ygtTrnRows || []).find(function (x) { return String(x.id) === String(id); }); if (!r) return;
+    var u = unread(r, Array.isArray(r.read_by) ? r.read_by : []); btn.disabled = true;
+    window.ygtCallPush({ type: "task", title: "Okumadığın duyuru var", body: String(r.title || "").slice(0, 120), who: u.join(" & ") }).then(function (d) {
+      showToast(d.sent ? "Hatırlatma " + d.people + " kişiye gitti." + (d.people < u.length ? " Diğerlerinin bildirimi kapalı." : "") : "Gitmedi: bu kişilerin bildirimi açık değil."); btn.textContent = "Hatırlatıldı";
+    }, function (e) { showToast("Gönderilemedi: " + ((e && e.message) || "bağlantı hatası")); btn.disabled = false; });
+  };
   window.rpLoadTraining = function () {
     renderTrnPhotoBox();
     var isLead = currentProfile && (currentProfile.role === "mudur" || currentProfile.role === "head_barista");
@@ -15123,7 +15167,7 @@ let YGT_SB_CATALOG = [];
           '<div style="font-size:0.84rem;line-height:1.45;color:var(--text);white-space:pre-line;margin-bottom:10px;">' + ygtFormatTrnBody(r.body || "") + '</div>' +
           (parsePhotoUrls(r.photo_url).length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' + parsePhotoUrls(r.photo_url).map(function(u){ return '<img src="' + esc(u) + '" onclick="ygtShowPhoto(this.src)" style="width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--border);cursor:pointer;" />'; }).join("") + '</div>' : '') +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-          '<span style="font-size:0.72rem;color:var(--muted);">Okuyanlar: ' + (reads.length ? esc(reads.join(", ")) : "Henüz yok") + '</span>' +
+          readLine(r, reads, isLead) +
           '<div style="display:flex;align-items:center;gap:6px;">' +
           (isLead ? '<button type="button" class="rp-btn sm" onclick="rpOpenEditTraining(\'' + esc(r.id) + '\')">Düzenle</button><button type="button" class="rp-btn sm" style="color:#b91c1c;border-color:rgba(185,28,28,0.35);" onclick="rpDeleteTraining(\'' + esc(r.id) + '\')">Sil</button>' : '') +
           (iRead ? '<span style="font-size:0.74rem;font-weight:700;color:#16a34a;">✓ Okundu</span>' : '<button type="button" class="rp-btn ok sm" onclick="rpMarkTrainingRead(\'' + esc(r.id) + '\')">Okudum ✓</button>') +
@@ -15131,6 +15175,11 @@ let YGT_SB_CATALOG = [];
       }).join("") : '<div class="rp-card"><p style="font-size:0.84rem;color:var(--muted);text-align:center;margin:0;">Henüz eğitim veya bilgilendirme paylaşılmadı.</p></div>';
     };
     if (sb) {
+      if (isLead) sb.from("profiles").select("full_name,username,role").then(function (p) {
+        if (!p || p.error) return;
+        trnTeam = p.data.filter(function (x) { return x.role === "barista" || x.role === "head_barista"; }).map(function (x) { return x.full_name || x.username; }).filter(Boolean).sort(function (x, y) { return x.localeCompare(y, "tr"); });
+        if (window._ygtTrnRows) render(window._ygtTrnRows);
+      });
       sb.from("training_posts").select("*").order("created_at", { ascending: false }).limit(40).then(function (res) {
         if (res && !res.error && Array.isArray(res.data)) render(res.data);
         else render(lsGet("ygt_training_local", []));
@@ -15813,7 +15862,7 @@ let YGT_SB_CATALOG = [];
             done: true, done_by: currentProfile ? currentProfile.full_name : "", photo_url: packPhotoUrls(existing),
             updated_by: currentProfile ? currentProfile.id : null, updated_at: new Date().toISOString()
           });
-        }).then(function (res) { if (res && res.error) throw res.error; }).catch(function (e) {
+        }).then(function (res) { if (res && res.error) throw res.error; tellDone(dt); }).catch(function (e) {
           if (typeof showToast === "function") showToast("Fotoğraf kaydedilemedi: " + ((e && e.message) || "Bağlantı hatası"));
         }).then(function () { rpLoadChecklist(); });
       }
@@ -16310,7 +16359,7 @@ let YGT_SB_CATALOG = [];
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.96 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.97 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -16416,7 +16465,7 @@ let YGT_SB_CATALOG = [];
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v9.96"; window.YGT_VER = YGT_VER;
+  var YGT_VER = "v9.97"; window.YGT_VER = YGT_VER;
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
@@ -17826,6 +17875,7 @@ let YGT_SB_CATALOG = [];
     });
   };
 
+  window.ygtCallPush = function (b) { return callPush(b); };
   function callPush(body) {
     var sb = getSb();
     if (!sb || !sb.functions) return Promise.reject(new Error("Sunucu bağlantısı yok"));
@@ -17894,7 +17944,9 @@ let YGT_SB_CATALOG = [];
 
   window.ygtTestPushNow = function () {
     syncPushSubscription(false).then(function (ok) {
-      if (ok) window.ygtDispatchPushEvent("test", "Bildirimler çalışıyor", "Bu cihaz YGT OPS bildirimlerini alıyor.");
+      if (ok) callPush({ type: "test", delay: 10, title: "Bildirimler çalışıyor", body: "Telefon kilitliyken de haber gelecek." }).then(function (d) {
+        showToast(d.later ? "Telefonu şimdi kilitle. 10 saniye sonra bildirim gelecek." : d.sent ? "Deneme bildirimi gönderildi." : "Bildirim gönderilemedi: " + (d.error || "bu cihaz kayıtlı değil"));
+      }, function (e) { showToast("Bildirim gönderilemedi: " + ((e && e.message) || "Hata")); });
       else if (typeof showToast === "function") showToast("Bildirim kaydı yapılamadı: " + (pushError || "önce izin verin"));
     });
   };
@@ -19161,7 +19213,7 @@ let YGT_SB_CATALOG = [];
 /* Personel içeceği ve zayii tek listede toplanır, sisteme girildikçe işaretlenir. */
 (function () {
   var KEY = "ygt_micros_v1", BACK_DAYS = 14;
-  var day = null, rows = [], loaded = false, seq = 0, timer = null, openKey = null;
+  var day = null, rows = [], lowDay = "", loaded = false, seq = 0, timer = null, openKey = null;
   var $ = function (id) { return document.getElementById(id); };
   var toast = function (m) { if (typeof showToast === "function") showToast(m); };
   var h = function (s) { return String(s === undefined || s === null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -19203,6 +19255,10 @@ let YGT_SB_CATALOG = [];
       g.qty = Math.round((g.qty + r.qty) * 1000) / 1000; g.rows.push(r);
     });
     var done = st().days[d] || {};
+    if (loaded && lowDay && d >= lowDay) Object.keys(done).forEach(function (k) {
+      if (m[k] || !(done[k] > 0)) return; var a = k.split("|");
+      m[k] = { key: k, kind: a[0], name: a[1], reason: a[2], unit: a[3], qty: 0, rows: [], gone: true };
+    });
     return Object.keys(m).map(function (k) {
       var g = m[k], was = done[k];
       g.done = was !== undefined && Math.abs(was - g.qty) < 0.0005; g.was = was; return g;
@@ -19226,7 +19282,7 @@ let YGT_SB_CATALOG = [];
       }).concat((r[1].data || []).map(function (x) {
         return { t: "staff_drinks", kind: "i", id: x.id, day: String(x.entry_date).slice(0, 10), name: x.name || "İçecek", unit: "adet", qty: Number(x.qty) || 1, reason: "", note: x.note || "", who: x.staff_name || "Personel", photo: null, at: x.created_at };
       }));
-      loaded = true; error(""); draw();
+      lowDay = low; loaded = true; error(""); draw();
     }).catch(function (e) {
       if (my !== seq) return;
       console.error("[liste]", e); error((e && e.message) || "Bağlantı hatası"); draw();
@@ -19271,7 +19327,7 @@ let YGT_SB_CATALOG = [];
       if (!a.length) return "";
       return '<h3 class="mx-h">' + title + '</h3><div class="card mx-card">' + a.map(function (x) {
         var diff = x.was !== undefined && !x.done ? Math.round((x.qty - x.was) * 1000) / 1000 : 0;
-        var note = diff > 0 ? num(diff) + " yeni kayıt, önce " + num(x.was) + " girilmişti" : diff < 0 ? "Miktar azaldı, önce " + num(x.was) + " girilmişti" : "";
+        var note = diff > 0 ? num(diff) + " yeni kayıt, önce " + num(x.was) + " girilmişti" : x.gone ? "Kayıt silindi ama sisteme " + num(x.was) + " girilmişti. Düzelttiysen kutuyu işaretle." : diff < 0 ? "Miktar azaldı, önce " + num(x.was) + " girilmişti" : "";
         return '<div class="mx-row' + (x.done ? " done" : "") + '"><label class="mx-box"><input type="checkbox" data-k="' + h(x.key) + '" ' + (x.done ? "checked " : "") + 'onchange="ygtMx.mark(this.dataset.k,this.checked)" aria-label="' + h(x.name) + ' girildi"></label>' +
           '<button type="button" class="mx-main" data-k="' + h(x.key) + '" onclick="ygtMx.open(this.dataset.k)"><span class="mx-t"><b>' + h(x.name) + "</b>" + (inPool(x.name) ? "" : "<em>Listede yok, elle yazılmış</em>") + "<small>" + (x.kind === "h" ? h(x.reason) + ": " : "") + h(people(x)) + "</small>" + (note ? '<em>' + h(note) + "</em>" : "") + '</span><span class="mx-q">' + num(x.qty) + " " + h(x.unit) + "</span></button></div>";
       }).join("") + "</div>";
@@ -19416,7 +19472,8 @@ let YGT_SB_CATALOG = [];
       <label class="form-label" for="nsUrl">Proje adresi (Project URL)</label><input type="url" id="nsUrl" class="input-field" placeholder="https://....supabase.co" autocapitalize="none" autocomplete="off" spellcheck="false">
       <label class="form-label" for="nsKey">Publishable anahtar</label><input type="text" id="nsKey" class="input-field" placeholder="sb_publishable_..." autocapitalize="none" autocomplete="off" spellcheck="false">
       <button type="button" class="btn btn-primary" id="nsTest" style="width:100%;margin-top:14px;" onclick="ygtStore.test()">Bağlantıyı dene</button><div id="nsMsg" class="yg-msg" role="status" hidden></div></div>
-    <div class="yg-card" id="nsDone" hidden><h3>4. Mağaza linki hazır</h3><p>Ekipteki herkes bu linki kendi telefonunda bir kez açar. Uygulama ana ekrana eklendikten sonra link açılmıyorsa giriş ekranındaki "Mağaza değiştir" kısmına yapıştırılır.</p>
+    <div class="yg-card"><h3>4. Bildirimleri kur</h3><ol class="yg-steps"><li>Supabase'de Edge Functions, Deploy a new function, Via Editor.</li><li>Adını <b>send-push</b> yaz, içindeki yazıyı silip aşağıdaki kodu yapıştır, Deploy'a bas.</li><li>Details bölümünde "Verify JWT" açıksa kapat.</li></ol><button type="button" class="btn btn-secondary" style="width:100%;" onclick="ygtSet.copy('ygtPushFn')">Bildirim kodunu kopyala</button></div>
+    <div class="yg-card" id="nsDone" hidden><h3>5. Mağaza linki hazır</h3><p>Ekipteki herkes bu linki kendi telefonunda bir kez açar. Uygulama ana ekrana eklendikten sonra link açılmıyorsa giriş ekranındaki "Mağaza değiştir" kısmına yapıştırılır.</p>
       <textarea id="nsLink" class="input-field" rows="3" readonly aria-label="Mağaza linki"></textarea>
       <div class="sd-acts"><button type="button" class="btn btn-secondary" onclick="ygtStore.copyLink()">Linki kopyala</button><button type="button" class="btn btn-primary" onclick="ygtStore.goNew()">Bu telefonda geç</button></div></div>
   </div>
@@ -19724,6 +19781,95 @@ grant select on public.profiles to service_role;
 
 commit;
 notify pgrst, 'reload schema';
+
+-- YGT OPS ekleri: kaydı geri alma, bildirim durumu, mola zamanlayıcısı.
+-- Hiçbir kaydı silmez. Tekrar çalıştırılabilir.
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+
+begin;
+-- 1) Personel kendi hasar ve içecek kaydını ilk 10 dakika içinde geri alabilir
+drop policy if exists damage_undo_own on public.damage_logs;
+create policy damage_undo_own on public.damage_logs for delete to authenticated
+  using ((select public.is_staff()) and created_by::text = auth.uid()::text
+    and created_at::timestamptz between now() - interval '10 minutes' and now() + interval '5 minutes');
+drop policy if exists drinks_undo_own on public.staff_drinks;
+create policy drinks_undo_own on public.staff_drinks for delete to authenticated
+  using ((select public.is_staff()) and created_by::text = auth.uid()::text
+    and created_at::timestamptz between now() - interval '10 minutes' and now() + interval '5 minutes');
+
+-- 2) Müdür kimin telefonunda bildirimin açık olduğunu görür (telefon adresleri görünmez)
+create or replace function public.ygt_push_status() returns table (user_id uuid, devices integer)
+language sql stable security definer set search_path = ''
+as $$ select d.user_id, count(*)::integer from public.push_devices d where public.my_role() = 'mudur' group by d.user_id $$;
+
+-- 3) Dakikada bir: süresi dolan molayı haber ver, unutulanı kapat
+alter table public.break_logs add column if not exists notified_at timestamptz;
+
+create or replace function public.ygt_break_tick() returns void
+language plpgsql security definer set search_path = ''
+as $$
+declare cfg jsonb; items jsonb; wait_min integer := 30;
+begin
+  begin
+    select greatest(5, least(240, (s.data ->> 'brkAuto')::integer)) into wait_min from public.shift_plans s where s.id = 'active_settings';
+  exception when others then wait_min := 30;
+  end;
+  wait_min := coalesce(wait_min, 30);
+
+  select c.data into cfg from public.push_config c where c.id = 'cron';
+  if cfg is not null then
+    with due as (
+      update public.break_logs b set notified_at = now()
+      where b.status = 'active' and b.notified_at is null and b.started_at is not null
+        and b.started_at::timestamptz + make_interval(mins => coalesce(b.planned_min, 15)::integer) <= now()
+      returning b.created_by::text as uid, b.staff_name as name, b.planned_min as mins,
+        b.started_at::timestamptz + make_interval(mins => coalesce(b.planned_min, 15)::integer) as due_at)
+    select jsonb_agg(jsonb_build_object('uid', d.uid, 'name', d.name, 'mins', d.mins)) into items
+    from due d where d.due_at > now() - interval '10 minutes';
+    if items is not null then
+      perform net.http_post(url := cfg ->> 'url', headers := jsonb_build_object('Content-Type', 'application/json', 'apikey', coalesce(cfg ->> 'apikey', '')),
+        body := jsonb_build_object('action', 'breaks', 'secret', cfg ->> 'secret', 'items', items));
+    end if;
+  end if;
+
+  update public.break_logs b
+    set status = 'over', actual_min = 0, ended_at = b.started_at::timestamptz + make_interval(mins => coalesce(b.planned_min, 15)::integer)
+  where b.status = 'active' and b.started_at is not null
+    and b.started_at::timestamptz + make_interval(mins => coalesce(b.planned_min, 15)::integer + wait_min) <= now();
+
+  insert into public.push_config (id, data) values ('cron_tick', jsonb_build_object('at', now()))
+    on conflict (id) do update set data = excluded.data;
+end $$;
+
+-- Uygulamadaki "Sorun Var mı?" ekranı için: zamanlayıcı bildirim fonksiyonuna ulaşabiliyor mu
+create or replace function public.ygt_timer_test() returns void
+language plpgsql security definer set search_path = ''
+as $$
+declare cfg jsonb;
+begin
+  if public.my_role() is distinct from 'mudur' then raise exception 'yetki yok'; end if;
+  select c.data into cfg from public.push_config c where c.id = 'cron';
+  if cfg is not null then
+    perform net.http_post(url := cfg ->> 'url', headers := jsonb_build_object('Content-Type', 'application/json', 'apikey', coalesce(cfg ->> 'apikey', '')),
+      body := jsonb_build_object('action', 'breaks', 'secret', cfg ->> 'secret', 'items', '[]'::jsonb));
+  end if;
+end $$;
+create or replace function public.ygt_timer_status() returns jsonb
+language sql stable security definer set search_path = ''
+as $$ select case when public.my_role() = 'mudur' then jsonb_build_object(
+  'ready', exists (select 1 from public.push_config where id = 'cron'),
+  'tick_sec', (select extract(epoch from now() - (data ->> 'at')::timestamptz)::integer from public.push_config where id = 'cron_tick'),
+  'reach_sec', (select extract(epoch from now() - (data ->> 'at')::timestamptz)::integer from public.push_config where id = 'cron_ok')) end $$;
+
+revoke all on function public.ygt_push_status(), public.ygt_break_tick(), public.ygt_timer_test(), public.ygt_timer_status() from public, anon, authenticated;
+grant execute on function public.ygt_push_status(), public.ygt_timer_test(), public.ygt_timer_status() to authenticated;
+grant select, update on public.break_logs to service_role;
+commit;
+
+select cron.schedule('ygt-mola', '* * * * *', 'select public.ygt_break_tick()');
+select cron.schedule('ygt-mola-temizlik', '0 3 * * *', $$delete from cron.job_run_details where end_time < now() - interval '2 days'$$);
+notify pgrst, 'reload schema';
 </script>
 <script id="ygtRecipesScript">
 /* Reçete = ad + yazı + fotoğraf. Başka seçenek yok. */
@@ -19910,9 +20056,9 @@ notify pgrst, 'reload schema';
     <details><summary>Biri şifresini unuttu</summary><p>Menü, Ekip Hesapları, o kişinin altında "Şifre değiştir". Yeni şifreyi yazıp kendisine söyle.</p></details>
     <details><summary>Biri işten ayrıldı</summary><p>Ekip Hesapları'nda "Hesabı sil"e iki kez dokun. O telefondan artık veri görülemez. Eski kayıtları kalır. Sonra Personel ekranından da kaldır ki shift listesinde çıkmasın.</p></details>
     <details><summary>Barista görevini veya shiftini görmüyor</summary><ol><li>Ekip Hesapları'ndaki adı ile Personel'deki adı aynı mı bak. Farklıysa eşleşmez.</li><li>Çizelgede ve Shift'te "Ekibe yayınla"ya bastığından emin ol.</li><li>Barista uygulamayı kapatıp yeniden açsın.</li></ol></details>
-    <details><summary>Yanlış ürün veya miktar girilmiş</summary><p>Zayii ve İçecek'te satıra dokun, o kişinin kaydında "Düzenle"ye bas. Listede olmayan ürünler "elle yazılmış" diye görünür; havuzdaki doğru ürünle değiştirebilir veya ürünü havuza ekleyebilirsin.</p></details>
+    <details><summary>Yanlış ürün veya miktar girilmiş</summary><p>Zayii ve İçecek'te satıra dokun, o kişinin kaydında "Düzenle"ye bas. Listede olmayan ürünler "elle yazılmış" diye görünür; havuzdaki doğru ürünle değiştirebilir veya ürünü havuza ekleyebilirsin. Barista da kendi kaydını ilk 10 dakika içinde "Geri al" ile silebilir.</p></details>
     <details><summary>Biri molasını kapatmayı unuttu</summary><p>Ana ekranda Aktif Mola kutusuna dokun. "Şimdi bitir" de veya "Dönüş saatini yaz". Sen dokunmazsan mola bir süre sonra kendiliğinden kapanır ve "Kapatmayı unuttu" diye görünür. Bu süre Ayarlar'da.</p></details>
-    <details><summary>Bildirim gelmiyor</summary><ol><li>Kişi kendi telefonunda zile basıp "Bildirimleri Aç" demeli. Her telefonda bir kez yapılır.</li><li>iPhone'da uygulama önce ana ekrana eklenmeli.</li><li>Telefonun ayarlarında YGT OPS bildirimleri kapalıysa aç.</li><li>Hiç kimseye gitmiyorsa menüden "Sorun Var mı?" ekranına bak.</li></ol></details></div>
+    <details><summary>Bildirim gelmiyor</summary><ol><li>Kişi kendi telefonunda zile basıp "Bildirimleri Aç" demeli. Her telefonda bir kez yapılır.</li><li>iPhone'da uygulama önce ana ekrana eklenmeli.</li><li>Telefonun ayarlarında YGT OPS bildirimleri kapalıysa aç.</li><li>Kimin bildirimi açık, Ekip Hesapları'nda yazar.</li><li>Telefon kilitliyken geliyor mu görmek için zilden "Deneme bildirimi gönder"e bas ve telefonu kilitle.</li><li>Android'de gelmiyor veya geç geliyorsa telefon ayarlarında tarayıcının (Chrome) pil kullanımını "Kısıtlanmamış" yap.</li><li>iPhone'da uygulama ana ekrana eklenmiş olmalı.</li><li>Hiç kimseye gitmiyorsa menüden "Sorun Var mı?" ekranına bak.</li></ol></details></div>
   <div class="yg-card yg-help"><h3>Yedek ve veri</h3>
     <details><summary>Yedek alma</summary><p>Menü, Dosya &amp; Yedekleme, Tam Yedek Al. Haftada bir uygulama kendisi de hatırlatır. Dosyayı Google Drive gibi telefon dışında bir yerde sakla. Fotoğraflar yedeğe girmez.</p></details>
     <details><summary>Yedekten geri dönme</summary><p>Aynı yerden yedek yüklemeyi seç, dosyayı göster. Şu anki verilerin yerine yedektekiler geçer. Bu telefonda son 14 günün otomatik yedekleri de vardır, önce onlara bak.</p></details>
@@ -19922,6 +20068,7 @@ notify pgrst, 'reload schema';
     <details><summary>Site hiç açılmıyor</summary><ol><li>Başka bir telefondan ve mobil internetten dene.</li><li>Alan adının süresi dolmuş olabilir. Aldığın firmaya girip yenile.</li><li>GitHub'da ygtops deposunda CNAME dosyası duruyor mu bak. Settings, Pages bölümünde yeşil bir hata yoksa site yayındadır.</li></ol></details>
     <details><summary>"Sunucuya bağlanılamadı" yazıyor</summary><ol><li>supabase.com adresine gir, projeni aç.</li><li>Proje "Paused" yazıyorsa "Restore" düğmesine bas, birkaç dakika bekle. Uzun süre hiç kullanılmayan ücretsiz projeler duraklatılabilir.</li></ol></details>
     <details><summary>Güncellemeden sonra bozuldu, eski sürüme dönmek istiyorum</summary><ol><li>GitHub'da index.html dosyasını aç, sağ üstten History'ye bas.</li><li>Çalıştığını bildiğin tarihi seç, dosyayı indir.</li><li>Adının index.html olduğundan emin olup yeniden yükle.</li><li>Birkaç dakika sonra uygulamayı kapatıp aç.</li></ol></details>
+    <details id="hlTimer"><summary>Mola zamanlayıcısını kurma</summary><p>Kilitli telefona da "Molan bitti" bildirimi gelir, unutulan mola kendiliğinden kapanır. Bilgisayardan bir kez yapılır.</p><ol><li>Supabase'de Edge Functions, <b>send-push</b>, Code bölümünü aç. İçindeki yazıyı sil, aşağıdaki "Bildirim kodu"nu yapıştır, Deploy'a bas.</li><li>Aynı fonksiyonun Details bölümünde "Verify JWT" açıksa kapat. Kod, kimin çağırdığını kendisi denetler.</li><li>SQL Editor'ü aç, "Zamanlayıcı SQL"ini yapıştır, Run'a bas.</li><li>İki dakika sonra menüden Sorun Var mı? ekranına bak.</li></ol><div class="sd-acts" style="margin:0 0 14px;"><button type="button" class="btn btn-secondary" onclick="ygtSet.copy('ygtPushFn')">Bildirim kodu</button><button type="button" class="btn btn-secondary" onclick="ygtSet.copy('ygtTimerSql')">Zamanlayıcı SQL</button></div></details>
     <details><summary>Bir telefonda takılıyor</summary><p>Menünün en altındaki sürüm numarasına dokun, uygulama kendini tazeler. Olmazsa telefondan uygulamayı kaldırıp yeniden ekle ve giriş yap.</p></details></div>
   <div class="yg-card yg-help"><h3>Unutma</h3>
     <details><summary>Yılda bir yapılacaklar</summary><ul><li>Alan adını yenile.</li><li>GitHub ve Supabase'e girebildiğini dene, şifrelerini güvenli bir yerde tut.</li><li>İkisinde de iki adımlı girişi aç.</li></ul></details>
@@ -20077,12 +20224,15 @@ Deno.serve(handler);
   var ROLES = [["bekliyor", "Onay bekliyor"], ["barista", "Barista"], ["head_barista", "Head barista"], ["mudur", "Müdür"]];
   function accounts() {
     show("ygtAccounts"); $("acOpen").hidden = false; $("acForm").hidden = $("acSetup").hidden = true; var box = $("acList"); box.textContent = "Yükleniyor...";
-    window.ygtGetSb().from("profiles").select("id,username,full_name,role").order("full_name", { ascending: true }).then(function (r) {
+    var push = null;
+    Promise.all([window.ygtGetSb().from("profiles").select("id,username,full_name,role").order("full_name", { ascending: true }), Promise.resolve().then(function () { return window.ygtGetSb().rpc("ygt_push_status"); }).then(null, function () { return null; })]).then(function (q) {
+      var r = q[0]; if (q[1] && !q[1].error && Array.isArray(q[1].data)) { push = {}; q[1].data.forEach(function (x) { push[x.user_id] = x.devices; }); }
       if (r.error) throw r.error; box.textContent = "";
       (r.data || []).sort(function (a, b) { return (b.role === "bekliyor") - (a.role === "bekliyor"); }).forEach(function (p) {
         var d = document.createElement("div"), me = p.id === window.currentProfile.id, u = String(p.username || "").replace(/@ygtops\.local$/, ""); d.className = "yg-acc" + (p.role === "bekliyor" ? " wait" : "");
         d.innerHTML = '<small></small><input type="text" class="input-field" aria-label="Ad soyad"><div class="sd-line"><select class="input-field" aria-label="Görev"></select><button type="button" class="btn btn-primary">Kaydet</button></div>';
         d.querySelector("small").textContent = u + (me ? " (sen)" : "") + (p.role === "bekliyor" ? ", onayını bekliyor" : "");
+        if (push && p.role !== "bekliyor") { var ps = document.createElement("small"), c = push[p.id] || 0; ps.style.cssText = "font-weight:700;color:" + (c ? "#15803d" : "#b45309"); ps.textContent = c ? "Bildirim açık" + (c > 1 ? ", " + c + " cihaz" : "") : "Bildirim kapalı"; d.insertBefore(ps, d.children[1]); }
         var n = d.querySelector("input"), s = d.querySelector("select"), b = d.querySelector("button"); n.value = p.full_name || "";
         ROLES.forEach(function (x) { if (x[0] === "bekliyor" && p.role !== "bekliyor") return; s.add(new Option(x[1], x[0])); }); s.value = p.role; s.disabled = me;
         b.onclick = function () {
@@ -20200,6 +20350,325 @@ Deno.serve(handler);
   setTimeout(function () { try { window.ygtGetSb().channel("ygt-tasks-live").on("postgres_changes", { event: "*", schema: "public", table: "shift_plans", filter: "id=eq." + TPL }, function () { window.ygtFetchTaskTemplates(); }).subscribe(); } catch (e) {} }, 1600);
 })();
 </script>
+<script type="text/plain" id="ygtPushFn">
+// YGT OPS - send-push (Supabase Edge Function)
+// Bildirim anahtarını ilk çalıştığında kendisi üretir ve saklar; elle anahtar girmek gerekmez.
+
+const APP_URL = "https://app.ygtops.com.tr/";
+const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /\.push\.services\.mozilla\.com$/, /\.push\.apple\.com$/, /\.notify\.windows\.com$/];
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const BASE = Deno.env.get("SUPABASE_URL")!;
+function secretKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+    const first = keys.default || Object.values(keys)[0];
+    if (first) return first as string;
+  } catch (_) { /* eski anahtara geç */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+}
+
+const reply = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+/* ---------- Veritabanı ---------- */
+async function db(path: string, init: { method?: string; body?: unknown; prefer?: string } = {}) {
+  const key = secretKey();
+  const headers: Record<string, string> = { apikey: key, "Content-Type": "application/json" };
+  if (key.startsWith("eyJ")) headers.Authorization = "Bearer " + key;
+  if (init.prefer) headers.Prefer = init.prefer;
+  const r = await fetch(BASE + "/rest/v1/" + path, {
+    method: init.method || "GET", headers, body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  });
+  const text = await r.text();
+  if (!r.ok) throw new Error("Veritabanı: " + text.slice(0, 200));
+  return text ? JSON.parse(text) : null;
+}
+
+async function callerId(req: Request): Promise<string | null> {
+  const auth = req.headers.get("Authorization") || "";
+  if (!auth) return null;
+  const r = await fetch(BASE + "/auth/v1/user", { headers: { Authorization: auth, apikey: req.headers.get("apikey") || secretKey() } });
+  if (!r.ok) return null;
+  return (await r.json()).id || null;
+}
+
+/* ---------- Şifreleme (RFC 8291 / RFC 8292) ---------- */
+type Bytes = Uint8Array<ArrayBuffer>;
+const enc = new TextEncoder();
+const b64 = (a: ArrayBuffer | Bytes) => btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64 = (s: string): Bytes => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+const cat = (...p: Bytes[]): Bytes => {
+  const out = new Uint8Array(p.reduce((n, x) => n + x.length, 0));
+  let i = 0;
+  for (const x of p) { out.set(x, i); i += x.length; }
+  return out;
+};
+async function hkdf(salt: Bytes, ikm: Bytes, info: Bytes, len: number): Promise<Bytes> {
+  const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, len * 8));
+}
+
+export async function encrypt(text: string, p256dh: string, auth: string, test?: { keys: CryptoKeyPair; salt: Bytes }): Promise<Bytes> {
+  const ec = { name: "ECDH", namedCurve: "P-256" };
+  const uaPub = unb64(p256dh);
+  const mine = test?.keys || await crypto.subtle.generateKey(ec, true, ["deriveBits"]) as CryptoKeyPair;
+  const salt = test?.salt || crypto.getRandomValues(new Uint8Array(16));
+  const myPub = new Uint8Array(await crypto.subtle.exportKey("raw", mine.publicKey));
+  const shared = new Uint8Array(await crypto.subtle.deriveBits(
+    { name: "ECDH", public: await crypto.subtle.importKey("raw", uaPub, ec, false, []) }, mine.privateKey, 256));
+  const ikm = await hkdf(unb64(auth), shared, cat(enc.encode("WebPush: info\0"), uaPub, myPub), 32);
+  const key = await crypto.subtle.importKey("raw", await hkdf(salt, ikm, enc.encode("Content-Encoding: aes128gcm\0"), 16), "AES-GCM", false, ["encrypt"]);
+  const iv = await hkdf(salt, ikm, enc.encode("Content-Encoding: nonce\0"), 12);
+  const body = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, cat(enc.encode(text), new Uint8Array([2]))));
+  return cat(salt, new Uint8Array([0, 0, 16, 0, 65]), myPub, body);
+}
+
+type Vapid = { pub: string; jwk: JsonWebKey };
+export async function newVapid(): Promise<Vapid> {
+  const k = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]) as CryptoKeyPair;
+  return { pub: b64(await crypto.subtle.exportKey("raw", k.publicKey)), jwk: await crypto.subtle.exportKey("jwk", k.privateKey) };
+}
+async function getVapid(): Promise<Vapid> {
+  const read = async () => (await db("push_config?id=eq.vapid&select=data"))[0]?.data as Vapid | undefined;
+  const have = await read();
+  if (have) return have;
+  await db("push_config?on_conflict=id", { method: "POST", body: { id: "vapid", data: await newVapid() }, prefer: "resolution=ignore-duplicates" });
+  return (await read())!;
+}
+export async function vapidHeader(endpoint: string, v: Vapid): Promise<string> {
+  const part = (o: unknown) => b64(enc.encode(JSON.stringify(o)));
+  const unsigned = part({ typ: "JWT", alg: "ES256" }) + "." +
+    part({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: APP_URL });
+  const key = await crypto.subtle.importKey("jwk", v.jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(unsigned));
+  return `vapid t=${unsigned}.${b64(sig)}, k=${v.pub}`;
+}
+
+/* ---------- Kime gidecek ---------- */
+type Profile = { id: string; full_name?: string; username?: string; role: string };
+const norm = (s: unknown) => String(s || "").replace(/@ygtops\.local$/i, "").replace(/[İIı]/g, "i").toLowerCase()
+  .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/\s+/g, " ").trim();
+export function isNamed(who: string, p: Profile): boolean {
+  const full = norm(p.full_name), user = norm(p.username), f = full.split(" ");
+  return norm(who).split(/\s*[&,\/]\s*/).filter(Boolean).some((x) => {
+    if (x === "tum ekip" || x === "herkes" || x === full || (user && x === user)) return true;
+    const t = x.replace(/\./g, "").split(" ");
+    return t[0] === f[0] && (t.length === 1 || (f.length > 1 && t[t.length - 1].length > 0 && f[f.length - 1].startsWith(t[t.length - 1])));
+  });
+}
+const LEADS = ["mudur", "head_barista"];
+export function recipients(type: string, who: string, me: Profile, all: Profile[]): Profile[] {
+  const others = all.filter((p) => p.id !== me.id);
+  if (type === "test") return [me];
+  if (type === "break_end") return [me, ...others.filter((p) => p.role === "mudur")];
+  if (type === "damage" || type === "drink" || type === "cleaning") return others.filter((p) => LEADS.includes(p.role));
+  if (!LEADS.includes(me.role)) return [];
+  if (type === "task") return others.filter((p) => isNamed(who, p));
+  if (type === "shift" || type === "training") return others;
+  return [];
+}
+
+/* ---------- Gönderim ---------- */
+type Device = { endpoint: string; p256dh: string; auth: string; user_id: string };
+async function sendAll(devices: Device[], payload: unknown) {
+  const v = await getVapid(), text = JSON.stringify(payload), dead: string[] = [], errors: string[] = [];
+  let sent = 0;
+  await Promise.all(devices.map(async (d) => {
+    try {
+      const r = await fetch(d.endpoint, {
+        method: "POST",
+        headers: { Authorization: await vapidHeader(d.endpoint, v), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "43200", Urgency: "high" },
+        body: await encrypt(text, d.p256dh, d.auth),
+      });
+      if (r.ok) sent++;
+      else if (r.status === 404 || r.status === 410) dead.push(d.endpoint);
+      else errors.push(r.status + " " + (await r.text()).slice(0, 80));
+    } catch (e) { errors.push(String(e).slice(0, 80)); }
+  }));
+  for (const e of dead) await db("push_devices?endpoint=eq." + encodeURIComponent(e), { method: "DELETE" });
+  if (errors.length) console.error("push", errors);
+  return { sent, removed: dead.length, failed: errors.length, error: errors[0] || null };
+}
+
+/* ---------- Mola zamanlayıcısı ---------- */
+// Veritabanındaki zamanlayıcının bu fonksiyonu çağırırken kullandığı adres ve gizli kelime; ilk ihtiyaçta üretilir
+async function ensureCron(apikey: string) {
+  const url = BASE + "/functions/v1/send-push";
+  const cur = (await db("push_config?select=data&id=eq.cron") as { data: Record<string, string> }[])[0]?.data;
+  if (cur && cur.url === url && cur.apikey === apikey) return;
+  const data = { url, apikey, secret: cur?.secret || b64(crypto.getRandomValues(new Uint8Array(32))) };
+  await db("push_config?on_conflict=id", { method: "POST", prefer: "resolution=merge-duplicates", body: { id: "cron", data } });
+}
+async function fromTimer(q: { secret?: unknown; items?: unknown }): Promise<Response> {
+  const cfg = (await db("push_config?select=data&id=eq.cron") as { data: Record<string, string> }[])[0]?.data;
+  if (!cfg?.secret || q.secret !== cfg.secret) return reply({ error: "Yetki yok" }, 401);
+  await db("push_config?on_conflict=id", { method: "POST", prefer: "resolution=merge-duplicates", body: { id: "cron_ok", data: { at: new Date().toISOString() } } });
+  const items = (Array.isArray(q.items) ? q.items : []) as { uid: string; name: string; mins: number }[];
+  if (!items.length) return reply({ sent: 0 });
+  const all = await db("profiles?select=*") as Profile[], devices = await db("push_devices?select=endpoint,p256dh,auth,user_id") as Device[];
+  let sent = 0;
+  for (const it of items) {
+    const own = devices.filter((d) => d.user_id === it.uid);
+    const mgr = devices.filter((d) => d.user_id !== it.uid && all.some((p) => p.id === d.user_id && p.role === "mudur"));
+    const name = String(it.name || "Personel").slice(0, 60), mins = Number(it.mins) || 15;
+    sent += (await sendAll(own, { title: "Molan bitti", body: mins + " dakikalık molan doldu. Uygulamadan dönüşünü işaretle.", url: APP_URL })).sent;
+    sent += (await sendAll(mgr, { title: "Mola süresi doldu", body: name + ", " + mins + " dk", url: APP_URL })).sent;
+  }
+  return reply({ sent });
+}
+// Zamanlayıcı bu molayı zaten haber verdiyse telefondan gelen ikinci istek gönderilmez
+async function alreadyTold(uid: string): Promise<boolean> {
+  try {
+    const mine = "break_logs?select=id&status=eq.active&created_by=eq." + uid;
+    const claimed = await db(mine + "&notified_at=is.null", { method: "PATCH", prefer: "return=representation", body: { notified_at: new Date().toISOString() } }) as unknown[];
+    if (claimed && claimed.length) return false;
+    return ((await db(mine + "&notified_at=not.is.null")) as unknown[]).length > 0;
+  } catch (_) { return false; }  // zamanlayıcı kurulmamış
+}
+
+export async function handler(req: Request): Promise<Response> {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  try {
+    const q = await req.json();
+    if (q.action === "breaks") return await fromTimer(q);
+    const uid = await callerId(req);
+    if (!uid) return reply({ error: "Oturum bulunamadı" }, 401);
+    const all = await db("profiles?select=*") as Profile[];
+    const me = all.find((p) => p.id === uid);
+    if (!me) return reply({ error: "Profil bulunamadı" }, 403);
+
+    if (q.action === "key") {
+      await ensureCron(req.headers.get("apikey") || "").catch((e) => console.error("cron", e));
+      return reply({ publicKey: (await getVapid()).pub });
+    }
+
+    if (q.action === "subscribe") {
+      const host = new URL(String(q.endpoint)).hostname;
+      if (!String(q.endpoint).startsWith("https://") || !PUSH_HOSTS.some((h) => h.test(host))) return reply({ error: "Bilinmeyen bildirim servisi: " + host }, 400);
+      if (unb64(String(q.p256dh)).length !== 65 || unb64(String(q.auth)).length !== 16) return reply({ error: "Geçersiz cihaz anahtarı" }, 400);
+      await db("push_devices?on_conflict=endpoint", {
+        method: "POST", prefer: "resolution=merge-duplicates",
+        body: { endpoint: q.endpoint, p256dh: q.p256dh, auth: q.auth, user_id: uid, updated_at: new Date().toISOString() },
+      });
+      return reply({ ok: true });
+    }
+
+    const type = String(q.type || "");
+    if (type === "break_end" && await alreadyTold(uid)) return reply({ sent: 0, people: 0, already: true });
+    const to = recipients(type, String(q.who || ""), me, all).map((p) => p.id);
+    if (!to.length) return reply({ sent: 0, people: 0 });
+    const devices = await db("push_devices?select=endpoint,p256dh,auth,user_id&user_id=in.(" + to.join(",") + ")") as Device[];
+    const message = { title: String(q.title || "YGT OPS").slice(0, 80), body: String(q.body || "").slice(0, 180), url: APP_URL };
+    // Deneme bildirimi bekletilebilir: kişi telefonunu kilitleyip kilit ekranında görür
+    const rt = (globalThis as any).EdgeRuntime;
+    if (type === "test" && q.delay && devices.length && rt?.waitUntil) {
+      rt.waitUntil(new Promise((y) => setTimeout(y, Math.min(20, Number(q.delay) || 10) * 1000)).then(() => sendAll(devices, message)).catch((e) => console.error(e)));
+      return reply({ sent: 0, later: true });
+    }
+    const res = await sendAll(devices, message);
+    return reply({ ...res, people: new Set(devices.map((d) => d.user_id)).size });
+  } catch (e) {
+    console.error(e);
+    return reply({ error: e instanceof Error ? e.message : String(e) }, 500);
+  }
+}
+Deno.serve(handler);
+</script>
+<script type="text/plain" id="ygtTimerSql">
+-- YGT OPS ekleri: kaydı geri alma, bildirim durumu, mola zamanlayıcısı.
+-- Hiçbir kaydı silmez. Tekrar çalıştırılabilir. Önce send-push fonksiyonunu yeni koduyla güncelle.
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+
+begin;
+-- 1) Personel kendi hasar ve içecek kaydını ilk 10 dakika içinde geri alabilir
+drop policy if exists damage_undo_own on public.damage_logs;
+create policy damage_undo_own on public.damage_logs for delete to authenticated
+  using ((select public.is_staff()) and created_by::text = auth.uid()::text
+    and created_at::timestamptz between now() - interval '10 minutes' and now() + interval '5 minutes');
+drop policy if exists drinks_undo_own on public.staff_drinks;
+create policy drinks_undo_own on public.staff_drinks for delete to authenticated
+  using ((select public.is_staff()) and created_by::text = auth.uid()::text
+    and created_at::timestamptz between now() - interval '10 minutes' and now() + interval '5 minutes');
+
+-- 2) Müdür kimin telefonunda bildirimin açık olduğunu görür (telefon adresleri görünmez)
+create or replace function public.ygt_push_status() returns table (user_id uuid, devices integer)
+language sql stable security definer set search_path = ''
+as $$ select d.user_id, count(*)::integer from public.push_devices d where public.my_role() = 'mudur' group by d.user_id $$;
+
+-- 3) Dakikada bir: süresi dolan molayı haber ver, unutulanı kapat
+alter table public.break_logs add column if not exists notified_at timestamptz;
+
+create or replace function public.ygt_break_tick() returns void
+language plpgsql security definer set search_path = ''
+as $$
+declare cfg jsonb; items jsonb; wait_min integer := 30;
+begin
+  begin
+    select greatest(5, least(240, (s.data ->> 'brkAuto')::integer)) into wait_min from public.shift_plans s where s.id = 'active_settings';
+  exception when others then wait_min := 30;
+  end;
+  wait_min := coalesce(wait_min, 30);
+
+  select c.data into cfg from public.push_config c where c.id = 'cron';
+  if cfg is not null then
+    with due as (
+      update public.break_logs b set notified_at = now()
+      where b.status = 'active' and b.notified_at is null and b.started_at is not null
+        and b.started_at::timestamptz + make_interval(mins => coalesce(b.planned_min, 15)::integer) <= now()
+      returning b.created_by::text as uid, b.staff_name as name, b.planned_min as mins,
+        b.started_at::timestamptz + make_interval(mins => coalesce(b.planned_min, 15)::integer) as due_at)
+    select jsonb_agg(jsonb_build_object('uid', d.uid, 'name', d.name, 'mins', d.mins)) into items
+    from due d where d.due_at > now() - interval '10 minutes';
+    if items is not null then
+      perform net.http_post(url := cfg ->> 'url', headers := jsonb_build_object('Content-Type', 'application/json', 'apikey', coalesce(cfg ->> 'apikey', '')),
+        body := jsonb_build_object('action', 'breaks', 'secret', cfg ->> 'secret', 'items', items));
+    end if;
+  end if;
+
+  update public.break_logs b
+    set status = 'over', actual_min = 0, ended_at = b.started_at::timestamptz + make_interval(mins => coalesce(b.planned_min, 15)::integer)
+  where b.status = 'active' and b.started_at is not null
+    and b.started_at::timestamptz + make_interval(mins => coalesce(b.planned_min, 15)::integer + wait_min) <= now();
+
+  insert into public.push_config (id, data) values ('cron_tick', jsonb_build_object('at', now()))
+    on conflict (id) do update set data = excluded.data;
+end $$;
+
+-- Uygulamadaki "Sorun Var mı?" ekranı için: zamanlayıcı bildirim fonksiyonuna ulaşabiliyor mu
+create or replace function public.ygt_timer_test() returns void
+language plpgsql security definer set search_path = ''
+as $$
+declare cfg jsonb;
+begin
+  if public.my_role() is distinct from 'mudur' then raise exception 'yetki yok'; end if;
+  select c.data into cfg from public.push_config c where c.id = 'cron';
+  if cfg is not null then
+    perform net.http_post(url := cfg ->> 'url', headers := jsonb_build_object('Content-Type', 'application/json', 'apikey', coalesce(cfg ->> 'apikey', '')),
+      body := jsonb_build_object('action', 'breaks', 'secret', cfg ->> 'secret', 'items', '[]'::jsonb));
+  end if;
+end $$;
+create or replace function public.ygt_timer_status() returns jsonb
+language sql stable security definer set search_path = ''
+as $$ select case when public.my_role() = 'mudur' then jsonb_build_object(
+  'ready', exists (select 1 from public.push_config where id = 'cron'),
+  'tick_sec', (select extract(epoch from now() - (data ->> 'at')::timestamptz)::integer from public.push_config where id = 'cron_tick'),
+  'reach_sec', (select extract(epoch from now() - (data ->> 'at')::timestamptz)::integer from public.push_config where id = 'cron_ok')) end $$;
+
+revoke all on function public.ygt_push_status(), public.ygt_break_tick(), public.ygt_timer_test(), public.ygt_timer_status() from public, anon, authenticated;
+grant execute on function public.ygt_push_status(), public.ygt_timer_test(), public.ygt_timer_status() to authenticated;
+grant select, update on public.break_logs to service_role;
+commit;
+
+select cron.schedule('ygt-mola', '* * * * *', 'select public.ygt_break_tick()');
+select cron.schedule('ygt-mola-temizlik', '0 3 * * *', $$delete from cron.job_run_details where end_time < now() - interval '2 days'$$);
+notify pgrst, 'reload schema';
+</script>
 <script id="ygtSettingsScript">
 /* Ayarlar, sağlık kontrolü, yedek hatırlatma */
 (function () {
@@ -20276,6 +20745,16 @@ Deno.serve(handler);
       ["Hesap ve personel adları", function () { return one(sb.from("profiles").select("full_name,username,role")).then(function (r) { var w = r.data.filter(function (p) { return p.role === "bekliyor"; }).length, n = window.ygtNormPerson, m = r.data.filter(function (p) { return p.role !== "mudur" && p.role !== "bekliyor" && !staffList.some(function (s) { return n(s.name) === n(p.full_name); }); }).map(function (p) { return p.full_name || p.username; }), go = function () { show(null); window.ygtStore.accounts(); }; if (w) return warn(w + " hesap onayını bekliyor.", "Hesaplara git", go); return m.length ? warn("Personel listesinde bu adla kimse yok: " + m.join(", ") + ". Adları aynı yazmazsan görev ve shift eşleşmeyebilir.", "Hesaplara git", go) : ok("Adlar eşleşiyor."); }); }],
       ["Fotoğraf yükleme", function () { var n = "health/" + Date.now() + ".jpg", st = sb.storage.from("ygt-proofs"), b = new Blob([Uint8Array.from([255, 216, 255, 217])], { type: "image/jpeg" }); return one(st.upload(n, b, { contentType: "image/jpeg" })).then(function () { return st.remove([n]); }).then(function () { return ok("Fotoğraf yüklenebiliyor."); }); }, "Fotoğraf yüklenemiyor. Alan dolmuş olabilir: Foto & Hasar Havuzu'nda \"90+ Gün Temizle\"yi dene."],
       ["Bildirim", function () { return sb.functions.invoke("send-push", { body: { action: "key" } }).then(function (r) { if (r.error || !r.data || !r.data.publicKey) throw new Error("yok"); return window.ygtPushReady ? ok("Çalışıyor, bu telefon kayıtlı.") : warn("Sunucu çalışıyor ama bu telefonda bildirim açık değil. Zile basıp aç."); }); }, "Bildirim gönderen fonksiyon yanıt vermiyor. Supabase'de Edge Functions bölümünde \"send-push\" duruyor mu bak."],
+      ["Mola zamanlayıcısı", function () {
+        var help = function () { window.ygtSet.help("hlTimer"); }, st = function () { return one(sb.rpc("ygt_timer_status")).then(function (r) { return r.data || {}; }); };
+        return st().then(null, function (e) { if (/ygt_timer_status|PGRST202|find the function/i.test(((e && e.message) || "") + ((e && e.code) || ""))) return null; throw e; }).then(function (a) {
+          if (!a) return warn("Kurulu değil. Kilitli telefona mola bitiş bildirimi gelmez.", "Nasıl kurulur", help);
+          if (a.tick_sec === null || a.tick_sec === undefined || a.tick_sec > 200) return warn("Kuruldu ama çalışmıyor. Yeni kurduysan iki dakika sonra yeniden bak.", "Nasıl kurulur", help);
+          return Promise.resolve(sb.functions.invoke("send-push", { body: { action: "key" } })).then(function () { return one(sb.rpc("ygt_timer_test")); }).then(function () { return new Promise(function (y) { setTimeout(y, 7000); }); }).then(st).then(function (b) {
+            return b.reach_sec !== null && b.reach_sec !== undefined && b.reach_sec < 60 ? ok("Çalışıyor, kilitli telefona da haber gider.") : warn("Zamanlayıcı çalışıyor ama bildirim fonksiyonuna ulaşamıyor. send-push kodunu yenile ve \"Verify JWT\" ayarını kapat.", "Nasıl kurulur", help);
+          });
+        });
+      }, "Mola zamanlayıcısına bakılamadı."],
       ["Dışarıya kapalı mı", function () { var g = function (p) { return fetch(C.sbUrl + p, { headers: { apikey: C.sbKey } }).then(function (r) { return r.ok ? r.json() : null; }); }; return Promise.all([g("/rest/v1/shift_plans?select=id&limit=1"), g("/rest/v1/profiles?select=id&limit=1"), g("/auth/v1/settings")]).then(function (r) { if ((r[0] && r[0].length) || (r[1] && r[1].length)) return bad("Giriş yapmamış biri kayıtları görebiliyor. Supabase'de yetki dosyasını (4_yetki_kurallari.sql) çalıştır."); return r[2] && r[2].disable_signup === false ? warn("Kayıtlar kapalı ama dışarıdan hesap açılabiliyor. Supabase'de Authentication, Sign In / Providers bölümünde \"Allow new users to sign up\" ayarını kapat.") : ok("Hesabı olmayan kimse giremez."); }); }],
       ["Yedek", function () { var t = Number(localStorage.getItem("ygt_last_backup_at") || 0); return !t ? warn("Bu telefondan hiç yedek almadın.", "Yedek al", backup) : days(t) > 7 ? warn("Son yedek " + days(t) + " gün önce.", "Yedek al", backup) : ok(days(t) ? "Son yedek " + days(t) + " gün önce." : "Bugün yedek aldın."); }],
       ["Telefon hafızası", function () { var n = 0; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || "").length; } var p = Math.round(n / 5242880 * 100); return p < 75 ? ok("Uygulamanın yerinin %" + p + " kadarı dolu.") : warn("Uygulamanın yeri %" + p + " dolu. Yedek al, sonra eski sipariş ve sayım listelerini sil."); }],
@@ -20315,7 +20794,7 @@ Deno.serve(handler);
     c.hidden = !(isMgr() && products.length && days(last || first) >= 7 && now > snooze);
     c.querySelector("span").textContent = last ? "Son yedeğin " + days(last) + " gün önce." : "Bir haftadır yedek almadın.";
   };
-  window.ygtSet = { open: open, save: save, check: check, report: report, help: function () { show("ygtHelp"); }, close: function () { show(null); }, later: function () { try { localStorage.setItem("ygt_backup_snooze", String(Date.now() + 864e5)); } catch (e) {} window.ygtBackupCard(); } };
+  window.ygtSet = { open: open, save: save, check: check, report: report, help: function (id) { show("ygtHelp"); var d = typeof id === "string" && $(id); if (d) { d.open = true; d.scrollIntoView(); } }, copy: function (id) { if (!navigator.clipboard) { toast("Bu tarayıcı kopyalamayı desteklemiyor."); return; } navigator.clipboard.writeText($(id).textContent.trim() + "\n").then(function () { toast("Kopyalandı."); }, function () { toast("Kopyalanamadı."); }); }, close: function () { show(null); }, later: function () { try { localStorage.setItem("ygt_backup_snooze", String(Date.now() + 864e5)); } catch (e) {} window.ygtBackupCard(); } };
   apply();
   setInterval(window.ygtBackupCard, 60000);
   setTimeout(function () { try { window.ygtGetSb().channel("ygt-settings-live").on("postgres_changes", { event: "*", schema: "public", table: "shift_plans", filter: "id=eq." + ID }, function () { window.ygtFetchSettings(); }).subscribe(); } catch (e) {} }, 1700);
