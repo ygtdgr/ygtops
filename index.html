@@ -6162,7 +6162,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.98 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.99 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -16370,7 +16370,7 @@ let YGT_SB_CATALOG = [];
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.98 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.99 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -16476,7 +16476,7 @@ let YGT_SB_CATALOG = [];
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v9.98"; window.YGT_VER = YGT_VER;
+  var YGT_VER = "v9.99"; window.YGT_VER = YGT_VER;
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
@@ -18460,8 +18460,8 @@ let YGT_SB_CATALOG = [];
     if (btn) { btn.disabled = true; btn.textContent = "Kaydediliyor..."; }
 
     var uploads = photos.map(function (p, idx) {
-      var path = (isOther ? "extra/" : "checklist/") + dt + "_" + Date.now() + "_" + idx + ".jpg";
-      return sb.storage.from("ygt-proofs").upload(path, p.blob, { contentType: "image/jpeg", upsert: true }).then(function (up) {
+      var path = (isOther ? "extra/" : "checklist/") + dt + "_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 8) + ".jpg";
+      return sb.storage.from("ygt-proofs").upload(path, p.blob, { contentType: "image/jpeg", upsert: false }).then(function (up) {
         if (up && up.error) throw up.error;
         var pub = sb.storage.from("ygt-proofs").getPublicUrl(path);
         return pub && pub.data ? pub.data.publicUrl : "";
