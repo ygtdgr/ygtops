@@ -1,4 +1,4 @@
-/* YGT OPS service worker - v9.62 */
+/* YGT OPS service worker - v9.63 */
 var APP_URL = self.registration.scope;
 
 var OFFLINE_HTML = '<!doctype html><html lang="tr"><head><meta charset="utf-8">' +
