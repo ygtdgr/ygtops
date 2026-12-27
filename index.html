@@ -3568,12 +3568,30 @@ window.ygtGetSb = function () {
 #ygtMyTasksCard b { flex:1; font-size:.95rem; }
 #ygtMyTasksCard span { font-size:.85rem; font-weight:800; color:#d30303; }
 #ygtMyTasksCard.done span { color:#15803d; }
+.ygt-mtbox { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 10px; } .ygt-mtbox .ygt-mt { flex:1; width:auto; min-width:0; margin:0; } .ygt-mtcam { min-height:44px; flex:none; } .ygt-mtph { flex:1 1 100%; display:flex; flex-wrap:wrap; gap:6px; } .ygt-mtph img { width:58px; height:58px; object-fit:cover; border-radius:10px; border:1px solid var(--border,rgba(15,23,42,.12)); cursor:pointer; }
+#ygtPhotoView { z-index:9920 !important; }
 .ygt-mt { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; margin:0 0 8px; padding:10px 12px; border:1px solid var(--border,rgba(15,23,42,.12)); border-radius:12px; background:none; color:var(--text,#111); font:inherit; text-align:left; cursor:pointer; }
 .ygt-mt i { flex:none; display:grid; place-items:center; width:28px; height:28px; border:2px solid #94a3b8; border-radius:9px; font-style:normal; font-weight:900; color:#fff; }
 .ygt-mt.done i { background:#16a34a; border-color:#16a34a; }
 .ygt-mt.done b { text-decoration:line-through; opacity:.65; }
 .ygt-mt b { display:block; font-size:.9rem; } .ygt-mt small { font-size:.76rem; color:var(--muted); } .ygt-mt:disabled { opacity:.5; }
 </style>
+<script id="ygtTagsScript">
+// Listelerin içine konan tepki çubuğu ve profil fotoğrafı yerleri; içlerini ygtRxScript ve ygtSocialScript doldurur
+(function () {
+  var esc = function (s) { return String(s === undefined || s === null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var key = function (u) { var m = String(u || "").split("/ygt-proofs/"); if (m.length < 2) return ""; try { return "ph:" + decodeURIComponent(m[1].split("?")[0]); } catch (e) { return ""; } };
+  window.ygtRxTag = function (id, photos) { var k = [id].concat((photos || []).map(key)).filter(Boolean); return k.length ? '<div class="ygt-rx" data-rx="' + esc(JSON.stringify(k)) + '"></div>' : ""; };
+  window.ygtAvTag = function (id, name, px) {
+    px = px || 28; name = String(name || "").trim(); if (!name && !id) return "";
+    return '<span class="sc-av ygt-av" aria-hidden="true" style="width:' + px + "px;height:" + px + "px;font-size:" + Math.round(px * 0.42) + 'px;" data-avu="' + esc(id || "") + '" data-avn="' + esc(name) + '">' + esc((name.charAt(0) || "?").toLocaleUpperCase("tr-TR")) + "</span>";
+  };
+  // "✓ Ali & Ayşe", "Atanan: Ali", "Ekstra: Ali — Bar arkası" gibi yazılardaki kişiler
+  window.ygtAvNames = function (text, px) {
+    return String(text || "").replace(/^(Atanan|Ekstra):\s*|^✓\s*/i, "").split(" — ")[0].split(/\s*[&,]\s*/).filter(function (n) { return n && !/^(tüm|tum) ekip$/i.test(n); }).slice(0, 3).map(function (n) { return window.ygtAvTag("", n, px); }).join("");
+  };
+})();
+</script>
 <style id="ygtRolePortalStyles">
   #ygtRolePortal {
     position: fixed; inset: 0; z-index: 8800; overflow-y: auto;
@@ -6075,6 +6093,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
 <div class="home-menu-overlay" id="homeMenuOverlay" onclick="closeHomeMenu()"></div>
 <aside class="home-menu-drawer" id="homeMenuDrawer" aria-label="Uygulama Menüsü">
   <div class="rp-drawer-head">
+    <button type="button" class="sc-hav" id="mgrDrawerAv" onclick="ygtSocial.pick()" aria-label="Profil fotoğrafını değiştir"></button>
     <div style="min-width:0;flex:1;">
       <div id="mgrDrawerName" style="font-weight:800;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
       <div style="font-size:0.72rem;font-weight:700;color:var(--muted);margin-top:2px;">MÜDÜR</div>
@@ -6162,7 +6181,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.99 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v10.4 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -6272,6 +6291,11 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="menu-card" onclick="ygtMgrOpenShared('training')">
       <span class="menu-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></span>
       <span class="menu-card-body"><span class="menu-card-title">EĞİTİM &amp; BİLGİLENDİRME</span><span class="menu-card-desc">Müdür ve Head Barista eğitim notları, reçeteler ve duyurular</span></span>
+      <span class="menu-card-arr" aria-hidden="true">›</span>
+    </button>
+    <button type="button" class="menu-card" onclick="ygtSocial.open()">
+      <span class="menu-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"></rect><path d="M4 17l5-5 4 4 2.5-2.5L20 17"></path><circle cx="15.5" cy="9" r="1.4"></circle></svg></span>
+      <span class="menu-card-body"><span class="menu-card-title">SOCIAL</span><span class="menu-card-desc">Ekibin paylaşımları</span></span>
       <span class="menu-card-arr" aria-hidden="true">›</span>
     </button>
   </div>
@@ -12871,7 +12895,7 @@ renderActionReport();
           <input type="text" class="rp-inp" id="rpDmgNote" placeholder="Kısa açıklama..." />
         </div>
         <div class="rp-row" style="justify-content:space-between;">
-          <div id="rpDmgPhotoBox"><button type="button" class="rp-btn sm" onclick="ygtOpenCam({type:'damage'})">Kamerayla Fotoğraf Çek</button></div>
+          <div style="flex:1;min-width:0;"><div id="rpDmgPhotoBox"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><button type="button" class="rp-btn sm" onclick="ygtOpenCam({type:'damage'})">Kamera</button><button type="button" class="rp-btn sm" onclick="document.getElementById('rpDmgFile').click()">Galeri</button></div></div><input type="file" id="rpDmgFile" accept="image/*" multiple hidden onchange="rpPickDmgFiles(this)" /></div>
           <button type="button" class="rp-btn accent" onclick="rpSubmitDamage()">Kaydı Gönder</button>
         </div>
       </div>
@@ -13259,6 +13283,20 @@ let YGT_SB_CATALOG = [];
     return JSON.stringify(clean);
   }
   window.packPhotoUrls = packPhotoUrls;
+  // Galeriden seçilen fotoğraf küçültülür (yönü düzelir, konum bilgisi gider)
+  window.rpPickDmgFiles = function (inp) {
+    var files = Array.prototype.slice.call((inp && inp.files) || []); inp.value = "";
+    files.reduce(function (p, f) {
+      return p.then(function () { return new Promise(function (done) {
+        var u = URL.createObjectURL(f), i = new Image(), bad = function () { URL.revokeObjectURL(u); showToast("Bu fotoğraf açılamadı."); done(); }; i.onerror = bad;
+        i.onload = function () {
+          var k = Math.min(1, 1200 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas"), x = c.getContext("2d"); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
+          x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height);
+          c.toBlob(function (b) { if (!b) { bad(); return; } URL.revokeObjectURL(u); rpDmgPhotos.push({ blob: b, preview: URL.createObjectURL(b) }); renderDmgPhotoBox(); done(); }, "image/jpeg", 0.78);
+        }; i.src = u;
+      }); });
+    }, Promise.resolve());
+  };
   function renderDmgPhotoBox() {
     var box = document.getElementById("rpDmgPhotoBox");
     if (!box) return;
@@ -13269,7 +13307,7 @@ let YGT_SB_CATALOG = [];
         '<button type="button" onclick="rpRemoveDmgPhoto(' + i + ')" aria-label="Kaldır" style="position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:999px;border:none;background:#d30303;color:#fff;font-size:11px;font-weight:800;line-height:18px;padding:0;cursor:pointer;">×</button>' +
         '</div>';
     });
-    h += '<button type="button" class="rp-btn sm" onclick="ygtOpenCam({type:\'damage\'})">' + (rpDmgPhotos.length ? '+ Fotoğraf Ekle' : 'Kamerayla Fotoğraf Çek') + '</button></div>';
+    h += '<button type="button" class="rp-btn sm" onclick="ygtOpenCam({type:\'damage\'})">' + (rpDmgPhotos.length ? '+ Kamera' : 'Kamera') + '</button><button type="button" class="rp-btn sm" onclick="document.getElementById(\'rpDmgFile\').click()">' + (rpDmgPhotos.length ? '+ Galeri' : 'Galeri') + '</button></div>';
     box.innerHTML = h;
   }
   var YGT_TASK_MAP = {};
@@ -13737,8 +13775,10 @@ let YGT_SB_CATALOG = [];
     items.push({ id:"drinks", t:"PERSONEL İÇECEK", d:"Ürün havuzundan içtiğin içeceği kaydet" });
     items.push({ id:"wc", t:"SAATLİK WC TEMİZLİĞİ", d:"Saatlik canlı kameralı temizlik kanıtı" });
     items.push({ id:"breaks", t:"MOLA TAKİP", d:"Mola sayacı ve geçmişi" });
+    items.push({ id:"social", t:"SOCIAL", d:"Ekibin paylaşımları" });
     // v9.55: Yarışma, Eğitim, Haftalık Shift, Reçeteler ve Standart Rehberi ☰ menüsüne taşındı.
     var _rpIcons = {
+      social: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"></rect><path d="M4 17l5-5 4 4 2.5-2.5L20 17"></path><circle cx="15.5" cy="9" r="1.4"></circle></svg>',
       checklist: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
       damage: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
       breaks: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>',
@@ -14349,7 +14389,11 @@ let YGT_SB_CATALOG = [];
           document.getElementById("rpClDate").value = todayStr();
           rpToggleTask(r.task_id, !r.done).then(function () { return window.rpOpenMyTasks(); }).then(function () { window.ygtDrawMyTasks(); if (currentProfile.role === "mudur" && window.ygtRefreshMgrKpis) window.ygtRefreshMgrKpis(); });
         };
-        listEl.appendChild(b);
+        var box = document.createElement("div"), cam = document.createElement("button"), ph = parsePhotoUrls(r.photo_url); box.className = "ygt-mtbox"; cam.type = "button"; cam.className = "rp-btn sm ygt-mtcam"; cam.textContent = ph.length ? "+ Foto" : "Fotoğraf"; cam.setAttribute("aria-label", ti.text + " için fotoğraf çek");
+        cam.onclick = function () { ygtOpenCam({ type: "mine", taskId: r.task_id }); };
+        box.appendChild(b); box.appendChild(cam);
+        if (ph.length) { var th = document.createElement("div"); th.className = "ygt-mtph"; th.innerHTML = ph.map(function (u) { return '<img src="' + esc(u) + '" alt="Görev fotoğrafı" onclick="ygtShowPhoto(this.src)">'; }).join(""); box.appendChild(th); }
+        listEl.appendChild(box);
       });
     }).then(null, function () { say("Bağlantı hatası: görevler alınamadı."); });
   };
@@ -14387,6 +14431,7 @@ let YGT_SB_CATALOG = [];
   };
   window.rpOpen = function (id) {
     if (id === "pool") { ygtOpenManagerPool("photos"); return; }
+    if (id === "social") { ygtSocial.open(); return; }
     if (id === "recipes") { if (typeof ygtOpenRecipes === "function") ygtOpenRecipes(); return; }
     document.getElementById("rpHome").style.display = "none";
     document.querySelectorAll(".rp-panel").forEach(function (p) { p.classList.remove("active"); });
@@ -14469,7 +14514,7 @@ let YGT_SB_CATALOG = [];
           '<button type="button" class="rp-check" '+(canAct ? '' : 'disabled style="opacity:0.4;cursor:not-allowed;"')+' onclick="'+(canAct ? 'rpToggleTask(\''+t.id+'\','+(!isDoneTask)+')' : '')+'">'+(isDoneTask?"✓":"")+'</button>' +
           '<div style="flex:1;font-size:0.86rem;font-weight:600;">'+esc(t.text)+(t.highlight ? ' <span style="color:#d30303;font-weight:800;">'+esc(t.highlight)+'</span>' : '')+'</div></div>' +
           '<div class="rp-row" style="justify-content:space-between;align-items:center;margin-top:8px;padding-left:34px;gap:8px;">' +
-          '<span style="font-size:0.73rem;color:var(--muted);">'+(isDoneTask ? esc(e.done_by||"Tamamlandı") : esc(e.done_by||"Atama bekliyor"))+'</span>' +
+          '<span style="font-size:0.73rem;color:var(--muted);display:inline-flex;align-items:center;gap:6px;">'+ygtAvNames(e.done_by, 24)+(isDoneTask ? esc(e.done_by||"Tamamlandı") : esc(e.done_by||"Atama bekliyor"))+'</span>' +
           '<div style="display:flex;gap:6px;align-items:center;margin-left:auto;">' +
           (currentProfile && currentProfile.role === "head_barista" ? '<button type="button" class="rp-btn sm" onclick="rpAssignTask(\''+t.id+'\','+esc(JSON.stringify((e.done_by||"").replace(/^Atanan:\s*|^✓\s*/,"")))+')">Ata</button>' : '') +
           (canAct ? '' : '<span style="font-size:0.7rem;color:var(--muted);">'+(cleanAssignee(e.done_by) ? 'Başka personele atandı' : 'Size atanmadı')+'</span>') +
@@ -14477,6 +14522,7 @@ let YGT_SB_CATALOG = [];
           (photos.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;margin-top:8px;padding-left:34px;">' +
             photos.map(function(u){ return '<img class="rp-thumb" src="'+esc(u)+'" onclick="ygtShowPhoto(this.src)" style="width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer;flex-shrink:0;" />'; }).join("") +
           '</div>' : '') +
+          (isDoneTask ? ygtRxTag(photos.length ? "" : "cl:" + (e.id || dt + "_" + t.id), photos) : '') +
           '</div>';
       }).join("") : '<div class="rp-card" style="text-align:center;color:var(--muted);font-size:0.84rem;">Bu sekmede sana atanmış görev yok.</div>';
       document.getElementById("rpClStats").textContent = done + "/" + visibleTasks.length + " tamamlandı • " + ph + " fotoğraflı";
@@ -14621,11 +14667,11 @@ let YGT_SB_CATALOG = [];
       var rows = res.data || [];
       listEl.innerHTML = rows.length ? rows.map(function (r) {
         var canApprove = currentProfile && currentProfile.role === "head_barista";
-        return '<div class="rp-dmg '+(r.approved?"approved":"")+'">' +
+        return '<div class="rp-dmg '+(r.approved?"approved":"")+'" style="flex-wrap:wrap;">' + ygtAvTag(r.created_by, r.reported_by, 34) +
           (parsePhotoUrls(r.photo_url).length ? '<div style="display:flex;gap:4px;flex-wrap:wrap;max-width:110px;">' + parsePhotoUrls(r.photo_url).map(function(u){ return '<img class="rp-thumb" src="'+esc(u)+'" onclick="ygtShowPhoto(this.src)" />'; }).join("") + '</div>' : '') +
           '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:0.85rem;">'+esc(r.name)+' — '+r.qty+' '+esc(r.unit)+'</div>' +
           '<div style="font-size:0.74rem;color:var(--muted);">'+esc(r.reason)+' • '+esc(r.reported_by||"")+(r.approved?" • Onaylı":" • Bekliyor")+'</div></div>' +
-          (canApprove ? '<button type="button" class="rp-btn ok sm" onclick="rpApproveDmg(\''+r.id+'\','+(!r.approved)+')">'+(r.approved?"Onayı kaldır":"Onayla")+'</button>' : '') + undoBtn("damage_logs", r) +
+          (canApprove ? '<button type="button" class="rp-btn ok sm" onclick="rpApproveDmg(\''+r.id+'\','+(!r.approved)+')">'+(r.approved?"Onayı kaldır":"Onayla")+'</button>' : '') + undoBtn("damage_logs", r) + ygtRxTag("dmg:" + r.id, parsePhotoUrls(r.photo_url)) +
           '</div>';
       }).join("") : '<p style="font-size:0.83rem;color:var(--muted);text-align:center;padding:10px 0;">Bugün kayıt yok.</p>';
     }).catch(function (err) {
@@ -14915,8 +14961,8 @@ let YGT_SB_CATALOG = [];
       var el = document.getElementById("rpDrkList");
       if (!el) return;
       el.innerHTML = list.length ? list.map(function (r) {
-        return '<div class="rp-dmg approved"><div style="flex:1;"><div style="font-weight:700;font-size:0.85rem;">' + esc(r.name) + ' — ' + r.qty + ' adet</div>' +
-          '<div style="font-size:0.74rem;color:var(--muted);">' + esc(r.staff_name || "") + (r.note ? (' • ' + esc(r.note)) : '') + '</div></div>' + undoBtn("staff_drinks", r) + '</div>';
+        return '<div class="rp-dmg approved" style="flex-wrap:wrap;">' + ygtAvTag(r.created_by, r.staff_name, 34) + '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:0.85rem;">' + esc(r.name) + ' — ' + r.qty + ' adet</div>' +
+          '<div style="font-size:0.74rem;color:var(--muted);">' + esc(r.staff_name || "") + (r.note ? (' • ' + esc(r.note)) : '') + '</div></div>' + undoBtn("staff_drinks", r) + ygtRxTag("drk:" + r.id) + '</div>';
       }).join("") : '<p style="font-size:0.83rem;color:var(--muted);text-align:center;padding:10px 0;margin:0;">Bugün içecek kaydı yok.</p>';
     };
     if (sb) {
@@ -15173,7 +15219,7 @@ let YGT_SB_CATALOG = [];
         return '<div class="rp-card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
           '<span style="font-size:0.68rem;font-weight:800;padding:3px 8px;border-radius:999px;background:' + catClr + '22;color:' + catClr + ';">' + esc(r.category || "Eğitim") + '</span>' +
-          '<span style="font-size:0.7rem;color:var(--muted);">' + esc(r.author_name || "") + ' • ' + esc(r.entry_date || "") + '</span></div>' +
+          '<span style="font-size:0.7rem;color:var(--muted);display:inline-flex;align-items:center;gap:6px;">' + ygtAvTag("", r.author_name, 24) + esc(r.author_name || "") + ' • ' + esc(r.entry_date || "") + '</span></div>' +
           '<div style="font-weight:800;font-size:0.94rem;margin-bottom:4px;">' + esc(r.title || "") + '</div>' +
           '<div style="font-size:0.84rem;line-height:1.45;color:var(--text);white-space:pre-line;margin-bottom:10px;">' + ygtFormatTrnBody(r.body || "") + '</div>' +
           (parsePhotoUrls(r.photo_url).length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' + parsePhotoUrls(r.photo_url).map(function(u){ return '<img src="' + esc(u) + '" onclick="ygtShowPhoto(this.src)" style="width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--border);cursor:pointer;" />'; }).join("") + '</div>' : '') +
@@ -15182,7 +15228,7 @@ let YGT_SB_CATALOG = [];
           '<div style="display:flex;align-items:center;gap:6px;">' +
           (isLead ? '<button type="button" class="rp-btn sm" onclick="rpOpenEditTraining(\'' + esc(r.id) + '\')">Düzenle</button><button type="button" class="rp-btn sm" style="color:#b91c1c;border-color:rgba(185,28,28,0.35);" onclick="rpDeleteTraining(\'' + esc(r.id) + '\')">Sil</button>' : '') +
           (iRead ? '<span style="font-size:0.74rem;font-weight:700;color:#16a34a;">✓ Okundu</span>' : '<button type="button" class="rp-btn ok sm" onclick="rpMarkTrainingRead(\'' + esc(r.id) + '\')">Okudum ✓</button>') +
-          '</div></div></div>';
+          '</div></div>' + ygtRxTag("trn:" + r.id, parsePhotoUrls(r.photo_url)) + '</div>';
       }).join("") : '<div class="rp-card"><p style="font-size:0.84rem;color:var(--muted);text-align:center;margin:0;">Henüz eğitim veya bilgilendirme paylaşılmadı.</p></div>';
     };
     if (sb) {
@@ -15557,7 +15603,7 @@ let YGT_SB_CATALOG = [];
       }
       listEl.innerHTML = staffRows.map(function (r) {
         var photos = typeof parsePhotoUrls === "function" ? parsePhotoUrls(r.photo_url) : [];
-        return '<div class="rp-dmg ' + (r.approved ? "approved" : "") + '" style="flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+        return '<div class="rp-dmg ' + (r.approved ? "approved" : "") + '" style="flex-wrap:wrap;gap:8px;margin-bottom:8px;">' + ygtAvTag(r.created_by, r.reported_by || "Personel", 34) +
           (photos.length ? '<div style="display:flex;gap:4px;flex-wrap:wrap;max-width:110px;">' + photos.map(function(u){ return '<img class="rp-thumb" src="' + esc(u) + '" onclick="ygtShowPhoto(this.src)" />'; }).join("") + '</div>' : '') +
           '<div style="flex:1;min-width:160px;">' +
             '<div style="font-weight:700;color:var(--text);">' + esc(r.name) + ' — ' + r.qty + ' ' + esc(r.unit) +
@@ -15732,7 +15778,7 @@ let YGT_SB_CATALOG = [];
           ? '<span style="font-size:0.62rem;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(37,99,235,0.14);color:#2563eb;margin-left:6px;">MÜDÜR</span>'
           : '<span style="font-size:0.62rem;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(211,3,3,0.12);color:#d30303;margin-left:6px;">PERSONEL</span>';
         var photos = parsePhotoUrls(r.photo_url);
-        return '<div class="rp-dmg ' + (r.approved ? "approved" : "") + '" style="flex-wrap:wrap;gap:8px;">' +
+        return '<div class="rp-dmg ' + (r.approved ? "approved" : "") + '" style="flex-wrap:wrap;gap:8px;">' + ygtAvTag(r.created_by, r.reported_by, 34) +
           (photos.length ? '<div style="display:flex;gap:4px;flex-wrap:wrap;max-width:110px;">' + photos.map(function(u){ return '<img class="rp-thumb" src="' + esc(u) + '" onclick="ygtShowPhoto(this.src)" />'; }).join("") + '</div>' : '') +
           '<div style="flex:1;min-width:160px;"><div style="font-weight:700;">' + esc(r.name) + ' — ' + r.qty + ' ' + esc(r.unit) + srcBadge + '</div>' +
           '<div style="font-size:0.75rem;color:var(--muted);">' + esc(r.entry_date) + ' • ' + esc(r.reason) + ' • ' + esc(r.reported_by || "") + (r.approved ? " • Onaylı" : " • Bekliyor") + '</div>' +
@@ -15740,8 +15786,8 @@ let YGT_SB_CATALOG = [];
           '</div>' +
           '<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">' +
             '<button type="button" class="rp-btn sm" onclick="ygtOpenEditDmg(\'' + r.id + '\')">Düzenle</button>' +
-            '<button type="button" class="rp-btn ok sm" onclick="ygtMgrApprove(\'' + r.id + '\',' + (!r.approved) + ')">' + (r.approved ? "Geri Al" : "Onayla") + '</button>' +
-          '</div></div>';
+            '<button type="button" class="rp-btn ok sm" onclick="ygtMgrApprove(\'' + r.id + '\',' + (!r.approved) + ')">' + (r.approved ? "Onayı kaldır" : "Onayla") + '</button>' +
+          '</div>' + ygtRxTag("dmg:" + r.id, photos) + '</div>';
       };
 
       var h = "";
@@ -15855,6 +15901,18 @@ let YGT_SB_CATALOG = [];
           if (typeof showToast === "function") showToast(wcLbl + " fotoğraf yüklenemedi");
           saveWcLocal("");
           rpLoadWc();
+        });
+      } else if (camTarget && camTarget.type === "mine") {
+        var mDt = todayStr(), mTid = camTarget.taskId, mId = mDt + "_" + mTid;
+        showToast("Fotoğraf yükleniyor...");
+        uploadProofBlob(blob, "checklist").then(function (url) {
+          return sb.from("checklist_entries").select("done_by,photo_url").eq("id", mId).maybeSingle().then(function (res) {
+            if (res && res.error) throw res.error;
+            var cur = (res && res.data) || {}, list = parsePhotoUrls(cur.photo_url).concat(url), names = String(cur.done_by || "").replace(/^Atanan:\s*|^✓\s*/i, "").trim() || currentProfile.full_name;  // iki kişilik görevde iki ad da kalır
+            return sb.from("checklist_entries").upsert({ id: mId, entry_date: mDt, task_id: mTid, done: true, done_by: "✓ " + names, photo_url: packPhotoUrls(list), updated_by: currentProfile.id, updated_at: new Date().toISOString() });
+          });
+        }).then(function (res) { if (res && res.error) throw res.error; tellDone(mDt); showToast("Fotoğraf eklendi, görev tamamlandı."); }).then(null, function (e) { showToast("Fotoğraf kaydedilemedi: " + ((e && e.message) || "bağlantı hatası")); }).then(function () {
+          if (document.getElementById("rpMyTasksModal").style.display === "flex") window.rpOpenMyTasks(); window.ygtDrawMyTasks(); if (currentProfile && currentProfile.role === "mudur" && window.ygtRefreshMgrKpis) window.ygtRefreshMgrKpis();
         });
       } else if (camTarget && camTarget.type === "task") {
         var dt = document.getElementById("rpClDate").value || todayStr();
@@ -16321,6 +16379,7 @@ let YGT_SB_CATALOG = [];
 <div id="rpDrawerBackdrop" onclick="rpCloseDrawer()"></div>
 <aside id="rpDrawerPanel" aria-label="Kullanıcı Menüsü">
   <div class="rp-drawer-head">
+    <button type="button" class="sc-hav" id="rpDrawerAv" onclick="ygtSocial.pick()" aria-label="Profil fotoğrafını değiştir"></button>
     <div style="min-width:0;flex:1;">
       <div id="rpDrawerName" style="font-weight:800;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
       <div id="rpDrawerRole" style="font-size:0.72rem;font-weight:700;color:var(--muted);margin-top:2px;">BARİSTA</div>
@@ -16370,7 +16429,7 @@ let YGT_SB_CATALOG = [];
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.99 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v10.4 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -16476,7 +16535,7 @@ let YGT_SB_CATALOG = [];
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v9.99"; window.YGT_VER = YGT_VER;
+  var YGT_VER = "v10.4"; window.YGT_VER = YGT_VER;
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
@@ -18278,11 +18337,12 @@ let YGT_SB_CATALOG = [];
           return '<div class="rp-task done" style="margin-bottom:8px;">' +
             '<div style="display:flex;gap:8px;align-items:flex-start;">' +
             '<div class="rp-check" style="pointer-events:none;flex-shrink:0;">✓</div>' +
-            '<div style="flex:1;min-width:0;font-weight:700;font-size:0.84rem;">' + escHtml(g.lbl) + '</div></div>' +
+            '<div style="flex:1;min-width:0;font-weight:700;font-size:0.84rem;">' + escHtml(g.lbl) + '</div>' + ygtAvNames(g.lbl, 28) + '</div>' +
             '<div style="font-size:0.7rem;color:var(--muted);margin-top:4px;padding-left:34px;">' + escHtml(g.entry_date) + (g.photos.length > 1 ? (' • ' + g.photos.length + ' fotoğraf') : '') + '</div>' +
             (g.photos.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;margin-top:8px;padding-left:34px;">' + g.photos.map(function (u) {
               return '<img class="rp-thumb" src="' + escHtml(u) + '" onclick="ygtShowPhoto(this.src)" style="width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer;flex-shrink:0;" />';
             }).join("") + '</div>' : '') +
+            ygtRxTag('', g.photos) +
             '</div>';
         }).join("");
       });
@@ -19386,7 +19446,7 @@ let YGT_SB_CATALOG = [];
         var diff = x.was !== undefined && !x.done ? Math.round((x.qty - x.was) * 1000) / 1000 : 0;
         var note = diff > 0 ? num(diff) + " yeni kayıt, önce " + num(x.was) + " girilmişti" : x.gone ? "Kayıt silindi ama sisteme " + num(x.was) + " girilmişti. Düzelttiysen kutuyu işaretle." : diff < 0 ? "Miktar azaldı, önce " + num(x.was) + " girilmişti" : "";
         return '<div class="mx-row' + (x.done ? " done" : "") + '"><label class="mx-box"><input type="checkbox" data-k="' + h(x.key) + '" ' + (x.done ? "checked " : "") + 'onchange="ygtMx.mark(this.dataset.k,this.checked)" aria-label="' + h(x.name) + ' girildi"></label>' +
-          '<button type="button" class="mx-main" data-k="' + h(x.key) + '" onclick="ygtMx.open(this.dataset.k)"><span class="mx-t"><b>' + h(x.name) + "</b>" + (inPool(x.name) ? "" : "<em>Listede yok, elle yazılmış</em>") + "<small>" + (x.kind === "h" ? h(x.reason) + ": " : "") + h(people(x)) + "</small>" + (note ? '<em>' + h(note) + "</em>" : "") + '</span><span class="mx-q">' + num(x.qty) + " " + h(x.unit) + "</span></button></div>";
+          '<button type="button" class="mx-main" data-k="' + h(x.key) + '" onclick="ygtMx.open(this.dataset.k)"><span class="mx-t"><b>' + h(x.name) + "</b>" + (inPool(x.name) ? "" : "<em>Listede yok, elle yazılmış</em>") + "<small>" + (x.kind === "h" ? h(x.reason) + ": " : "") + h(people(x)) + "</small>" + '<span style="display:flex;gap:4px;margin-top:5px;">' + (x.rows || []).map(function (r) { return r.who; }).filter(function (w, i, a) { return w && a.indexOf(w) === i; }).slice(0, 5).map(function (w) { return ygtAvTag("", w, 24); }).join("") + "</span>" + (note ? '<em>' + h(note) + "</em>" : "") + '</span><span class="mx-q">' + num(x.qty) + " " + h(x.unit) + "</span></button></div>";
       }).join("") + "</div>";
     };
     $("mxList").innerHTML = sec("i", "Personel içecek") + sec("h", "Hasar, kırık ve SKT") ||
@@ -19927,6 +19987,136 @@ commit;
 select cron.schedule('ygt-mola', '* * * * *', 'select public.ygt_break_tick()');
 select cron.schedule('ygt-mola-temizlik', '0 3 * * *', $$delete from cron.job_run_details where end_time < now() - interval '2 days'$$);
 notify pgrst, 'reload schema';
+
+-- YGT OPS: emoji tepkileri ve Social. Hiçbir kaydı silmez, tekrar çalıştırılabilir.
+begin;
+create table if not exists public.reactions (
+  item_id text not null check (char_length(item_id) between 3 and 300),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  emoji text not null check (char_length(emoji) between 1 and 40),
+  name text,
+  created_at timestamptz not null default now(),
+  primary key (item_id, user_id)
+);
+alter table public.reactions enable row level security;
+revoke all on public.reactions from anon;
+grant select, insert, update, delete on public.reactions to authenticated;
+
+-- Tepkinin yanındaki adı sunucu yazar, kimse başkası gibi görünemez
+create or replace function public.ygt_reaction_name() returns trigger
+language plpgsql security definer set search_path = ''
+as $$ begin
+  select coalesce(p.full_name, p.username) into new.name from public.profiles p where p.id = new.user_id;
+  return new;
+end $$;
+drop trigger if exists ygt_reaction_name on public.reactions;
+create trigger ygt_reaction_name before insert or update on public.reactions for each row execute function public.ygt_reaction_name();
+revoke all on function public.ygt_reaction_name() from public, anon, authenticated;
+
+drop policy if exists reactions_read on public.reactions;
+drop policy if exists reactions_insert_own on public.reactions;
+drop policy if exists reactions_update_own on public.reactions;
+drop policy if exists reactions_delete_own on public.reactions;
+create policy reactions_read on public.reactions for select to authenticated using ((select public.is_staff()));
+create policy reactions_insert_own on public.reactions for insert to authenticated with check ((select public.is_staff()) and user_id = auth.uid());
+create policy reactions_update_own on public.reactions for update to authenticated using ((select public.is_staff()) and user_id = auth.uid()) with check ((select public.is_staff()) and user_id = auth.uid());
+create policy reactions_delete_own on public.reactions for delete to authenticated using (user_id = auth.uid());
+
+-- Barista yalnızca kendi hasar kaydını görür (eski sürümde açılan izin varsa kaldırılır)
+drop policy if exists damage_read_team on public.damage_logs;
+
+-- Hesaptaki ad değişince paylaşım, tepki ve profil fotoğrafındaki ad da değişir
+create or replace function public.ygt_name_follow() returns trigger
+language plpgsql security definer set search_path = ''
+as $$ begin
+  update public.avatars set name = coalesce(new.full_name, new.username) where user_id = new.id;
+  update public.reactions set name = coalesce(new.full_name, new.username) where user_id = new.id;
+  update public.social_posts set name = coalesce(new.full_name, new.username) where user_id = new.id;
+  return new;
+end $$;
+revoke all on function public.ygt_name_follow() from public, anon, authenticated;
+drop trigger if exists ygt_name_follow on public.profiles;
+create trigger ygt_name_follow after update of full_name on public.profiles for each row when (old.full_name is distinct from new.full_name) execute function public.ygt_name_follow();
+
+do $$ begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'reactions') then
+    alter publication supabase_realtime add table public.reactions;
+  end if;
+end $$;
+-- ===== Social =====
+create table if not exists public.avatars (
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  name text,
+  img text not null check (char_length(img) <= 60000 and img ~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'),
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.social_posts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  name text,
+  body text not null default '' check (char_length(body) <= 500),
+  photo text,
+  created_at timestamptz not null default now(),
+  check (photo is not null or btrim(body) <> '')
+);
+create index if not exists social_posts_time on public.social_posts (created_at desc);
+alter table public.avatars enable row level security;
+alter table public.social_posts enable row level security;
+revoke all on public.avatars, public.social_posts from anon, authenticated;
+grant select, insert, update, delete on public.avatars to authenticated;
+grant select, insert, delete on public.social_posts to authenticated;
+
+drop trigger if exists ygt_avatar_name on public.avatars;
+create trigger ygt_avatar_name before insert or update on public.avatars for each row execute function public.ygt_reaction_name();
+
+-- Ad ve saat sunucudan gelir; kişi başı günde en çok 10 paylaşım. Silinen paylaşımın tepkileri de gider.
+create or replace function public.ygt_social_check() returns trigger
+language plpgsql security definer set search_path = ''
+as $$ begin
+  if tg_op = 'DELETE' then
+    delete from public.reactions where item_id in ('soc:' || old.id::text, 'ph:' || coalesce(old.photo, '-'));
+    return old;
+  end if;
+  select coalesce(p.full_name, p.username) into new.name from public.profiles p where p.id = new.user_id;
+  new.created_at := now();
+  if (select count(*) from public.social_posts s where s.user_id = new.user_id and s.created_at > now() - interval '1 day') >= 10 then
+    raise exception 'Bugünkü paylaşım sınırına ulaştın (10).';
+  end if;
+  return new;
+end $$;
+revoke all on function public.ygt_social_check() from public, anon, authenticated;
+drop trigger if exists ygt_social_in on public.social_posts;
+drop trigger if exists ygt_social_out on public.social_posts;
+create trigger ygt_social_in before insert on public.social_posts for each row execute function public.ygt_social_check();
+create trigger ygt_social_out after delete on public.social_posts for each row execute function public.ygt_social_check();
+
+drop policy if exists avatars_read on public.avatars;
+drop policy if exists avatars_insert_own on public.avatars;
+drop policy if exists avatars_update_own on public.avatars;
+drop policy if exists avatars_delete on public.avatars;
+create policy avatars_read on public.avatars for select to authenticated using ((select public.is_staff()));
+create policy avatars_insert_own on public.avatars for insert to authenticated with check ((select public.is_staff()) and user_id = auth.uid());
+create policy avatars_update_own on public.avatars for update to authenticated using ((select public.is_staff()) and user_id = auth.uid()) with check ((select public.is_staff()) and user_id = auth.uid());
+create policy avatars_delete on public.avatars for delete to authenticated using (user_id = auth.uid() or (select public.is_mudur()));
+
+drop policy if exists social_read on public.social_posts;
+drop policy if exists social_insert_own on public.social_posts;
+drop policy if exists social_delete on public.social_posts;
+create policy social_read on public.social_posts for select to authenticated using ((select public.is_staff()));
+create policy social_insert_own on public.social_posts for insert to authenticated with check ((select public.is_staff()) and user_id = auth.uid()
+  and (photo is null or photo like 'social/' || auth.uid()::text || '/%')
+  and not exists (select 1 from public.shift_plans s where s.id = 'active_settings' and s.data -> 'off' ? 'social'));
+create policy social_delete on public.social_posts for delete to authenticated using (user_id = auth.uid() or (select public.is_mudur()));
+
+-- Kişi kendi Social fotoğrafını silebilsin
+drop policy if exists proofs_social_read_own on storage.objects;
+drop policy if exists proofs_social_delete_own on storage.objects;
+create policy proofs_social_read_own on storage.objects for select to authenticated using (bucket_id = 'ygt-proofs' and name like 'social/' || auth.uid()::text || '/%');
+create policy proofs_social_delete_own on storage.objects for delete to authenticated using (bucket_id = 'ygt-proofs' and name like 'social/' || auth.uid()::text || '/%');
+
+commit;
+notify pgrst, 'reload schema';
 </script>
 <script id="ygtRecipesScript">
 /* Reçete = ad + yazı + fotoğraf. Başka seçenek yok. */
@@ -20115,6 +20305,7 @@ notify pgrst, 'reload schema';
     <details><summary>Barista görevini veya shiftini görmüyor</summary><ol><li>Ekip Hesapları'ndaki adı ile Personel'deki adı aynı mı bak. Farklıysa eşleşmez.</li><li>Çizelgede ve Shift'te "Ekibe yayınla"ya bastığından emin ol.</li><li>Barista uygulamayı kapatıp yeniden açsın.</li></ol></details>
     <details><summary>Yanlış ürün veya miktar girilmiş</summary><p>Zayii ve İçecek'te satıra dokun, o kişinin kaydında "Düzenle"ye bas. Listede olmayan ürünler "elle yazılmış" diye görünür; havuzdaki doğru ürünle değiştirebilir veya ürünü havuza ekleyebilirsin. Barista da kendi kaydını ilk 10 dakika içinde "Geri al" ile silebilir.</p></details>
     <details><summary>Biri molasını kapatmayı unuttu</summary><p>Ana ekranda Aktif Mola kutusuna dokun. "Şimdi bitir" de veya "Dönüş saatini yaz". Sen dokunmazsan mola bir süre sonra kendiliğinden kapanır ve "Kapatmayı unuttu" diye görünür. Bu süre Ayarlar'da.</p></details>
+    <details><summary>Social'da uygunsuz bir paylaşım var</summary><p>Her paylaşımın yanındaki "Sil"e iki kez dokun. Birinin profil fotoğrafını kaldırmak için akışta o fotoğrafa iki kez dokun. Social'ı tamamen kapatmak için Ayarlar, Kullanılan bölümler. Paylaşımlar 30 gün sonra kendiliğinden silinir.</p></details>
     <details><summary>Bildirim gelmiyor</summary><ol><li>Kişi kendi telefonunda zile basıp "Bildirimleri Aç" demeli. Her telefonda bir kez yapılır.</li><li>iPhone'da uygulama önce ana ekrana eklenmeli.</li><li>Telefonun ayarlarında YGT OPS bildirimleri kapalıysa aç.</li><li>Kimin bildirimi açık, Ekip Hesapları'nda yazar.</li><li>Telefon kilitliyken geliyor mu görmek için zilden "Deneme bildirimi gönder"e bas ve telefonu kilitle.</li><li>Android'de gelmiyor veya geç geliyorsa telefon ayarlarında tarayıcının (Chrome) pil kullanımını "Kısıtlanmamış" yap.</li><li>iPhone'da uygulama ana ekrana eklenmiş olmalı.</li><li>Hiç kimseye gitmiyorsa menüden "Sorun Var mı?" ekranına bak.</li></ol></details></div>
   <div class="yg-card yg-help"><h3>Yedek ve veri</h3>
     <details><summary>Yedek alma</summary><p>Menü, Dosya &amp; Yedekleme, Tam Yedek Al. Haftada bir uygulama kendisi de hatırlatır. Dosyayı Google Drive gibi telefon dışında bir yerde sakla. Fotoğraflar yedeğe girmez.</p></details>
@@ -20636,6 +20827,137 @@ export async function handler(req: Request): Promise<Response> {
 }
 Deno.serve(handler);
 </script>
+<script type="text/plain" id="ygtRxSql">
+-- YGT OPS: emoji tepkileri ve Social. Hiçbir kaydı silmez, tekrar çalıştırılabilir.
+begin;
+create table if not exists public.reactions (
+  item_id text not null check (char_length(item_id) between 3 and 300),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  emoji text not null check (char_length(emoji) between 1 and 40),
+  name text,
+  created_at timestamptz not null default now(),
+  primary key (item_id, user_id)
+);
+alter table public.reactions enable row level security;
+revoke all on public.reactions from anon;
+grant select, insert, update, delete on public.reactions to authenticated;
+
+-- Tepkinin yanındaki adı sunucu yazar, kimse başkası gibi görünemez
+create or replace function public.ygt_reaction_name() returns trigger
+language plpgsql security definer set search_path = ''
+as $$ begin
+  select coalesce(p.full_name, p.username) into new.name from public.profiles p where p.id = new.user_id;
+  return new;
+end $$;
+drop trigger if exists ygt_reaction_name on public.reactions;
+create trigger ygt_reaction_name before insert or update on public.reactions for each row execute function public.ygt_reaction_name();
+revoke all on function public.ygt_reaction_name() from public, anon, authenticated;
+
+drop policy if exists reactions_read on public.reactions;
+drop policy if exists reactions_insert_own on public.reactions;
+drop policy if exists reactions_update_own on public.reactions;
+drop policy if exists reactions_delete_own on public.reactions;
+create policy reactions_read on public.reactions for select to authenticated using ((select public.is_staff()));
+create policy reactions_insert_own on public.reactions for insert to authenticated with check ((select public.is_staff()) and user_id = auth.uid());
+create policy reactions_update_own on public.reactions for update to authenticated using ((select public.is_staff()) and user_id = auth.uid()) with check ((select public.is_staff()) and user_id = auth.uid());
+create policy reactions_delete_own on public.reactions for delete to authenticated using (user_id = auth.uid());
+
+-- Barista yalnızca kendi hasar kaydını görür (eski sürümde açılan izin varsa kaldırılır)
+drop policy if exists damage_read_team on public.damage_logs;
+
+-- Hesaptaki ad değişince paylaşım, tepki ve profil fotoğrafındaki ad da değişir
+create or replace function public.ygt_name_follow() returns trigger
+language plpgsql security definer set search_path = ''
+as $$ begin
+  update public.avatars set name = coalesce(new.full_name, new.username) where user_id = new.id;
+  update public.reactions set name = coalesce(new.full_name, new.username) where user_id = new.id;
+  update public.social_posts set name = coalesce(new.full_name, new.username) where user_id = new.id;
+  return new;
+end $$;
+revoke all on function public.ygt_name_follow() from public, anon, authenticated;
+drop trigger if exists ygt_name_follow on public.profiles;
+create trigger ygt_name_follow after update of full_name on public.profiles for each row when (old.full_name is distinct from new.full_name) execute function public.ygt_name_follow();
+
+do $$ begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'reactions') then
+    alter publication supabase_realtime add table public.reactions;
+  end if;
+end $$;
+-- ===== Social =====
+create table if not exists public.avatars (
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  name text,
+  img text not null check (char_length(img) <= 60000 and img ~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'),
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.social_posts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  name text,
+  body text not null default '' check (char_length(body) <= 500),
+  photo text,
+  created_at timestamptz not null default now(),
+  check (photo is not null or btrim(body) <> '')
+);
+create index if not exists social_posts_time on public.social_posts (created_at desc);
+alter table public.avatars enable row level security;
+alter table public.social_posts enable row level security;
+revoke all on public.avatars, public.social_posts from anon, authenticated;
+grant select, insert, update, delete on public.avatars to authenticated;
+grant select, insert, delete on public.social_posts to authenticated;
+
+drop trigger if exists ygt_avatar_name on public.avatars;
+create trigger ygt_avatar_name before insert or update on public.avatars for each row execute function public.ygt_reaction_name();
+
+-- Ad ve saat sunucudan gelir; kişi başı günde en çok 10 paylaşım. Silinen paylaşımın tepkileri de gider.
+create or replace function public.ygt_social_check() returns trigger
+language plpgsql security definer set search_path = ''
+as $$ begin
+  if tg_op = 'DELETE' then
+    delete from public.reactions where item_id in ('soc:' || old.id::text, 'ph:' || coalesce(old.photo, '-'));
+    return old;
+  end if;
+  select coalesce(p.full_name, p.username) into new.name from public.profiles p where p.id = new.user_id;
+  new.created_at := now();
+  if (select count(*) from public.social_posts s where s.user_id = new.user_id and s.created_at > now() - interval '1 day') >= 10 then
+    raise exception 'Bugünkü paylaşım sınırına ulaştın (10).';
+  end if;
+  return new;
+end $$;
+revoke all on function public.ygt_social_check() from public, anon, authenticated;
+drop trigger if exists ygt_social_in on public.social_posts;
+drop trigger if exists ygt_social_out on public.social_posts;
+create trigger ygt_social_in before insert on public.social_posts for each row execute function public.ygt_social_check();
+create trigger ygt_social_out after delete on public.social_posts for each row execute function public.ygt_social_check();
+
+drop policy if exists avatars_read on public.avatars;
+drop policy if exists avatars_insert_own on public.avatars;
+drop policy if exists avatars_update_own on public.avatars;
+drop policy if exists avatars_delete on public.avatars;
+create policy avatars_read on public.avatars for select to authenticated using ((select public.is_staff()));
+create policy avatars_insert_own on public.avatars for insert to authenticated with check ((select public.is_staff()) and user_id = auth.uid());
+create policy avatars_update_own on public.avatars for update to authenticated using ((select public.is_staff()) and user_id = auth.uid()) with check ((select public.is_staff()) and user_id = auth.uid());
+create policy avatars_delete on public.avatars for delete to authenticated using (user_id = auth.uid() or (select public.is_mudur()));
+
+drop policy if exists social_read on public.social_posts;
+drop policy if exists social_insert_own on public.social_posts;
+drop policy if exists social_delete on public.social_posts;
+create policy social_read on public.social_posts for select to authenticated using ((select public.is_staff()));
+create policy social_insert_own on public.social_posts for insert to authenticated with check ((select public.is_staff()) and user_id = auth.uid()
+  and (photo is null or photo like 'social/' || auth.uid()::text || '/%')
+  and not exists (select 1 from public.shift_plans s where s.id = 'active_settings' and s.data -> 'off' ? 'social'));
+create policy social_delete on public.social_posts for delete to authenticated using (user_id = auth.uid() or (select public.is_mudur()));
+
+-- Kişi kendi Social fotoğrafını silebilsin
+drop policy if exists proofs_social_read_own on storage.objects;
+drop policy if exists proofs_social_delete_own on storage.objects;
+create policy proofs_social_read_own on storage.objects for select to authenticated using (bucket_id = 'ygt-proofs' and name like 'social/' || auth.uid()::text || '/%');
+create policy proofs_social_delete_own on storage.objects for delete to authenticated using (bucket_id = 'ygt-proofs' and name like 'social/' || auth.uid()::text || '/%');
+
+commit;
+notify pgrst, 'reload schema';
+</script>
 <script type="text/plain" id="ygtTimerSql">
 -- YGT OPS ekleri: kaydı geri alma, bildirim durumu, mola zamanlayıcısı.
 -- Hiçbir kaydı silmez. Tekrar çalıştırılabilir. Önce send-push fonksiyonunu yeni koduyla güncelle.
@@ -20731,7 +21053,7 @@ notify pgrst, 'reload schema';
 (function () {
   var ID = "active_settings", CACHE = "ygt_settings_v1", $ = function (i) { return document.getElementById(i); };
   var DEF = { reasons: ["Kırık", "Hasarlı", "Dökülme / Fire", "SKT", "Diğer"], breaks: [5, 15, 30, 45, 60], wcFrom: 8, wcTo: 2, brkAuto: 30, off: [] };
-  var PARTS = [["drinks", "Personel içecek"], ["breaks", "Mola takip"], ["wc", "Saatlik WC temizliği"], ["training", "Eğitim ve bilgilendirme"], ["race", "Yarışma"], ["recipes", "Reçeteler"], ["standards", "Standart rehberi"], ["staffSales", "Personel satış"], ["order", "Sipariş sayım"], ["monthly", "Aylık sayım"], ["timesheet", "Puantaj"], ["action", "Aksiyon"]];
+  var PARTS = [["drinks", "Personel içecek"], ["breaks", "Mola takip"], ["wc", "Saatlik WC temizliği"], ["training", "Eğitim ve bilgilendirme"], ["race", "Yarışma"], ["social", "Social"], ["recipes", "Reçeteler"], ["standards", "Standart rehberi"], ["staffSales", "Personel satış"], ["order", "Sipariş sayım"], ["monthly", "Aylık sayım"], ["timesheet", "Puantaj"], ["action", "Aksiyon"]];
   var cur = norm(read(CACHE)), toast = function (m) { if (typeof showToast === "function") showToast(m); }, msg = function (e) { return (e && e.message) || "bağlantı hatası"; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var isMgr = function () { return !!(window.currentProfile && window.currentProfile.role === "mudur"); };
@@ -20802,6 +21124,7 @@ notify pgrst, 'reload schema';
       ["Hesap ve personel adları", function () { return one(sb.from("profiles").select("full_name,username,role")).then(function (r) { var w = r.data.filter(function (p) { return p.role === "bekliyor"; }).length, n = window.ygtNormPerson, m = r.data.filter(function (p) { return p.role !== "mudur" && p.role !== "bekliyor" && !staffList.some(function (s) { return n(s.name) === n(p.full_name); }); }).map(function (p) { return p.full_name || p.username; }), go = function () { show(null); window.ygtStore.accounts(); }; if (w) return warn(w + " hesap onayını bekliyor.", "Hesaplara git", go); return m.length ? warn("Personel listesinde bu adla kimse yok: " + m.join(", ") + ". Adları aynı yazmazsan görev ve shift eşleşmeyebilir.", "Hesaplara git", go) : ok("Adlar eşleşiyor."); }); }],
       ["Fotoğraf yükleme", function () { var n = "health/" + Date.now() + ".jpg", st = sb.storage.from("ygt-proofs"), b = new Blob([Uint8Array.from([255, 216, 255, 217])], { type: "image/jpeg" }); return one(st.upload(n, b, { contentType: "image/jpeg" })).then(function () { return st.remove([n]); }).then(function () { return ok("Fotoğraf yüklenebiliyor."); }); }, "Fotoğraf yüklenemiyor. Alan dolmuş olabilir: Foto & Hasar Havuzu'nda \"90+ Gün Temizle\"yi dene."],
       ["Bildirim", function () { return sb.functions.invoke("send-push", { body: { action: "key" } }).then(function (r) { if (r.error || !r.data || !r.data.publicKey) throw new Error("yok"); return window.ygtPushReady ? ok("Çalışıyor, bu telefon kayıtlı.") : warn("Sunucu çalışıyor ama bu telefonda bildirim açık değil. Zile basıp aç."); }); }, "Bildirim gönderen fonksiyon yanıt vermiyor. Supabase'de Edge Functions bölümünde \"send-push\" duruyor mu bak."],
+      ["Emoji tepkileri ve Social", function () { return Promise.resolve(sb.from("social_posts").select("id").limit(1)).then(function (r) { return r && r.error ? warn(/PGRST205|42P01|find the table/i.test((r.error.code || "") + r.error.message) ? "Kurulu değil. SQL'i Supabase'de SQL Editor'e yapıştırıp çalıştır." : r.error.message, "SQL'i kopyala", function () { window.ygtSet.copy("ygtRxSql"); }) : ok("Açık."); }); }, "Tepkilere bakılamadı."],
       ["Mola zamanlayıcısı", function () {
         var help = function () { window.ygtSet.help("hlTimer"); }, st = function () { return one(sb.rpc("ygt_timer_status")).then(function (r) { return r.data || {}; }); };
         return st().then(null, function (e) { if (/ygt_timer_status|PGRST202|find the function/i.test(((e && e.message) || "") + ((e && e.code) || ""))) return null; throw e; }).then(function (a) {
@@ -21142,11 +21465,11 @@ notify pgrst, 'reload schema';
             return '<div class="chk-item done" style="margin-bottom:8px;">' +
               '<div class="chk-toggle" style="pointer-events:none;">✓</div>' +
               '<div class="chk-body">' +
-                '<div class="chk-text">' + safeLbl + '</div>' +
+                '<div class="chk-text" style="display:flex;align-items:center;gap:8px;">' + ygtAvNames(g.lbl, 28) + '<span>' + safeLbl + '</span></div>' +
                 '<div class="chk-meta-row" style="gap:8px;">' +
                   '<span style="font-size:0.74rem;color:var(--muted);">' + g.entry_date + (tm ? " • " + tm : "") + (g.photos.length > 1 ? (" • " + g.photos.length + " fotoğraf") : "") + '</span>' +
                 '</div>' +
-                (thumbs ? '<div style="margin-top:6px;">' + thumbs + '</div>' : '') +
+                (thumbs ? '<div style="margin-top:6px;">' + thumbs + '</div>' : '') + ygtRxTag("", g.photos) +
               '</div>' +
             '</div>';
           }).join("");
@@ -21168,7 +21491,7 @@ notify pgrst, 'reload schema';
               ? '<span style="font-size:0.66rem;padding:2px 6px;border-radius:999px;background:' + (p.tasksDone >= p.tasksTotal ? 'rgba(16,185,129,0.16);color:#10b981' : 'rgba(245,158,11,0.16);color:#f59e0b') + ';">' + p.tasksDone + '/' + p.tasksTotal + ' görev</span>'
               : '';
             return '<button type="button" class="mini-btn" onclick="window.ygtOpenStaffDayPhotos(\'' + sn + '\')" style="display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border-radius:999px;font-weight:700;flex-wrap:wrap;">' +
-              '<span>' + sn + '</span>' + tBadge +
+              ygtAvTag("", p.name, 26) + '<span>' + sn + '</span>' + tBadge +
               '<span style="font-size:0.66rem;padding:2px 6px;border-radius:999px;background:' + (p.photos > 0 ? 'rgba(16,185,129,0.16);color:#10b981' : 'rgba(148,163,184,0.18);color:var(--muted)') + ';">' + p.photos + ' foto</span>' +
             '</button>';
           }).join("");
@@ -21970,7 +22293,7 @@ notify pgrst, 'reload schema';
           ? '<span style="font-size:0.66rem;padding:2px 6px;border-radius:999px;background:' + (p.tasksDone >= p.tasksTotal ? 'rgba(16,185,129,0.16);color:#10b981' : 'rgba(245,158,11,0.16);color:#f59e0b') + ';">' + p.tasksDone + '/' + p.tasksTotal + ' görev</span>'
           : '';
         return '<button type="button" class="rp-btn sm" onclick="window.ygtOpenStaffDayPhotos(\'' + sn + '\')" style="display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border-radius:999px;font-weight:700;flex-wrap:wrap;">' +
-          '<span>' + escS(p.name) + '</span>' + tBadge +
+          ygtAvTag("", p.name, 26) + '<span>' + escS(p.name) + '</span>' + tBadge +
           '<span style="font-size:0.66rem;padding:2px 6px;border-radius:999px;background:' + (p.photos > 0 ? 'rgba(16,185,129,0.16);color:#10b981' : 'rgba(148,163,184,0.18);color:var(--muted)') + ';">' + p.photos + ' foto</span>' +
         '</button>';
       }).join("");
@@ -22339,6 +22662,250 @@ notify pgrst, 'reload schema';
   mountAll();
   setTimeout(mountAll, 400);
   setTimeout(mountAll, 1500);
+})();
+</script>
+<style id="ygtSocialStyle">
+  body.off-social [data-rp-card="social"], body.off-social .menu-card[onclick*="ygtSocial"] { display:none !important; }
+  body.sc-new [data-rp-card="social"] .rp-mcard-t::after, body.sc-new .menu-card[onclick*="ygtSocial"] .menu-card-title::after { content:""; display:inline-block; width:9px; height:9px; margin-left:7px; border-radius:50%; background:#d30303; vertical-align:middle; }
+  .sc-av { flex:none; width:40px; height:40px; border-radius:50%; overflow:hidden; display:grid; place-items:center; background:#475569; color:#fff; font:800 1rem Inter,sans-serif; border:0; padding:0; } .sc-av img { width:100%; height:100%; object-fit:cover; display:block; }
+  .ygt-av { vertical-align:middle; } #rpDrawerName, #mgrDrawerName { white-space:normal !important; line-height:1.2; overflow-wrap:anywhere; } .sc-hav { border:0; background:none; padding:0; cursor:pointer; flex:none; border-radius:50%; } .sc-me { position:relative; border:0; background:none; padding:0; cursor:pointer; flex:none; } .sc-me .sc-av { width:52px; height:52px; font-size:1.2rem; } .sc-me i { position:absolute; right:-3px; bottom:-3px; width:22px; height:22px; border-radius:50%; background:#d30303; color:#fff; display:grid; place-items:center; font:800 1rem/1 Inter,sans-serif; border:2px solid var(--surface,#fff); }
+  .sc-new-row { display:flex; align-items:center; gap:12px; } .sc-ask { flex:1; min-height:48px; padding:0 16px; border:1px solid var(--border,#e2e8f0); border-radius:999px; background:none; color:var(--muted,#64748b); font:500 .92rem Inter,sans-serif; text-align:left; cursor:pointer; }
+  #scForm textarea { margin-bottom:10px; } #scPrev { position:relative; margin-bottom:10px; } #scPrev img { display:block; width:100%; max-height:52vh; object-fit:contain; border-radius:14px; background:rgba(148,163,184,.15); } #scPrev button { position:absolute; top:8px; right:8px; }
+  .sc-post { background:var(--surface,#fff); border:1px solid var(--border,#e2e8f0); border-radius:18px; margin-bottom:14px; overflow:hidden; }
+  .sc-hd { display:flex; align-items:center; gap:10px; padding:11px 14px; } .sc-hd div { flex:1; min-width:0; } .sc-hd b { display:block; font-size:.92rem; } .sc-hd small { font-size:.76rem; color:var(--muted,#64748b); }
+  .sc-pic { position:relative; background:rgba(148,163,184,.15); touch-action:manipulation; } .sc-pic img { display:block; width:100%; min-height:180px; max-height:125vw; object-fit:cover; } @media (min-width:620px) { .sc-pic img { max-height:760px; } }
+  .sc-pic span { position:absolute; inset:0; display:grid; place-items:center; font-size:5.5rem; pointer-events:none; animation:scPop .8s ease-out both; } @keyframes scPop { 0% { transform:scale(.3); opacity:0; } 35% { transform:scale(1.1); opacity:1; } 70% { transform:scale(1); opacity:1; } 100% { opacity:0; } }
+  @media (prefers-reduced-motion:reduce) { .sc-pic span { animation-duration:.01s; } }
+  .sc-ft { padding:4px 14px 14px; } .sc-ft p { margin:10px 0 0; font-size:.92rem; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; } .sc-big p { font-size:1.08rem; margin:0 0 4px; }
+</style>
+<div class="yg-page" id="ygtSocialPage" hidden><div class="yg-in">
+  <div class="yg-top"><button type="button" class="rp-btn sm" onclick="ygtSocial.close()">← Geri</button><strong>SOCIAL</strong><button type="button" class="rp-btn sm" onclick="ygtSocial.load()">Yenile</button></div>
+  <div class="yg-card">
+    <div class="sc-new-row"><button type="button" class="sc-me" id="scMe" onclick="ygtSocial.avatar()" aria-label="Profil fotoğrafını değiştir"></button><button type="button" class="sc-ask" id="scAsk" onclick="ygtSocial.write()">Bir şey paylaş</button></div>
+    <div id="scAvBox" hidden style="margin-top:12px;"><div class="sd-acts"><button type="button" class="btn btn-secondary" id="scAvDel" onclick="ygtSocial.dropAvatar()">Fotoğrafı kaldır</button><button type="button" class="btn btn-primary" onclick="document.getElementById('scAvFile').click()">Fotoğraf seç</button></div></div>
+    <div id="scForm" hidden style="margin-top:12px;"><textarea id="scText" class="input-field" rows="3" maxlength="500" placeholder="Bir şeyler yaz" aria-label="Paylaşım yazısı"></textarea><div id="scPrev" hidden></div>
+      <div class="sd-acts" style="margin:0;"><button type="button" class="btn btn-secondary" onclick="document.getElementById('scFile').click()">Fotoğraf ekle</button><button type="button" class="btn btn-primary" id="scSend" onclick="ygtSocial.send()">Paylaş</button></div>
+      <p style="margin:10px 2px 0;font-size:.8rem;">Müşterilerin veya istemeyen birinin fotoğrafını paylaşma. Paylaşımlar 30 gün sonra silinir.</p></div>
+    <input type="file" id="scFile" accept="image/*" hidden><input type="file" id="scAvFile" accept="image/*" hidden>
+  </div>
+  <div id="scFeed"></div>
+  <button type="button" class="btn btn-secondary" id="scMore" style="width:100%;min-height:46px;" hidden onclick="ygtSocial.more()">Daha eskiler</button>
+</div></div>
+<script id="ygtSocialScript">
+(function () {
+  var N = 15, DAYS = 30, posts = [], av = {}, blob = null, url = "", busy = false, seq = 0;
+  var $ = function (id) { return document.getElementById(id); }, sb = function () { return window.ygtGetSb && window.ygtGetSb(); }, me = function () { return window.currentProfile; }, toast = function (t) { showToast(t); }, msg = function (e) { return (e && e.message) || "bağlantı hatası"; };
+  var esc = function (s) { return String(s === undefined || s === null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var boss = function () { return !!me() && me().role === "mudur"; }, isOff = function () { return document.body.classList.contains("off-social"); }, missing = function (e) { return /PGRST205|42P01|find the table/i.test(((e && e.code) || "") + msg(e)); };
+  var seenKey = function () { return "ygt_social_seen_" + (me() ? me().id : ""); };
+  function ok(r) { if (!r || r.error) throw (r && r.error) || new Error("bağlantı hatası"); return r.data; }
+  function face(id, name, tag) { var i = av[id]; return "<" + (tag || "span") + ' class="sc-av" data-av="' + esc(id) + '">' + (i ? '<img src="' + i + '" alt="">' : esc((String(name || "?").trim().charAt(0) || "?").toLocaleUpperCase("tr-TR"))) + "</" + (tag || "span") + ">"; }
+  // Listelerde kişi numarası yoksa ada bakılır ("ALİ K." kısaltması da eşleşir)
+  var people = [], K = function (n) { return (window.ygtNormPerson ? window.ygtNormPerson(n) : String(n || "").toLowerCase()).replace(/\./g, "").trim(); };
+  function find(id, name) {
+    if (id && av[id]) return av[id]; var k = K(name); if (!k) return ""; var h = people.filter(function (p) { return p.k === k; });
+    if (!h.length) { var a = k.split(" "); if (a.length > 1) h = people.filter(function (p) { var b = p.k.split(" "); return b.length > 1 && b[0] === a[0] && (b[b.length - 1].indexOf(a[a.length - 1]) === 0 || a[a.length - 1].indexOf(b[b.length - 1]) === 0); }); }
+    return h.length === 1 ? av[h[0].id] || "" : "";
+  }
+  function paint(root) { (root || document).querySelectorAll("[data-avn]").forEach(function (e) { var i = find(e.dataset.avu, e.dataset.avn), g = e.querySelector("img"); if (i ? g && g.getAttribute("src") === i : !g) return; e.innerHTML = i ? '<img src="' + i + '" alt="">' : esc((e.dataset.avn.trim().charAt(0) || "?").toLocaleUpperCase("tr-TR")); }); }
+  var base = window.ygtAvTag; window.ygtAvTag = function (id, name, px) { var i = find(id, name), t = base(id, name, px); return i ? t.replace(/>[^<]*<\/span>$/, function () { return '><img src="' + i + '" alt=""></span>'; }) : t; };
+  function setAv(rows) { av = {}; people = []; rows.forEach(function (a) { if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(a.img)) { av[a.user_id] = a.img; people.push({ id: a.user_id, k: K(a.name) }); } }); paint(); }
+  function head() { var u = me(); if (!u) return; ["rpDrawerAv", "mgrDrawerAv"].forEach(function (i) { var e = $(i); if (e) { e.innerHTML = window.ygtAvTag(u.id, u.full_name || u.username, 42); } }); }
+  var avAt = 0; function pullAv() { if (!me() || !sb()) return; avAt = Date.now(); return sb().from("avatars").select("user_id,name,img").then(ok).then(function (r) { setAv(r); head(); }).then(null, function () { head(); }); }
+  function when(t) { var m = Math.max(0, Math.floor((Date.now() - new Date(t).getTime()) / 60000)); return m < 1 ? "şimdi" : m < 60 ? m + " dk önce" : m < 1440 ? Math.floor(m / 60) + " saat önce" : Math.floor(m / 1440) + " gün önce"; }
+  function pic(p) { return sb().storage.from("ygt-proofs").getPublicUrl(p).data.publicUrl; }
+  function mine() { var u = me(); $("scMe").innerHTML = face(u.id, u.full_name || u.username) + "<i aria-hidden=\"true\">+</i>"; $("scAvDel").hidden = !av[u.id]; }
+  function card(p) {
+    var u = me(), own = p.user_id === u.id, src = p.photo ? pic(p.photo) : "";
+    return '<article class="sc-post" data-p="' + esc(p.id) + '"><div class="sc-hd">' + face(p.user_id, p.name) + "<div><b>" + esc(p.name || "Ekip") + "</b><small>" + when(p.created_at) + "</small></div>" + (own || boss() ? '<button type="button" class="rp-btn sm" data-del>Sil</button>' : "") + "</div>" +
+      (src ? '<div class="sc-pic"><img src="' + esc(src) + '" alt="' + esc(p.name || "Ekip") + ' paylaşımı" loading="lazy"></div>' : "") +
+      '<div class="sc-ft' + (src ? "" : " sc-big") + '">' + (src ? "" : "<p>" + esc(p.body) + "</p>") + window.ygtRxTag("soc:" + p.id, src ? [src] : []) + (src && p.body ? "<p><b>" + esc(p.name || "Ekip") + "</b> " + esc(p.body) + "</p>" : "") + "</div></article>";
+  }
+  function draw() { $("scFeed").innerHTML = posts.length ? posts.map(card).join("") : '<div class="yg-card yg-empty">Henüz paylaşım yok. İlkini sen yap.</div>'; }
+  function get(before) {
+    var q = sb().from("social_posts").select("id,user_id,name,body,photo,created_at"); if (before) q = q.lt("created_at", before);
+    return q.order("created_at", { ascending: false }).limit(N).then(ok);
+  }
+  function load() {
+    var s = ++seq; if (!posts.length) $("scFeed").innerHTML = '<div class="yg-card yg-empty">Yükleniyor...</div>';
+    return Promise.all([get(), sb().from("avatars").select("user_id,name,img").then(ok)]).then(function (r) {
+      if (s !== seq) return; setAv(r[1]); head();
+      posts = r[0]; mine(); draw(); $("scMore").hidden = posts.length < N;
+      try { localStorage.setItem(seenKey(), posts.length ? posts[0].created_at : new Date().toISOString()); } catch (e) {} document.body.classList.remove("sc-new");
+    }).then(null, function (e) { if (s !== seq) return; posts = []; $("scMore").hidden = true; $("scFeed").innerHTML = '<div class="yg-card yg-empty">' + (missing(e) ? "Social henüz kurulmadı." + (boss() ? " Menüden Sorun Var mı? ekranına bak." : "") : "Akış alınamadı: " + esc(msg(e))) + "</div>"; });
+  }
+  function shrink(file, side, square, q) {
+    return new Promise(function (y, n) {
+      var u = URL.createObjectURL(file), i = new Image(), end = function () { URL.revokeObjectURL(u); }; i.onerror = function () { end(); n(new Error("Bu fotoğraf açılamadı.")); };
+      i.onload = function () {
+        var w = i.naturalWidth, h = i.naturalHeight, c = document.createElement("canvas"), x = c.getContext("2d"), s = Math.min(w, h), k = Math.min(1, side / Math.max(w, h));
+        if (square) { c.width = c.height = side; } else { c.width = Math.round(w * k); c.height = Math.round(h * k); }
+        x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high";
+        if (square) x.drawImage(i, (w - s) / 2, (h - s) * 0.35, s, s, 0, 0, side, side); else x.drawImage(i, 0, 0, c.width, c.height);
+        end(); if (square) y(c.toDataURL("image/jpeg", q)); else c.toBlob(function (b) { if (b) y(b); else n(new Error("Bu fotoğraf açılamadı.")); }, "image/jpeg", q);
+      }; i.src = u;
+    });
+  }
+  function clearPhoto() { if (url) URL.revokeObjectURL(url); blob = null; url = ""; $("scPrev").hidden = true; $("scPrev").textContent = ""; }
+  $("scFile").addEventListener("change", function () {
+    var f = this.files && this.files[0]; this.value = ""; if (!f) return;
+    shrink(f, 1080, false, 0.8).then(function (b) { clearPhoto(); blob = b; url = URL.createObjectURL(b); $("scPrev").innerHTML = '<img src="' + url + '" alt="Seçilen fotoğraf"><button type="button" class="rp-btn sm">Kaldır</button>'; $("scPrev").hidden = false; $("scPrev").querySelector("button").onclick = clearPhoto; }, function (e) { toast(msg(e)); });
+  });
+  $("scAvFile").addEventListener("change", function () {
+    var f = this.files && this.files[0]; this.value = ""; if (!f) return; var u = me();
+    shrink(f, 160, true, 0.85).then(function (img) { return sb().from("avatars").upsert({ user_id: u.id, img: img, updated_at: new Date().toISOString() }, { onConflict: "user_id" }).then(ok).then(function () { setAv(Object.keys(av).filter(function (k) { return k !== u.id; }).map(row).concat({ user_id: u.id, name: u.full_name || u.username, img: img })); head(); $("scAvBox").hidden = true; mine(); draw(); toast("Profil fotoğrafın değişti."); }); }).then(null, function (e) { toast("Kaydedilemedi: " + msg(e)); });
+  });
+  function row(k) { return { user_id: k, img: av[k], name: (people.find(function (p) { return p.id === k; }) || {}).k }; }
+  function dropAv(id) { return sb().from("avatars").delete().eq("user_id", id).select("user_id").then(ok).then(function () { setAv(Object.keys(av).filter(function (k) { return k !== id; }).map(row)); head(); $("scAvBox").hidden = true; mine(); draw(); toast("Profil fotoğrafı kaldırıldı."); }).then(null, function (e) { toast("Kaldırılamadı: " + msg(e)); }); }
+  function removeFile(path) { return Promise.resolve(path ? sb().storage.from("ygt-proofs").remove([path]) : null).then(function (r) { if (r && r.error) console.warn("[social dosya]", r.error); }, function () {}); }
+  function like(box) {
+    var tag = box.parentNode.querySelector(".ygt-rx"), h = document.createElement("span"); h.textContent = "❤️"; box.appendChild(h); setTimeout(function () { h.remove(); }, 850); if (window.ygtRxLike) window.ygtRxLike(tag, "❤️");
+  }
+  var last = 0, lastBox = null;
+  $("scFeed").addEventListener("click", function (e) {
+    var a = e.target.closest("[data-av]"), d = e.target.closest("[data-del]"), b = e.target.closest(".sc-pic"), art = e.target.closest(".sc-post"), p = art && posts.find(function (x) { return x.id === art.dataset.p; }); if (!p) return;
+    if (b) { var t = Date.now(); if (lastBox === b && t - last < 350) { last = 0; like(b); } else { last = t; lastBox = b; } return; }
+    if (d) requireConfirm("soc_" + p.id, "Paylaşımı silmek için tekrar dokun", function () {
+      sb().from("social_posts").delete().eq("id", p.id).select("id").then(ok).then(function (r) { if (!r.length) throw new Error("bu paylaşımı silemezsin"); removeFile(p.photo); posts = posts.filter(function (x) { return x !== p; }); art.remove(); if (!posts.length) draw(); toast("Paylaşım silindi."); }).then(null, function (x) { toast("Silinemedi: " + msg(x)); });
+    });
+    else if (a && boss() && p.user_id !== me().id && av[p.user_id]) requireConfirm("av_" + p.user_id, "Bu profil fotoğrafını kaldırmak için tekrar dokun", function () { dropAv(p.user_id); });
+  });
+  // Müdürün telefonu günde bir kez süresi dolan paylaşımları siler
+  function sweep() {
+    if (!boss()) return; var k = "ygt_social_sweep", d = new Date().toDateString(); try { if (localStorage.getItem(k) === d) return; } catch (e) {}
+    var lim = new Date(Date.now() - DAYS * 86400000).toISOString();
+    sb().from("social_posts").select("id,photo").lt("created_at", lim).limit(200).then(ok).then(function (r) {
+      try { localStorage.setItem(k, d); } catch (e) {} if (!r.length) return; var f = r.map(function (x) { return x.photo; }).filter(Boolean);
+      return Promise.resolve(f.length ? sb().storage.from("ygt-proofs").remove(f) : {}).then(function (x) { if (x && x.error) throw x.error; return sb().from("social_posts").delete().in("id", r.map(function (y) { return y.id; })).then(ok); });
+    }).then(null, function (e) { if (!missing(e)) console.warn("[social temizlik]", e); });
+  }
+  function peek() {
+    if (!me() || !sb() || isOff() || document.visibilityState !== "visible" || !$("ygtSocialPage").hidden) return; var u = me().id;
+    sb().from("social_posts").select("created_at").neq("user_id", u).order("created_at", { ascending: false }).limit(1).then(function (r) { if (!r || r.error || !me() || me().id !== u) return; var s = ""; try { s = localStorage.getItem(seenKey()) || ""; } catch (e) {} document.body.classList.toggle("sc-new", !!r.data.length && (!s || new Date(r.data[0].created_at) > new Date(s))); }, function () {});
+  }
+  var who = null; setInterval(function () { var id = me() ? me().id : null; if (id === who) return; who = id; posts = []; setAv([]); clearPhoto(); $("scText").value = ""; if (!id) { $("ygtSocialPage").hidden = true; document.body.classList.remove("sc-new"); return; } head(); setTimeout(function () { pullAv(); peek(); sweep(); }, 1500); }, 2000);
+  setInterval(peek, 300000); document.addEventListener("visibilitychange", function () { peek(); if (document.visibilityState === "visible" && Date.now() - avAt > 600000) pullAv(); });
+  window.ygtSocial = {
+    open: function () { if (!me()) return; if (isOff()) { toast("Social şu an kapalı."); return; } $("ygtSocialPage").hidden = false; $("ygtSocialPage").scrollTop = 0; $("scForm").hidden = $("scAvBox").hidden = true; $("scAsk").hidden = false; mine(); load(); },
+    close: function () { $("ygtSocialPage").hidden = true; }, load: load,
+    more: function () { var l = posts[posts.length - 1]; if (!l) return; $("scMore").disabled = true; get(l.created_at).then(function (r) { var have = {}; posts.forEach(function (p) { have[p.id] = 1; }); r = r.filter(function (p) { return !have[p.id]; }); posts = posts.concat(r); $("scFeed").insertAdjacentHTML("beforeend", r.map(card).join("")); $("scMore").hidden = r.length < N; }).then(null, function (e) { toast("Alınamadı: " + msg(e)); }).then(function () { $("scMore").disabled = false; }); },
+    pick: function () { $("scAvFile").click(); }, avatars: pullAv,
+    avatar: function () { if (av[me().id]) { $("scAvBox").hidden = !$("scAvBox").hidden; } else $("scAvFile").click(); },
+    dropAvatar: function () { dropAv(me().id); },
+    write: function () { $("scForm").hidden = false; $("scText").focus(); },
+    send: function () {
+      var t = $("scText").value.trim(), u = me(); if (busy) return; if (!t && !blob) { toast("Fotoğraf ekle veya bir şey yaz."); return; }
+      busy = true; $("scSend").disabled = true; $("scSend").textContent = "Paylaşılıyor..."; var id = crypto.randomUUID(), path = blob ? "social/" + u.id + "/" + id + ".jpg" : null;
+      Promise.resolve(blob ? sb().storage.from("ygt-proofs").upload(path, blob, { contentType: "image/jpeg", upsert: false }).then(ok) : null).then(function () {
+        return sb().from("social_posts").insert({ id: id, user_id: u.id, body: t, photo: path }).then(ok).then(null, function (e) { removeFile(path); throw e; });
+      }).then(function () { $("scText").value = ""; clearPhoto(); $("scForm").hidden = true; toast("Paylaşıldı."); return load(); }).then(null, function (e) { toast(/row-level/i.test(msg(e)) ? "Social şu an kapalı, paylaşılamadı." : "Paylaşılamadı, yazdıkların duruyor: " + msg(e)); }).then(function () { busy = false; $("scSend").disabled = false; $("scSend").textContent = "Paylaş"; });
+    }
+  };
+})();
+</script>
+<style id="ygtRxStyles">
+.ygt-rx { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; flex:1 1 100%; }
+.ygt-rx:empty { display:none; }
+.ygt-rx button { display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:32px; min-width:38px; padding:2px 9px; border:1px solid var(--border,rgba(15,23,42,.14)); border-radius:999px; background:var(--surface,#fff); color:var(--text,#111); font:inherit; font-size:.8rem; font-weight:700; cursor:pointer; }
+.ygt-rx button.mine { border-color:#d30303; background:rgba(211,3,3,.08); }
+.ygt-rx .rx-e, .rx-row .rx-e { font-size:1.1rem; line-height:1; }
+.ygt-rx svg { width:19px; height:19px; opacity:.65; }
+#ygtPhotoView .ygt-rx { flex:none; justify-content:center; margin:0; max-width:100%; }
+#ygtPhotoView .ygt-rx:empty { display:none; }
+#ygtRxSheet { position:fixed; inset:0; z-index:9990; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; justify-content:center; }
+#ygtRxSheet[hidden] { display:none; }
+#ygtRxSheet .rx-box { width:min(520px,100%); max-height:74vh; max-height:74dvh; display:flex; flex-direction:column; background:var(--surface,#fff); color:var(--text,#111); border-radius:20px 20px 0 0; padding:14px 14px calc(12px + env(safe-area-inset-bottom)); }
+#ygtRxSheet .rx-hd { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; } #ygtRxSheet .rx-hd strong { font-size:1rem; }
+#ygtRxSheet .rx-body { overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; min-height:0; position:relative; }
+#ygtRxSheet h4 { margin:12px 2px 6px; font-size:.82rem; color:var(--muted); display:flex; justify-content:space-between; align-items:center; }
+#ygtRxSheet .rx-g { display:grid; grid-template-columns:repeat(auto-fill,minmax(44px,1fr)); }
+#ygtRxSheet .rx-g button { height:46px; border:0; border-radius:12px; background:none; color:inherit; font-size:1.7rem; line-height:1; padding:0; cursor:pointer; display:grid; place-items:center; } #ygtRxSheet .rx-g button.on { background:rgba(211,3,3,.14); }
+#ygtRxSheet .rx-c { content-visibility:auto; contain-intrinsic-size:auto 1100px; }
+#ygtRxSheet .rx-tabs { display:flex; justify-content:space-between; gap:2px; border-top:1px solid var(--border,rgba(15,23,42,.12)); padding-top:8px; margin-top:6px; } #ygtRxSheet .rx-tabs:empty { display:none; } #ygtRxSheet .rx-tabs button { flex:1; height:42px; border:0; border-radius:12px; background:none; font-size:1.25rem; cursor:pointer; }
+.rx-row { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:6px 4px; border:0; border-bottom:1px solid var(--border,rgba(15,23,42,.1)); background:none; color:inherit; font:inherit; text-align:left; } .rx-row .rx-n { flex:1; font-weight:700; } .rx-row small { display:block; font-weight:500; color:var(--muted); }
+</style>
+<div id="ygtRxSheet" hidden><div class="rx-box" role="dialog" aria-modal="true" aria-labelledby="ygtRxTitle"><div class="rx-hd"><strong id="ygtRxTitle"></strong><button type="button" class="rp-btn sm" data-x>Kapat</button></div><div class="rx-body"></div><div class="rx-tabs"></div></div></div>
+<script id="ygtRxScript">
+(function () {
+  var CATS = [["Yüzler","😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 🫠 😉 😊 😇 🥰 😍 🤩 😘 😗 ☺️ 😚 😙 🥲 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🫢 🫣 🤫 🤔 🫡 🤐 🤨 😐 😑 😶 🫥 😶‍🌫️ 😏 😒 🙄 😬 😮‍💨 🤥 🫨 🙂‍↔️ 🙂‍↕️ 😌 😔 😪 🤤 😴 🫩 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 😵‍💫 🤯 🤠 🥳 🥸 😎 🤓 🧐 😕 🫤 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 🥹 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊 💌 💘 💝 💖 💗 💓 💞 💕 💟 ❣️ 💔 ❤️‍🔥 ❤️‍🩹 ❤️ 🩷 🧡 💛 💚 💙 🩵 💜 🤎 🖤 🩶 🤍 💋 💯 💢 💥 💫 💦 💨 🕳️ 💬 👁️‍🗨️ 🗨️ 🗯️ 💭 💤"],["İnsanlar","👋 🤚 🖐 ✋ 🖖 🫱 🫲 🫳 🫴 🫷 🫸 👌 🤌 🤏 ✌ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝ 🫵 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🤝 🙏 ✍ 💅 🤳 💪 🦾 🦿 🦵 🦶 👂 🦻 👃 🧠 🫀 🫁 🦷 🦴 👀 👁️ 👅 👄 🫦 👶 🧒 👦 👧 🧑 👱 👨 🧔 🧔‍♂️ 🧔‍♀️ 👨‍🦰 👨‍🦱 👨‍🦳 👨‍🦲 👩 👩‍🦰 🧑‍🦰 👩‍🦱 🧑‍🦱 👩‍🦳 🧑‍🦳 👩‍🦲 🧑‍🦲 👱‍♀️ 👱‍♂️ 🧓 👴 👵 🙍 🙍‍♂️ 🙍‍♀️ 🙎 🙎‍♂️ 🙎‍♀️ 🙅 🙅‍♂️ 🙅‍♀️ 🙆 🙆‍♂️ 🙆‍♀️ 💁 💁‍♂️ 💁‍♀️ 🙋 🙋‍♂️ 🙋‍♀️ 🧏 🧏‍♂️ 🧏‍♀️ 🙇 🙇‍♂️ 🙇‍♀️ 🤦 🤦‍♂️ 🤦‍♀️ 🤷 🤷‍♂️ 🤷‍♀️ 🧑‍⚕️ 👨‍⚕️ 👩‍⚕️ 🧑‍🎓 👨‍🎓 👩‍🎓 🧑‍🏫 👨‍🏫 👩‍🏫 🧑‍⚖️ 👨‍⚖️ 👩‍⚖️ 🧑‍🌾 👨‍🌾 👩‍🌾 🧑‍🍳 👨‍🍳 👩‍🍳 🧑‍🔧 👨‍🔧 👩‍🔧 🧑‍🏭 👨‍🏭 👩‍🏭 🧑‍💼 👨‍💼 👩‍💼 🧑‍🔬 👨‍🔬 👩‍🔬 🧑‍💻 👨‍💻 👩‍💻 🧑‍🎤 👨‍🎤 👩‍🎤 🧑‍🎨 👨‍🎨 👩‍🎨 🧑‍✈️ 👨‍✈️ 👩‍✈️ 🧑‍🚀 👨‍🚀 👩‍🚀 🧑‍🚒 👨‍🚒 👩‍🚒 👮 👮‍♂️ 👮‍♀️ 🕵 🕵️‍♂️ 🕵️‍♀️ 💂 💂‍♂️ 💂‍♀️ 🥷 👷 👷‍♂️ 👷‍♀️ 🫅 🤴 👸 👳 👳‍♂️ 👳‍♀️ 👲 🧕 🤵 🤵‍♂️ 🤵‍♀️ 👰 👰‍♂️ 👰‍♀️ 🤰 🫃 🫄 🤱 👩‍🍼 👨‍🍼 🧑‍🍼 👼 🎅 🤶 🧑‍🎄 🦸 🦸‍♂️ 🦸‍♀️ 🦹 🦹‍♂️ 🦹‍♀️ 🧙 🧙‍♂️ 🧙‍♀️ 🧚 🧚‍♂️ 🧚‍♀️ 🧛 🧛‍♂️ 🧛‍♀️ 🧜 🧜‍♂️ 🧜‍♀️ 🧝 🧝‍♂️ 🧝‍♀️ 🧞 🧞‍♂️ 🧞‍♀️ 🧟 🧟‍♂️ 🧟‍♀️ 🧌 💆 💆‍♂️ 💆‍♀️ 💇 💇‍♂️ 💇‍♀️ 🚶 🚶‍♂️ 🚶‍♀️ 🚶‍➡️ 🚶‍♀️‍➡️ 🚶‍♂️‍➡️ 🧍 🧍‍♂️ 🧍‍♀️ 🧎 🧎‍♂️ 🧎‍♀️ 🧎‍➡️ 🧎‍♀️‍➡️ 🧎‍♂️‍➡️ 🧑‍🦯 🧑‍🦯‍➡️ 👨‍🦯 👨‍🦯‍➡️ 👩‍🦯 👩‍🦯‍➡️ 🧑‍🦼 🧑‍🦼‍➡️ 👨‍🦼 👨‍🦼‍➡️ 👩‍🦼 👩‍🦼‍➡️ 🧑‍🦽 🧑‍🦽‍➡️ 👨‍🦽 👨‍🦽‍➡️ 👩‍🦽 👩‍🦽‍➡️ 🏃 🏃‍♂️ 🏃‍♀️ 🏃‍➡️ 🏃‍♀️‍➡️ 🏃‍♂️‍➡️ 💃 🕺 🕴 👯 👯‍♂️ 👯‍♀️ 🧖 🧖‍♂️ 🧖‍♀️ 🧗 🧗‍♂️ 🧗‍♀️ 🤺 🏇 ⛷️ 🏂 🏌 🏌️‍♂️ 🏌️‍♀️ 🏄 🏄‍♂️ 🏄‍♀️ 🚣 🚣‍♂️ 🚣‍♀️ 🏊 🏊‍♂️ 🏊‍♀️ ⛹ ⛹️‍♂️ ⛹️‍♀️ 🏋 🏋️‍♂️ 🏋️‍♀️ 🚴 🚴‍♂️ 🚴‍♀️ 🚵 🚵‍♂️ 🚵‍♀️ 🤸 🤸‍♂️ 🤸‍♀️ 🤼 🤼‍♂️ 🤼‍♀️ 🤽 🤽‍♂️ 🤽‍♀️ 🤾 🤾‍♂️ 🤾‍♀️ 🤹 🤹‍♂️ 🤹‍♀️ 🧘 🧘‍♂️ 🧘‍♀️ 🛀 🛌 🧑‍🤝‍🧑 👭 👫 👬 💏 👩‍❤️‍💋‍👨 👨‍❤️‍💋‍👨 👩‍❤️‍💋‍👩 💑 👩‍❤️‍👨 👨‍❤️‍👨 👩‍❤️‍👩 👨‍👩‍👦 👨‍👩‍👧 👨‍👩‍👧‍👦 👨‍👩‍👦‍👦 👨‍👩‍👧‍👧 👨‍👨‍👦 👨‍👨‍👧 👨‍👨‍👧‍👦 👨‍👨‍👦‍👦 👨‍👨‍👧‍👧 👩‍👩‍👦 👩‍👩‍👧 👩‍👩‍👧‍👦 👩‍👩‍👦‍👦 👩‍👩‍👧‍👧 👨‍👦 👨‍👦‍👦 👨‍👧 👨‍👧‍👦 👨‍👧‍👧 👩‍👦 👩‍👦‍👦 👩‍👧 👩‍👧‍👦 👩‍👧‍👧 🗣️ 👤 👥 🫂 👪 🧑‍🧑‍🧒 🧑‍🧑‍🧒‍🧒 🧑‍🧒 🧑‍🧒‍🧒 👣 🫆 🦰 🦱 🦳 🦲"],["Doğa","🐵 🐒 🦍 🦧 🐶 🐕 🦮 🐕‍🦺 🐩 🐺 🦊 🦝 🐱 🐈 🐈‍⬛ 🦁 🐯 🐅 🐆 🐴 🫎 🫏 🐎 🦄 🦓 🦌 🦬 🐮 🐂 🐃 🐄 🐷 🐖 🐗 🐽 🐏 🐑 🐐 🐪 🐫 🦙 🦒 🐘 🦣 🦏 🦛 🐭 🐁 🐀 🐹 🐰 🐇 🐿️ 🦫 🦔 🦇 🐻 🐻‍❄️ 🐨 🐼 🦥 🦦 🦨 🦘 🦡 🐾 🦃 🐔 🐓 🐣 🐤 🐥 🐦 🐧 🕊️ 🦅 🦆 🦢 🦉 🦤 🪶 🦩 🦚 🦜 🪽 🐦‍⬛ 🪿 🐦‍🔥 🐸 🐊 🐢 🦎 🐍 🐲 🐉 🦕 🦖 🐳 🐋 🐬 🦭 🐟 🐠 🐡 🦈 🐙 🐚 🪸 🪼 🦀 🦞 🦐 🦑 🦪 🐌 🦋 🐛 🐜 🐝 🪲 🐞 🦗 🪳 🕷️ 🕸️ 🦂 🦟 🪰 🪱 🦠 💐 🌸 💮 🪷 🏵️ 🌹 🥀 🌺 🌻 🌼 🌷 🪻 🌱 🪴 🌲 🌳 🌴 🌵 🌾 🌿 ☘️ 🍀 🍁 🍂 🍃 🪹 🪺 🍄 🪾"],["Yiyecek","🍇 🍈 🍉 🍊 🍋 🍋‍🟩 🍌 🍍 🥭 🍎 🍏 🍐 🍑 🍒 🍓 🫐 🥝 🍅 🫒 🥥 🥑 🍆 🥔 🥕 🌽 🌶️ 🫑 🥒 🥬 🥦 🧄 🧅 🥜 🫘 🌰 🫚 🫛 🍄‍🟫 🫜 🍞 🥐 🥖 🫓 🥨 🥯 🥞 🧇 🧀 🍖 🍗 🥩 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🫔 🥙 🧆 🥚 🍳 🥘 🍲 🫕 🥣 🥗 🍿 🧈 🧂 🥫 🍱 🍘 🍙 🍚 🍛 🍜 🍝 🍠 🍢 🍣 🍤 🍥 🥮 🍡 🥟 🥠 🥡 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🥧 🍫 🍬 🍭 🍮 🍯 🍼 🥛 ☕ 🫖 🍵 🍶 🍾 🍷 🍸 🍹 🍺 🍻 🥂 🥃 🫗 🥤 🧋 🧃 🧉 🧊 🥢 🍽️ 🍴 🥄 🔪 🫙 🏺"],["Yerler","🌍 🌎 🌏 🌐 🗺️ 🗾 🧭 🏔️ ⛰️ 🌋 🗻 🏕️ 🏖️ 🏜️ 🏝️ 🏞️ 🏟️ 🏛️ 🏗️ 🧱 🪨 🪵 🛖 🏘️ 🏚️ 🏠 🏡 🏢 🏣 🏤 🏥 🏦 🏨 🏩 🏪 🏫 🏬 🏭 🏯 🏰 💒 🗼 🗽 ⛪ 🕌 🛕 🕍 ⛩️ 🕋 ⛲ ⛺ 🌁 🌃 🏙️ 🌄 🌅 🌆 🌇 🌉 ♨️ 🎠 🛝 🎡 🎢 💈 🎪 🚂 🚃 🚄 🚅 🚆 🚇 🚈 🚉 🚊 🚝 🚞 🚋 🚌 🚍 🚎 🚐 🚑 🚒 🚓 🚔 🚕 🚖 🚗 🚘 🚙 🛻 🚚 🚛 🚜 🏎️ 🏍️ 🛵 🦽 🦼 🛺 🚲 🛴 🛹 🛼 🚏 🛣️ 🛤️ 🛢️ ⛽ 🛞 🚨 🚥 🚦 🛑 🚧 ⚓ 🛟 ⛵ 🛶 🚤 🛳️ ⛴️ 🛥️ 🚢 ✈️ 🛩️ 🛫 🛬 🪂 💺 🚁 🚟 🚠 🚡 🛰️ 🚀 🛸 🛎️ 🧳 ⌛ ⏳ ⌚ ⏰ ⏱️ ⏲️ 🕰️ 🕛 🕧 🕐 🕜 🕑 🕝 🕒 🕞 🕓 🕟 🕔 🕠 🕕 🕡 🕖 🕢 🕗 🕣 🕘 🕤 🕙 🕥 🕚 🕦 🌑 🌒 🌓 🌔 🌕 🌖 🌗 🌘 🌙 🌚 🌛 🌜 🌡️ ☀️ 🌝 🌞 🪐 ⭐ 🌟 🌠 🌌 ☁️ ⛅ ⛈️ 🌤️ 🌥️ 🌦️ 🌧️ 🌨️ 🌩️ 🌪️ 🌫️ 🌬️ 🌀 🌈 🌂 ☂️ ☔ ⛱️ ⚡ ❄️ ☃️ ⛄ ☄️ 🔥 💧 🌊"],["Etkinlik","🎃 🎄 🎆 🎇 🧨 ✨ 🎈 🎉 🎊 🎋 🎍 🎎 🎏 🎐 🎑 🧧 🎀 🎁 🎗️ 🎟️ 🎫 🎖️ 🏆 🏅 🥇 🥈 🥉 ⚽ ⚾ 🥎 🏀 🏐 🏈 🏉 🎾 🥏 🎳 🏏 🏑 🏒 🥍 🏓 🏸 🥊 🥋 🥅 ⛳ ⛸️ 🎣 🤿 🎽 🎿 🛷 🥌 🎯 🪀 🪁 🔫 🎱 🔮 🪄 🎮 🕹️ 🎰 🎲 🧩 🧸 🪅 🪩 🪆 ♠️ ♥️ ♦️ ♣️ ♟️ 🃏 🀄 🎴 🎭 🖼️ 🎨 🧵 🪡 🧶 🪢"],["Eşyalar","👓 🕶️ 🥽 🥼 🦺 👔 👕 👖 🧣 🧤 🧥 🧦 👗 👘 🥻 🩱 🩲 🩳 👙 👚 🪭 👛 👜 👝 🛍️ 🎒 🩴 👞 👟 🥾 🥿 👠 👡 🩰 👢 🪮 👑 👒 🎩 🎓 🧢 🪖 ⛑️ 📿 💄 💍 💎 🔇 🔈 🔉 🔊 📢 📣 📯 🔔 🔕 🎼 🎵 🎶 🎙️ 🎚️ 🎛️ 🎤 🎧 📻 🎷 🪗 🎸 🎹 🎺 🎻 🪕 🥁 🪘 🪇 🪈 🪉 📱 📲 ☎️ 📞 📟 📠 🔋 🪫 🔌 💻 🖥️ 🖨️ ⌨️ 🖱️ 🖲️ 💽 💾 💿 📀 🧮 🎥 🎞️ 📽️ 🎬 📺 📷 📸 📹 📼 🔍 🔎 🕯️ 💡 🔦 🏮 🪔 📔 📕 📖 📗 📘 📙 📚 📓 📒 📃 📜 📄 📰 🗞️ 📑 🔖 🏷️ 💰 🪙 💴 💵 💶 💷 💸 💳 🧾 💹 ✉️ 📧 📨 📩 📤 📥 📦 📫 📪 📬 📭 📮 🗳️ ✏️ ✒️ 🖋️ 🖊️ 🖌️ 🖍️ 📝 💼 📁 📂 🗂️ 📅 📆 🗒️ 🗓️ 📇 📈 📉 📊 📋 📌 📍 📎 🖇️ 📏 📐 ✂️ 🗃️ 🗄️ 🗑️ 🔒 🔓 🔏 🔐 🔑 🗝️ 🔨 🪓 ⛏️ ⚒️ 🛠️ 🗡️ ⚔️ 💣 🪃 🏹 🛡️ 🪚 🔧 🪛 🔩 ⚙️ 🗜️ ⚖️ 🦯 🔗 ⛓️‍💥 ⛓️ 🪝 🧰 🧲 🪜 🪏 ⚗️ 🧪 🧫 🧬 🔬 🔭 📡 💉 🩸 💊 🩹 🩼 🩺 🩻 🚪 🛗 🪞 🪟 🛏️ 🛋️ 🪑 🚽 🪠 🚿 🛁 🪤 🪒 🧴 🧷 🧹 🧺 🧻 🪣 🧼 🫧 🪥 🧽 🧯 🛒 🚬 ⚰️ 🪦 ⚱️ 🧿 🪬 🗿 🪧 🪪"],["Semboller","🏧 🚮 🚰 ♿ 🚹 🚺 🚻 🚼 🚾 🛂 🛃 🛄 🛅 ⚠️ 🚸 ⛔ 🚫 🚳 🚭 🚯 🚱 🚷 📵 🔞 ☢️ ☣️ ⬆️ ↗️ ➡️ ↘️ ⬇️ ↙️ ⬅️ ↖️ ↕️ ↔️ ↩️ ↪️ ⤴️ ⤵️ 🔃 🔄 🔙 🔚 🔛 🔜 🔝 🛐 ⚛️ 🕉️ ✡️ ☸️ ☯️ ✝️ ☦️ ☪️ ☮️ 🕎 🔯 🪯 ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ ⛎ 🔀 🔁 🔂 ▶️ ⏩ ⏭️ ⏯️ ◀️ ⏪ ⏮️ 🔼 ⏫ 🔽 ⏬ ⏸️ ⏹️ ⏺️ ⏏️ 🎦 🔅 🔆 📶 🛜 📳 📴 ♀️ ♂️ ⚧️ ✖️ ➕ ➖ ➗ 🟰 ♾️ ‼️ ⁉️ ❓ ❔ ❕ ❗ 〰️ 💱 💲 ⚕️ ♻️ ⚜️ 🔱 📛 🔰 ⭕ ✅ ☑️ ✔️ ❌ ❎ ➰ ➿ 〽️ ✳️ ✴️ ❇️ ©️ ®️ ™️ 🫟 #️⃣ *️⃣ 0️⃣ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ 🔟 🔠 🔡 🔢 🔣 🔤 🅰️ 🆎 🅱️ 🆑 🆒 🆓 ℹ️ 🆔 Ⓜ️ 🆕 🆖 🅾️ 🆗 🅿️ 🆘 🆙 🆚 🈁 🈂️ 🈷️ 🈶 🈯 🉐 🈹 🈚 🈲 🉑 🈸 🈴 🈳 ㊗️ ㊙️ 🈺 🈵 🔴 🟠 🟡 🟢 🔵 🟣 🟤 ⚫ ⚪ 🟥 🟧 🟨 🟩 🟦 🟪 🟫 ⬛ ⬜ ◼️ ◻️ ◾ ◽ ▪️ ▫️ 🔶 🔷 🔸 🔹 🔺 🔻 💠 🔘 🔳 🔲"],["Bayraklar","🏁 🚩 🎌 🏴 🏳️ 🏳️‍🌈 🏳️‍⚧️ 🏴‍☠️ 🇦🇨 🇦🇩 🇦🇪 🇦🇫 🇦🇬 🇦🇮 🇦🇱 🇦🇲 🇦🇴 🇦🇶 🇦🇷 🇦🇸 🇦🇹 🇦🇺 🇦🇼 🇦🇽 🇦🇿 🇧🇦 🇧🇧 🇧🇩 🇧🇪 🇧🇫 🇧🇬 🇧🇭 🇧🇮 🇧🇯 🇧🇱 🇧🇲 🇧🇳 🇧🇴 🇧🇶 🇧🇷 🇧🇸 🇧🇹 🇧🇻 🇧🇼 🇧🇾 🇧🇿 🇨🇦 🇨🇨 🇨🇩 🇨🇫 🇨🇬 🇨🇭 🇨🇮 🇨🇰 🇨🇱 🇨🇲 🇨🇳 🇨🇴 🇨🇵 🇨🇶 🇨🇷 🇨🇺 🇨🇻 🇨🇼 🇨🇽 🇨🇾 🇨🇿 🇩🇪 🇩🇬 🇩🇯 🇩🇰 🇩🇲 🇩🇴 🇩🇿 🇪🇦 🇪🇨 🇪🇪 🇪🇬 🇪🇭 🇪🇷 🇪🇸 🇪🇹 🇪🇺 🇫🇮 🇫🇯 🇫🇰 🇫🇲 🇫🇴 🇫🇷 🇬🇦 🇬🇧 🇬🇩 🇬🇪 🇬🇫 🇬🇬 🇬🇭 🇬🇮 🇬🇱 🇬🇲 🇬🇳 🇬🇵 🇬🇶 🇬🇷 🇬🇸 🇬🇹 🇬🇺 🇬🇼 🇬🇾 🇭🇰 🇭🇲 🇭🇳 🇭🇷 🇭🇹 🇭🇺 🇮🇨 🇮🇩 🇮🇪 🇮🇱 🇮🇲 🇮🇳 🇮🇴 🇮🇶 🇮🇷 🇮🇸 🇮🇹 🇯🇪 🇯🇲 🇯🇴 🇯🇵 🇰🇪 🇰🇬 🇰🇭 🇰🇮 🇰🇲 🇰🇳 🇰🇵 🇰🇷 🇰🇼 🇰🇾 🇰🇿 🇱🇦 🇱🇧 🇱🇨 🇱🇮 🇱🇰 🇱🇷 🇱🇸 🇱🇹 🇱🇺 🇱🇻 🇱🇾 🇲🇦 🇲🇨 🇲🇩 🇲🇪 🇲🇫 🇲🇬 🇲🇭 🇲🇰 🇲🇱 🇲🇲 🇲🇳 🇲🇴 🇲🇵 🇲🇶 🇲🇷 🇲🇸 🇲🇹 🇲🇺 🇲🇻 🇲🇼 🇲🇽 🇲🇾 🇲🇿 🇳🇦 🇳🇨 🇳🇪 🇳🇫 🇳🇬 🇳🇮 🇳🇱 🇳🇴 🇳🇵 🇳🇷 🇳🇺 🇳🇿 🇴🇲 🇵🇦 🇵🇪 🇵🇫 🇵🇬 🇵🇭 🇵🇰 🇵🇱 🇵🇲 🇵🇳 🇵🇷 🇵🇸 🇵🇹 🇵🇼 🇵🇾 🇶🇦 🇷🇪 🇷🇴 🇷🇸 🇷🇺 🇷🇼 🇸🇦 🇸🇧 🇸🇨 🇸🇩 🇸🇪 🇸🇬 🇸🇭 🇸🇮 🇸🇯 🇸🇰 🇸🇱 🇸🇲 🇸🇳 🇸🇴 🇸🇷 🇸🇸 🇸🇹 🇸🇻 🇸🇽 🇸🇾 🇸🇿 🇹🇦 🇹🇨 🇹🇩 🇹🇫 🇹🇬 🇹🇭 🇹🇯 🇹🇰 🇹🇱 🇹🇲 🇹🇳 🇹🇴 🇹🇷 🇹🇹 🇹🇻 🇹🇼 🇹🇿 🇺🇦 🇺🇬 🇺🇲 🇺🇳 🇺🇸 🇺🇾 🇺🇿 🇻🇦 🇻🇨 🇻🇪 🇻🇬 🇻🇮 🇻🇳 🇻🇺 🇼🇫 🇼🇸 🇽🇰 🇾🇪 🇾🇹 🇿🇦 🇿🇲 🇿🇼 🏴󠁧󠁢󠁥󠁮󠁧󠁿 🏴󠁧󠁢󠁳󠁣󠁴󠁿 🏴󠁧󠁢󠁷󠁬󠁳󠁿"]], QUICK = ["👍", "❤️", "😂", "😮", "😢", "🙏"], PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20.5 11.5a9 9 0 1 1-7-8.4"/><path d="M8 14.5a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01M19 2.5v6M16 5.5h6"/></svg>';
+  var rows = {}, off = false, ready = false, live = null, cur = null;
+  var $ = function (id) { return document.getElementById(id); }, sheet = $("ygtRxSheet"), body = sheet.querySelector(".rx-body"), tabs = sheet.querySelector(".rx-tabs");
+  var esc = function (s) { return String(s === undefined || s === null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var sb = function () { return window.ygtGetSb && window.ygtGetSb(); }, me = function () { return window.currentProfile; }, toast = function (t) { if (typeof showToast === "function") showToast(t); };
+  function face(e) { return '<span class="rx-e">' + esc(e) + "</span>"; }
+  var keyOf = function (u) { var m = String(u || "").split("/ygt-proofs/"); if (m.length < 2) return ""; try { return "ph:" + decodeURIComponent(m[1].split("?")[0]); } catch (e) { return ""; } };
+  var keys = function (el) { try { return JSON.parse(el.dataset.rx); } catch (e) { return []; } };
+  var got = function (el) { return [].concat.apply([], keys(el).map(function (k) { return rows[k] || []; })); };
+  var mineOf = function (el) { var u = me(); return u && got(el).find(function (r) { return r.user_id === u.id; }); };
+  function draw(el) {
+    if (off || !ready) { el.textContent = ""; return; }
+    var by = {}, order = [], m = mineOf(el); got(el).forEach(function (r) { if (!by[r.emoji]) { by[r.emoji] = 0; order.push(r.emoji); } by[r.emoji]++; });
+    order.sort(function (a, b) { return by[b] - by[a]; });
+    el.innerHTML = order.slice(0, 5).map(function (e) { return '<button type="button" data-who class="' + (m && m.emoji === e ? "mine" : "") + '" aria-label="Kimler tepki verdi">' + face(e) + (by[e] > 1 ? by[e] : "") + "</button>"; }).join("") + (order.length > 5 ? '<button type="button" data-who>+' + (order.length - 5) + "</button>" : "") + '<button type="button" data-add aria-label="Tepki ver">' + PLUS + "</button>";
+  }
+  var all = function () { return [].slice.call(document.querySelectorAll(".ygt-rx")); };
+  function fetchKeys(ks) {
+    ks = ks.filter(function (k, i) { return ks.indexOf(k) === i; }); var parts = []; while (ks.length) parts.push(ks.splice(0, 60));
+    return Promise.all(parts.map(function (p) { return sb().from("reactions").select("item_id,user_id,emoji,name,created_at").in("item_id", p).then(function (r) {
+      if (!r || r.error) throw (r && r.error) || new Error("okunamadı"); p.forEach(function (k) { rows[k] = []; }); r.data.forEach(function (x) { rows[x.item_id].push(x); });
+    }); }));
+  }
+  function fill(force) {
+    if (off || !me() || !sb()) return Promise.resolve();
+    var els = all().filter(function (e) { return e.dataset.rx && (force || !e.dataset.ok); }); if (!els.length) return Promise.resolve();
+    els.forEach(function (e) { e.dataset.ok = "1"; });
+    return fetchKeys([].concat.apply([], els.map(keys))).then(function () {
+      ready = true; els.forEach(draw); listen();
+    }).then(null, function (e) {
+      if (/PGRST205|42P01|find the table/i.test(((e && e.code) || "") + ((e && e.message) || ""))) off = true;  // SQL çalıştırılmamış
+      else els.forEach(function (x) { delete x.dataset.ok; });
+    });
+  }
+  window.ygtRxFill = fill;
+  window.ygtRxLike = function (el, e) { var m = ready && !off && el && mineOf(el); if (ready && !off && el && (!m || m.emoji !== e)) put(el, e); };
+  var t1 = 0, soon = function (force) { clearTimeout(t1); t1 = setTimeout(function () { fill(force); }, 150); };
+  function listen() {
+    if (live || !sb().channel) return; live = true; var t = 0;
+    try { sb().channel("ygt-rx-live").on("postgres_changes", { event: "*", schema: "public", table: "reactions" }, function () { clearTimeout(t); t = setTimeout(function () { fill(true); }, 400); }).subscribe(); } catch (e) {}
+  }
+  ["rpTrnList", "rpDmgList", "rpDrkList", "rpClList", "rpExtraList", "ygtMgrExtraClList", "ygtPoolBody", "scFeed"].forEach(function (id) { var el = $(id); if (el) new MutationObserver(function () { if (el.querySelector(".ygt-rx:not([data-ok])")) soon(); }).observe(el, { childList: true }); });
+
+  setTimeout(soon, 600);  // betikten önce çizilmiş listeler
+
+  // Açılan her fotoğrafın altında
+  var pv = $("ygtPhotoView"), bar = document.createElement("div"); bar.className = "ygt-rx"; pv.insertBefore(bar, pv.querySelector("button"));
+  bar.addEventListener("click", function (e) { e.stopPropagation(); });
+  new MutationObserver(function () { var k = keyOf($("ygtPhotoViewImg").src); bar.textContent = ""; delete bar.dataset.ok; if (k && pv.classList.contains("open")) { bar.dataset.rx = JSON.stringify([k]); fill(); } else delete bar.dataset.rx; }).observe(pv, { attributes: true, attributeFilter: ["class"] });
+
+  function put(el, e) {
+    var m = mineOf(el), u = me(), T = sb().from("reactions"), same = m && (m.emoji === e || !e), ks = keys(el); close();
+    var job = same ? T.delete().eq("item_id", m.item_id).eq("user_id", u.id) : T.upsert({ item_id: m ? m.item_id : ks[0], user_id: u.id, emoji: e }, { onConflict: "item_id,user_id" });
+    if (!same && e) { var l = recent().filter(function (x) { return x !== e; }); l.unshift(e); try { localStorage.setItem("ygt_rx_recent", JSON.stringify(l.slice(0, 16))); } catch (x) {} }
+    return Promise.resolve(job).then(function (r) { if (r && r.error) throw r.error; return fetchKeys(ks.slice()); }).then(function () { all().forEach(function (x) { if (x.dataset.ok) draw(x); }); }).then(null, function (x) { toast("Tepki kaydedilemedi: " + ((x && x.message) || "bağlantı hatası")); });
+  }
+  function recent() { try { var l = JSON.parse(localStorage.getItem("ygt_rx_recent") || "[]"); return Array.isArray(l) ? l.filter(function (e) { return typeof e === "string"; }) : []; } catch (e) { return []; } }
+  function close() { sheet.hidden = true; body.textContent = ""; }
+  function open(title) { $("ygtRxTitle").textContent = title; tabs.textContent = ""; body.textContent = ""; sheet.hidden = false; }
+  function grid(list) { var m = cur && mineOf(cur); return '<div class="rx-g">' + list.map(function (e) { return '<button type="button" data-e="' + esc(e) + '"' + (m && m.emoji === e ? ' class="on"' : "") + ">" + esc(e) + "</button>"; }).join("") + "</div>"; }
+  function pick() {
+    open("Tepki ver"); var rec = recent().filter(function (e) { return QUICK.indexOf(e) < 0; });
+    body.innerHTML = grid(QUICK.concat(rec.slice(0, 8))) +
+      CATS.map(function (c, i) { return '<div class="rx-c" data-c="' + i + '"><h4>' + c[0] + "</h4>" + grid(c[1].split(" ")) + "</div>"; }).join("");
+    tabs.innerHTML = CATS.map(function (c, i) { return '<button type="button" data-t="' + i + '" aria-label="' + c[0] + '">' + esc(c[1].split(" ")[0]) + "</button>"; }).join(""); body.scrollTop = 0;
+  }
+  function who() {
+    open("Tepkiler"); var l = got(cur), u = me();
+    body.innerHTML = l.map(function (r) { var mine = r.user_id === u.id; return "<" + (mine ? 'button type="button" data-off' : "div") + ' class="rx-row">' + window.ygtAvTag(r.user_id, r.name, 34) + '<span class="rx-n">' + esc(mine ? "Sen" : r.name || "Ekip") + (mine ? "<small>Kaldırmak için dokun</small>" : "") + "</span>" + face(r.emoji) + "</" + (mine ? "button" : "div") + ">"; }).join("");
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest && ev.target.closest(".ygt-rx button"); if (!b) return;
+    cur = b.closest(".ygt-rx"); if (b.hasAttribute("data-add")) pick(); else who();
+  }, true);
+  sheet.addEventListener("click", function (ev) {
+    ev.stopPropagation(); var b = ev.target.closest("button"); if (ev.target === sheet || (b && b.hasAttribute("data-x"))) { close(); return; } if (!b) return;
+    var d = b.dataset; if (d.e) put(cur, d.e); else if (d.off !== undefined) put(cur, "");
+    else if (d.t) { var c = body.querySelector('[data-c="' + d.t + '"]'); if (c) body.scrollTop = c.offsetTop; }
+  });
 })();
 </script>
 </body></html>
