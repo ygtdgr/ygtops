@@ -6181,7 +6181,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v10.4 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v10.5 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -16429,7 +16429,7 @@ let YGT_SB_CATALOG = [];
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v10.4 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v10.5 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -16535,7 +16535,7 @@ let YGT_SB_CATALOG = [];
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v10.4"; window.YGT_VER = YGT_VER;
+  var YGT_VER = "v10.5"; window.YGT_VER = YGT_VER;
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
@@ -22671,6 +22671,7 @@ notify pgrst, 'reload schema';
   .ygt-av { vertical-align:middle; } #rpDrawerName, #mgrDrawerName { white-space:normal !important; line-height:1.2; overflow-wrap:anywhere; } .sc-hav { border:0; background:none; padding:0; cursor:pointer; flex:none; border-radius:50%; } .sc-me { position:relative; border:0; background:none; padding:0; cursor:pointer; flex:none; } .sc-me .sc-av { width:52px; height:52px; font-size:1.2rem; } .sc-me i { position:absolute; right:-3px; bottom:-3px; width:22px; height:22px; border-radius:50%; background:#d30303; color:#fff; display:grid; place-items:center; font:800 1rem/1 Inter,sans-serif; border:2px solid var(--surface,#fff); }
   .sc-new-row { display:flex; align-items:center; gap:12px; } .sc-ask { flex:1; min-height:48px; padding:0 16px; border:1px solid var(--border,#e2e8f0); border-radius:999px; background:none; color:var(--muted,#64748b); font:500 .92rem Inter,sans-serif; text-align:left; cursor:pointer; }
   #scForm textarea { margin-bottom:10px; } #scPrev { position:relative; margin-bottom:10px; } #scPrev img { display:block; width:100%; max-height:52vh; object-fit:contain; border-radius:14px; background:rgba(148,163,184,.15); } #scPrev button { position:absolute; top:8px; right:8px; }
+  #scAvSheet { position:fixed; inset:0; z-index:9980; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; justify-content:center; } #scAvSheet[hidden] { display:none; } #scAvSheet > div { width:min(520px,100%); box-sizing:border-box; display:flex; flex-direction:column; gap:9px; padding:20px 16px calc(16px + env(safe-area-inset-bottom)); background:var(--surface,#fff); border-radius:20px 20px 0 0; } #scAvSheet .btn { width:100%; min-height:48px; justify-content:center; } #scAvBig { display:grid; place-items:center; margin-bottom:8px; }
   .sc-post { background:var(--surface,#fff); border:1px solid var(--border,#e2e8f0); border-radius:18px; margin-bottom:14px; overflow:hidden; }
   .sc-hd { display:flex; align-items:center; gap:10px; padding:11px 14px; } .sc-hd div { flex:1; min-width:0; } .sc-hd b { display:block; font-size:.92rem; } .sc-hd small { font-size:.76rem; color:var(--muted,#64748b); }
   .sc-pic { position:relative; background:rgba(148,163,184,.15); touch-action:manipulation; } .sc-pic img { display:block; width:100%; min-height:180px; max-height:125vw; object-fit:cover; } @media (min-width:620px) { .sc-pic img { max-height:760px; } }
@@ -22682,7 +22683,6 @@ notify pgrst, 'reload schema';
   <div class="yg-top"><button type="button" class="rp-btn sm" onclick="ygtSocial.close()">← Geri</button><strong>SOCIAL</strong><button type="button" class="rp-btn sm" onclick="ygtSocial.load()">Yenile</button></div>
   <div class="yg-card">
     <div class="sc-new-row"><button type="button" class="sc-me" id="scMe" onclick="ygtSocial.avatar()" aria-label="Profil fotoğrafını değiştir"></button><button type="button" class="sc-ask" id="scAsk" onclick="ygtSocial.write()">Bir şey paylaş</button></div>
-    <div id="scAvBox" hidden style="margin-top:12px;"><div class="sd-acts"><button type="button" class="btn btn-secondary" id="scAvDel" onclick="ygtSocial.dropAvatar()">Fotoğrafı kaldır</button><button type="button" class="btn btn-primary" onclick="document.getElementById('scAvFile').click()">Fotoğraf seç</button></div></div>
     <div id="scForm" hidden style="margin-top:12px;"><textarea id="scText" class="input-field" rows="3" maxlength="500" placeholder="Bir şeyler yaz" aria-label="Paylaşım yazısı"></textarea><div id="scPrev" hidden></div>
       <div class="sd-acts" style="margin:0;"><button type="button" class="btn btn-secondary" onclick="document.getElementById('scFile').click()">Fotoğraf ekle</button><button type="button" class="btn btn-primary" id="scSend" onclick="ygtSocial.send()">Paylaş</button></div>
       <p style="margin:10px 2px 0;font-size:.8rem;">Müşterilerin veya istemeyen birinin fotoğrafını paylaşma. Paylaşımlar 30 gün sonra silinir.</p></div>
@@ -22691,6 +22691,7 @@ notify pgrst, 'reload schema';
   <div id="scFeed"></div>
   <button type="button" class="btn btn-secondary" id="scMore" style="width:100%;min-height:46px;" hidden onclick="ygtSocial.more()">Daha eskiler</button>
 </div></div>
+<div id="scAvSheet" hidden onclick="if(event.target===this)this.hidden=true"><div role="dialog" aria-modal="true" aria-label="Profil fotoğrafı"><div id="scAvBig"></div><button type="button" class="btn btn-primary" onclick="document.getElementById('scAvFile').click()">Fotoğrafı değiştir</button><button type="button" class="btn btn-danger" id="scAvDel" onclick="ygtSocial.dropAvatar()">Fotoğrafı kaldır</button><button type="button" class="btn btn-secondary" onclick="document.getElementById('scAvSheet').hidden=true">Vazgeç</button></div></div>
 <script id="ygtSocialScript">
 (function () {
   var N = 15, DAYS = 30, posts = [], av = {}, blob = null, url = "", busy = false, seq = 0;
@@ -22714,7 +22715,7 @@ notify pgrst, 'reload schema';
   var avAt = 0; function pullAv() { if (!me() || !sb()) return; avAt = Date.now(); return sb().from("avatars").select("user_id,name,img").then(ok).then(function (r) { setAv(r); head(); }).then(null, function () { head(); }); }
   function when(t) { var m = Math.max(0, Math.floor((Date.now() - new Date(t).getTime()) / 60000)); return m < 1 ? "şimdi" : m < 60 ? m + " dk önce" : m < 1440 ? Math.floor(m / 60) + " saat önce" : Math.floor(m / 1440) + " gün önce"; }
   function pic(p) { return sb().storage.from("ygt-proofs").getPublicUrl(p).data.publicUrl; }
-  function mine() { var u = me(); $("scMe").innerHTML = face(u.id, u.full_name || u.username) + "<i aria-hidden=\"true\">+</i>"; $("scAvDel").hidden = !av[u.id]; }
+  function mine() { var u = me(); $("scMe").innerHTML = face(u.id, u.full_name || u.username) + "<i aria-hidden=\"true\">+</i>"; }
   function card(p) {
     var u = me(), own = p.user_id === u.id, src = p.photo ? pic(p.photo) : "";
     return '<article class="sc-post" data-p="' + esc(p.id) + '"><div class="sc-hd">' + face(p.user_id, p.name) + "<div><b>" + esc(p.name || "Ekip") + "</b><small>" + when(p.created_at) + "</small></div>" + (own || boss() ? '<button type="button" class="rp-btn sm" data-del>Sil</button>' : "") + "</div>" +
@@ -22753,10 +22754,10 @@ notify pgrst, 'reload schema';
   });
   $("scAvFile").addEventListener("change", function () {
     var f = this.files && this.files[0]; this.value = ""; if (!f) return; var u = me();
-    shrink(f, 160, true, 0.85).then(function (img) { return sb().from("avatars").upsert({ user_id: u.id, img: img, updated_at: new Date().toISOString() }, { onConflict: "user_id" }).then(ok).then(function () { setAv(Object.keys(av).filter(function (k) { return k !== u.id; }).map(row).concat({ user_id: u.id, name: u.full_name || u.username, img: img })); head(); $("scAvBox").hidden = true; mine(); draw(); toast("Profil fotoğrafın değişti."); }); }).then(null, function (e) { toast("Kaydedilemedi: " + msg(e)); });
+    shrink(f, 160, true, 0.85).then(function (img) { return sb().from("avatars").upsert({ user_id: u.id, img: img, updated_at: new Date().toISOString() }, { onConflict: "user_id" }).then(ok).then(function () { setAv(Object.keys(av).filter(function (k) { return k !== u.id; }).map(row).concat({ user_id: u.id, name: u.full_name || u.username, img: img })); head(); $("scAvSheet").hidden = true; mine(); draw(); toast("Profil fotoğrafın değişti."); }); }).then(null, function (e) { toast("Kaydedilemedi: " + msg(e)); });
   });
   function row(k) { return { user_id: k, img: av[k], name: (people.find(function (p) { return p.id === k; }) || {}).k }; }
-  function dropAv(id) { return sb().from("avatars").delete().eq("user_id", id).select("user_id").then(ok).then(function () { setAv(Object.keys(av).filter(function (k) { return k !== id; }).map(row)); head(); $("scAvBox").hidden = true; mine(); draw(); toast("Profil fotoğrafı kaldırıldı."); }).then(null, function (e) { toast("Kaldırılamadı: " + msg(e)); }); }
+  function dropAv(id) { return sb().from("avatars").delete().eq("user_id", id).select("user_id").then(ok).then(function () { setAv(Object.keys(av).filter(function (k) { return k !== id; }).map(row)); head(); $("scAvSheet").hidden = true; mine(); draw(); toast("Profil fotoğrafı kaldırıldı."); }).then(null, function (e) { toast("Kaldırılamadı: " + msg(e)); }); }
   function removeFile(path) { return Promise.resolve(path ? sb().storage.from("ygt-proofs").remove([path]) : null).then(function (r) { if (r && r.error) console.warn("[social dosya]", r.error); }, function () {}); }
   function like(box) {
     var tag = box.parentNode.querySelector(".ygt-rx"), h = document.createElement("span"); h.textContent = "❤️"; box.appendChild(h); setTimeout(function () { h.remove(); }, 850); if (window.ygtRxLike) window.ygtRxLike(tag, "❤️");
@@ -22786,11 +22787,12 @@ notify pgrst, 'reload schema';
   var who = null; setInterval(function () { var id = me() ? me().id : null; if (id === who) return; who = id; posts = []; setAv([]); clearPhoto(); $("scText").value = ""; if (!id) { $("ygtSocialPage").hidden = true; document.body.classList.remove("sc-new"); return; } head(); setTimeout(function () { pullAv(); peek(); sweep(); }, 1500); }, 2000);
   setInterval(peek, 300000); document.addEventListener("visibilitychange", function () { peek(); if (document.visibilityState === "visible" && Date.now() - avAt > 600000) pullAv(); });
   window.ygtSocial = {
-    open: function () { if (!me()) return; if (isOff()) { toast("Social şu an kapalı."); return; } $("ygtSocialPage").hidden = false; $("ygtSocialPage").scrollTop = 0; $("scForm").hidden = $("scAvBox").hidden = true; $("scAsk").hidden = false; mine(); load(); },
+    open: function () { if (!me()) return; if (isOff()) { toast("Social şu an kapalı."); return; } $("ygtSocialPage").hidden = false; $("ygtSocialPage").scrollTop = 0; $("scForm").hidden = true; $("scAsk").hidden = false; mine(); load(); },
     close: function () { $("ygtSocialPage").hidden = true; }, load: load,
     more: function () { var l = posts[posts.length - 1]; if (!l) return; $("scMore").disabled = true; get(l.created_at).then(function (r) { var have = {}; posts.forEach(function (p) { have[p.id] = 1; }); r = r.filter(function (p) { return !have[p.id]; }); posts = posts.concat(r); $("scFeed").insertAdjacentHTML("beforeend", r.map(card).join("")); $("scMore").hidden = r.length < N; }).then(null, function (e) { toast("Alınamadı: " + msg(e)); }).then(function () { $("scMore").disabled = false; }); },
-    pick: function () { $("scAvFile").click(); }, avatars: pullAv,
-    avatar: function () { if (av[me().id]) { $("scAvBox").hidden = !$("scAvBox").hidden; } else $("scAvFile").click(); },
+    // Fotoğraf yoksa doğrudan seçtirir, varsa değiştirme ve kaldırma sorulur
+    pick: function () { var u = me(); if (!u) return; if (!av[u.id]) { $("scAvFile").click(); return; } $("scAvBig").innerHTML = window.ygtAvTag(u.id, u.full_name || u.username, 120); $("scAvSheet").hidden = false; }, avatars: pullAv,
+    avatar: function () { window.ygtSocial.pick(); },
     dropAvatar: function () { dropAv(me().id); },
     write: function () { $("scForm").hidden = false; $("scText").focus(); },
     send: function () {
