@@ -6150,7 +6150,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.95 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.96 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -10879,7 +10879,8 @@ function renderStaff() {
           </div>
         ` : ""}
         <div class="staff-card-footer">
-          <button type="button" class="mini-btn info" onclick="openStaffDocModal(${s.id})">+ Belge Ekle</button>
+          <button type="button" class="mini-btn info" onclick="ygtPerson.edit(${s.id})">Düzenle</button>
+          <button type="button" class="mini-btn" onclick="openStaffDocModal(${s.id})">+ Belge Ekle</button>
           <button type="button" class="mini-btn del" onclick="deleteStaff(${s.id})">Sil</button>
         </div>
       </div>
@@ -16309,7 +16310,7 @@ let YGT_SB_CATALOG = [];
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.95 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.96 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -16415,7 +16416,7 @@ let YGT_SB_CATALOG = [];
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v9.95"; window.YGT_VER = YGT_VER;
+  var YGT_VER = "v9.96"; window.YGT_VER = YGT_VER;
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
@@ -19905,6 +19906,7 @@ notify pgrst, 'reload schema';
   <div class="yg-top"><button type="button" class="rp-btn sm" onclick="ygtSet.close()">← Geri</button><strong>EL KİTABI</strong><span style="width:64px;"></span></div>
   <div class="yg-card yg-help"><h3>Ekip</h3>
     <details><summary>Yeni biri işe başladı</summary><ol><li>Menü, Ekip Hesapları, Yeni hesap aç.</li><li>Adını, kullanıcı adını, ilk şifresini yaz ve görevini seç.</li><li>Kullanıcı adını ve şifreyi kendisine ver. Uygulamayı açıp ana ekrana eklesin, giriş yapsın, zilden bildirimi açsın.</li></ol></details>
+    <details><summary>Birinin adı yanlış yazılmış</summary><p>Personel ekranında kişinin kartında "Düzenle"ye bas, doğru adı yaz. Shift, çizelge, giriş hesabı ve eski kayıtlar da düzelir. Yayındaki shifti yeniden yayınla.</p></details>
     <details><summary>Biri şifresini unuttu</summary><p>Menü, Ekip Hesapları, o kişinin altında "Şifre değiştir". Yeni şifreyi yazıp kendisine söyle.</p></details>
     <details><summary>Biri işten ayrıldı</summary><p>Ekip Hesapları'nda "Hesabı sil"e iki kez dokun. O telefondan artık veri görülemez. Eski kayıtları kalır. Sonra Personel ekranından da kaldır ki shift listesinde çıkmasın.</p></details>
     <details><summary>Barista görevini veya shiftini görmüyor</summary><ol><li>Ekip Hesapları'ndaki adı ile Personel'deki adı aynı mı bak. Farklıysa eşleşmez.</li><li>Çizelgede ve Shift'te "Ekibe yayınla"ya bastığından emin ol.</li><li>Barista uygulamayı kapatıp yeniden açsın.</li></ol></details>
@@ -20089,6 +20091,7 @@ Deno.serve(handler);
           window.ygtGetSb().from("profiles").update(ch).eq("id", p.id).select("id").then(function (x) {
             if (x.error) throw x.error; if (!x.data || !x.data.length) throw new Error("yetki yok");
             if (me) { window.currentProfile.full_name = name; var dn = $("mgrDrawerName"); if (dn) dn.textContent = name; }
+            window.ygtRenameFromAccount(p.full_name, name).then(null, function (e) { toast("Eski kayıtlardaki ad güncellenemedi: " + msg(e)); });
             toast(name + " kaydedildi."); accounts();
           }).then(null, function (e) { toast("Kaydedilemedi: " + msg(e)); b.disabled = false; });
         };
@@ -20318,6 +20321,58 @@ Deno.serve(handler);
   setTimeout(function () { try { window.ygtGetSb().channel("ygt-settings-live").on("postgres_changes", { event: "*", schema: "public", table: "shift_plans", filter: "id=eq." + ID }, function () { window.ygtFetchSettings(); }).subscribe(); } catch (e) {} }, 1700);
 })();
 </script>
+<div class="ygt-sheet" id="ygtPersonSheet" hidden onclick="if(event.target===this)ygtPerson.close()"><div class="ygt-sheet-in" role="dialog" aria-modal="true" aria-labelledby="peTitle">
+  <div class="ygt-sheet-h"><strong id="peTitle">Personeli düzenle</strong><button type="button" class="sd-arr" onclick="ygtPerson.close()" aria-label="Kapat">×</button></div>
+  <label class="form-label" for="peName">Ad soyad</label><input type="text" id="peName" class="input-field" autocomplete="off">
+  <label class="form-label" for="peRole" style="display:block;margin-top:12px;">Görev</label><input type="text" id="peRole" class="input-field" autocomplete="off">
+  <label class="form-label" for="pePhone" style="display:block;margin-top:12px;">Telefon</label><input type="tel" id="pePhone" class="input-field" autocomplete="off">
+  <button type="button" class="btn btn-primary" id="peSave" style="width:100%;margin-top:14px;" onclick="ygtPerson.save()">Kaydet</button>
+</div></div>
+<script id="ygtPersonScript">
+/* Ad tek yerden değişir: personel listesi, shift, çizelge, giriş hesabı ve eski kayıtlar birlikte düzelir */
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, id = null, up = function (s) { return String(s || "").trim().toLocaleUpperCase("tr-TR"); }, K = function (s) { return window.ygtNormPerson(s); };
+  function local(old, name) {
+    if (!old || old === name) return;
+    var from = [up(old), up(formatStaffShortName(old))], to = [up(name), up(formatStaffShortName(name))];
+    // Aynı kısa ada sahip başka biri varsa shiftteki kısa ad kime ait bilinemez, ona dokunulmaz
+    var shared = staffList.filter(function (s) { return s.name !== name && up(formatStaffShortName(s.name)) === from[1]; }).length > 0;
+    var sw = function (n) { var i = from.indexOf(up(n)); return i < 0 || (i === 1 && shared) ? n : to[i]; };
+    var sh = window.ygtShiftGet();
+    Object.keys(sh.weeks || {}).forEach(function (w) { var c = sh.weeks[w].cells || {}; Object.keys(c).forEach(function (k) { if (c[k] && c[k].name) c[k].name = sw(c[k].name); }); });
+    sh.partTimeNames = (sh.partTimeNames || []).map(sw); window.ygtShiftSet(sh);
+    Object.keys(checklistsData.logs || {}).forEach(function (d) { Object.keys(checklistsData.logs[d] || {}).forEach(function (b) { var t = checklistsData.logs[d][b] || {}; Object.keys(t).forEach(function (k) { var e = t[k]; if (!e) return; if (e.by === old) e.by = name; if (e.by2 === old) e.by2 = name; }); }); });
+  }
+  function cloud(old, name, skipProfile) {
+    var sb = window.ygtGetSb(), ok = function (r) { if (r && r.error) throw r.error; };
+    var jobs = [["damage_logs", "reported_by"], ["staff_drinks", "staff_name"], ["break_logs", "staff_name"]].map(function (t) { var v = {}; v[t[1]] = name; return sb.from(t[0]).update(v).eq(t[1], old).then(ok); });
+    if (!skipProfile) jobs.push(sb.from("profiles").select("id,full_name").then(function (r) { ok(r); var m = r.data.filter(function (p) { return K(p.full_name) === K(old); }); if (m.length !== 1 || m[0].full_name === name) return; var was = m[0].full_name; return sb.from("profiles").update({ full_name: name }).eq("id", m[0].id).select("id").then(function (x) { ok(x); if (was !== old) return cloud(was, name, true); }); }));
+    return Promise.all(jobs);
+  }
+  // Hesap ekranından ad değişince personel listesi de uyar
+  window.ygtRenameFromAccount = function (old, name) {
+    if (!old || old === name) return Promise.resolve();
+    var m = staffList.filter(function (s) { return K(s.name) === K(old); });
+    if (m.length === 1) { var was = m[0].name; m[0].name = name; local(was, name); saveAll(); if (was !== old) cloud(was, name, true).then(null, function () {}); }
+    return cloud(old, name, true);
+  };
+  window.ygtPerson = {
+    edit: function (x) { var s = staffList.find(function (p) { return String(p.id) === String(x); }); if (!s) return; id = s.id; $("peName").value = s.name; $("peRole").value = s.role || ""; $("pePhone").value = s.phone || ""; $("ygtPersonSheet").hidden = false; },
+    close: function () { $("ygtPersonSheet").hidden = true; },
+    save: function () {
+      var s = staffList.find(function (p) { return p.id === id; }), name = $("peName").value.replace(/\s+/g, " ").trim(); if (!s) return;
+      if (!name) { showToast("Ad soyad yaz."); return; }
+      if (staffList.some(function (p) { return p.id !== id && up(p.name) === up(name); })) { showToast("Bu adda biri zaten var."); return; }
+      var old = s.name, b = $("peSave"); s.name = name; s.role = $("peRole").value.trim(); s.phone = $("pePhone").value.trim(); local(old, name);
+      if (!saveAll()) return; renderStaff(); renderStaffSales();
+      if (old === name) { window.ygtPerson.close(); showToast("Kaydedildi."); return; }
+      b.disabled = true;
+      cloud(old, name).then(function () { showToast(name + " olarak düzeltildi. Shift yayındaysa yeniden yayınla."); }, function (e) { showToast("Listede düzeldi ama hesabı ve eski kayıtları güncellenemedi: " + ((e && e.message) || "bağlantı hatası")); }).then(function () { b.disabled = false; window.ygtPerson.close(); });
+    }
+  };
+})();
+</script>
+
 <style id="ygtBreakStyle">
   .bk-row { padding: 12px 0; border-top: 1px solid var(--border, #e2e8f0); } .bk-row:first-child { border-top: 0; } .bk-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .bk-row b { font-size: .95rem; color: var(--text); } .bk-row small { display: block; margin-top: 2px; font-size: .82rem; line-height: 1.4; color: var(--muted, #64748b); } .bk-row small.w { color: #b45309; font-weight: 700; } .bk-n { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; } .bk-n.w { color: #d30303; } .bk-row .btn { min-height: 44px; }
   .ygt-ip-new { background: rgba(211,3,3,.06) !important; } .ygt-ip-chosen b { font-weight: 800; }
