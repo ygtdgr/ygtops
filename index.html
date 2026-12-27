@@ -5722,6 +5722,18 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
   #rpPushCard .rp-btn:not([hidden]) { min-height: 44px; padding: 0 20px; flex: none; }
   #rpPushCard .rp-btn[hidden] { display: none !important; }
   #ygtNotifPermRow p { margin: 0; font-size: 0.78rem; line-height: 1.4; color: var(--muted, #64748b); }
+  /* Üst şerit telefonun durum alanıyla (#121116) kesintisiz birleşir; altında ve sol kenarda gri gölge yok */
+  body #homeView .ygt-orig-strip, body #rpHome .rp-banner-head {
+    background: radial-gradient(ellipse 62% 78% at 50% 100%, rgba(211, 3, 3, 0.26), transparent 74%) #121116 !important;
+    border-top: 0 !important; box-shadow: none !important;
+  }
+  body:not(.ygt-nye-off) #homeView .ygt-orig-strip, body:not(.ygt-nye-off) #rpHome .rp-banner-head {
+    background: linear-gradient(180deg, #121116 0%, rgba(18, 17, 22, 0) 62%),
+      radial-gradient(ellipse 46% 110% at 14% 100%, rgba(220, 38, 38, 0.30), transparent 72%),
+      radial-gradient(ellipse 46% 110% at 86% 100%, rgba(16, 185, 129, 0.22), transparent 72%), #121116 !important;
+    border-top: 0 !important; box-shadow: none !important;
+  }
+  #rpDrawerPanel:not(.open) { box-shadow: none; }
   /* Yeni logo */
   .ygt-orig-strip img, #rpHome .rp-banner-head img { height: 46px !important; max-height: 46px !important; max-width: 60px !important; width: auto !important; }
   .ygt-splash-logo-box img, #ygtLoginCard .ygt-login-logo img { width: auto !important; height: auto !important; max-width: min(214px, 56vw) !important; max-height: 88px !important; object-fit: contain; }
@@ -6038,7 +6050,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.63 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.64 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -15034,6 +15046,7 @@ function goHome() {
   document.getElementById("homeView").style.display = "flex";
   document.querySelectorAll(".panel-view").forEach(el => el.style.display = "none");
   switchHomeTab(activeHomeTab);
+  if (window.currentProfile && window.currentProfile.role === "mudur" && typeof window.ygtRefreshMgrKpis === "function") window.ygtRefreshMgrKpis();
 }
 
 function openPanel(name) {
@@ -21579,6 +21592,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
     if (prof.role === "mudur") {
       document.getElementById("ygtRolePortal").classList.remove("open");
       if (typeof goHome === "function") try { goHome(); } catch (e) {}
+      if (typeof window.ygtRefreshMgrKpis === "function") window.ygtRefreshMgrKpis();
       if (typeof window.ygtFetchMgrState === "function") window.ygtFetchMgrState();
       if (typeof window.ygtSyncNotifHomeState === "function") window.ygtSyncNotifHomeState();
       return;
@@ -24359,11 +24373,17 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
       showLanding();
     }
 
-    setTimeout(function () {
+    var splashStart = Date.now();
+    var splashTimer = setInterval(function () {
+      var settled = document.body.classList.contains("ygt-logged-in") || document.body.classList.contains("ygt-gate-locked");
+      var waited = Date.now() - splashStart;
+      if (waited < 1400 || (!settled && waited < 12000)) return;
+      clearInterval(splashTimer);
+      if (!settled) showLanding();
       var sp = document.getElementById("ygtSplashOverlay");
       if (sp) sp.classList.add("ygt-splash-hide");
       setTimeout(function () { if (sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 500);
-    }, 1400);
+    }, 100);
   });
 })();
 </script>
@@ -24421,7 +24441,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.63 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.64 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -24527,7 +24547,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v9.63";
+  var YGT_VER = "v9.64";
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
@@ -24727,8 +24747,8 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
       }
     }, function () {});
   };
-  document.addEventListener("DOMContentLoaded", function () {
-    setTimeout(function () { if (typeof ygtRefreshMgrKpis === "function") ygtRefreshMgrKpis(); }, 1800);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && window.currentProfile && window.currentProfile.role === "mudur") window.ygtRefreshMgrKpis();
   });
 })();
 </script>
