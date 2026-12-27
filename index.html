@@ -6038,7 +6038,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.62 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.63 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -23399,9 +23399,13 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
   };
 
   window.rpLoadShift = function () {
-    sb.from("shift_plans").select("*").order("updated_at", { ascending: false }).limit(1).then(function (res) {
+    sb.from("shift_plans").select("*").eq("id", "active_shift").maybeSingle().then(function (res) {
       var box = document.getElementById("rpShiftBox");
-      var row = res.data && res.data[0];
+      if (res && res.error) {
+        box.innerHTML = '<p style="font-size:0.84rem;color:var(--muted);text-align:center;padding:14px 0;">Shift planı alınamadı. Bağlantını kontrol edip Yenile de.</p>';
+        return;
+      }
+      var row = res.data;
       if (!row || !row.data || !row.data.sections) {
         box.innerHTML = '<p style="font-size:0.84rem;color:var(--muted);text-align:center;padding:14px 0;">Yayınlanmış shift planı henüz yok.</p>';
         return;
@@ -24417,7 +24421,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.62 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.63 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -24523,7 +24527,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v9.62";
+  var YGT_VER = "v9.63";
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
@@ -26413,7 +26417,19 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
       if (typeof showToast === "function") showToast("Bu çizelgede atanmış görev yok.");
       return;
     }
-    sb.from("checklist_entries").upsert(upserts).then(function (res) {
+    // Tekrar yayınlarken tamamlanmış görevler tamamlanmış kalır.
+    sb.from("checklist_entries").select("id,done,done_by").eq("entry_date", dt).then(function (old) {
+      if (old && old.error) return old;
+      var doneMap = {};
+      ((old && old.data) || []).forEach(function (x) { if (x.done) doneMap[x.id] = x; });
+      upserts = upserts.filter(function (u) { return !doneMap[u.id]; });
+      if (!upserts.length) return { allDone: true };
+      return sb.from("checklist_entries").upsert(upserts);
+    }).then(function (res) {
+      if (res && res.allDone) {
+        if (typeof showToast === "function") showToast("Bu çizelgedeki atanmış görevlerin hepsi zaten tamamlanmış.");
+        return;
+      }
       if (res && res.error) {
         if (typeof showToast === "function") showToast("Yayınlanamadı: " + (res.error.message || "Hata"));
         return;
