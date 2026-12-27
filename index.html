@@ -3563,8 +3563,8 @@ window.ygtGetSb = function () {
 </script>
 
 <style id="ygtMyTasksStyles">
-#ygtMyTasksCard { display:flex; align-items:center; gap:12px; width:calc(100% - 32px); box-sizing:border-box; min-height:56px; margin:0 auto 12px; padding:12px 16px; border:1px solid var(--border,rgba(15,23,42,.12)); border-radius:16px; background:var(--surface,#fff); color:var(--text,#111); font:inherit; text-align:left; cursor:pointer; }
-#ygtMyTasksCard[hidden] { display:none; }
+#ygtMyTasksCard, #rpBreaksCard { display:flex; align-items:center; gap:12px; width:calc(100% - 32px); box-sizing:border-box; min-height:56px; margin:0 auto 12px; padding:12px 16px; border:1px solid var(--border,rgba(15,23,42,.12)); border-radius:16px; background:var(--surface,#fff); color:var(--text,#111); font:inherit; text-align:left; cursor:pointer; }
+#ygtMyTasksCard[hidden], #rpBreaksCard[hidden], body.off-breaks #rpBreaksCard { display:none; } #rpBreaksCard { width:100%; } #rpBreaksCard b { flex:none; font-size:.95rem; } #rpBreaksCard span { flex:1; min-width:0; text-align:right; font-size:.85rem; font-weight:700; color:var(--muted); } #rpBreaksCard.on span { color:#d30303; }
 #ygtMyTasksCard b { flex:1; font-size:.95rem; }
 #ygtMyTasksCard span { font-size:.85rem; font-weight:800; color:#d30303; }
 #ygtMyTasksCard.done span { color:#15803d; }
@@ -6181,7 +6181,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v10.6 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v10.7 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -12802,6 +12802,7 @@ renderActionReport();
           <button type="button" class="rp-trn-strip-all" onclick="rpOpen('training')" style="margin-left:auto;">Tümünü Gör →</button>
         </div>
       </div>
+      <button type="button" id="rpBreaksCard" onclick="ygtOpenActiveBreaks()" hidden><b>Aktif mola</b><span></span></button>
       <div class="rp-grid" id="rpMenuGrid"></div>
     </div>
 
@@ -16440,7 +16441,7 @@ let YGT_SB_CATALOG = [];
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v10.6 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v10.7 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -16546,7 +16547,7 @@ let YGT_SB_CATALOG = [];
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v10.6"; window.YGT_VER = YGT_VER;
+  var YGT_VER = "v10.7"; window.YGT_VER = YGT_VER;
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
@@ -20725,7 +20726,7 @@ const LEADS = ["mudur", "head_barista"];
 export function recipients(type: string, who: string, me: Profile, all: Profile[]): Profile[] {
   const others = all.filter((p) => p.id !== me.id);
   if (type === "test") return [me];
-  if (type === "break_end") return [me, ...others.filter((p) => p.role === "mudur")];
+  if (type === "break_end") return [me, ...others.filter((p) => LEADS.includes(p.role))];
   if (type === "damage" || type === "drink" || type === "cleaning") return others.filter((p) => LEADS.includes(p.role));
   if (!LEADS.includes(me.role)) return [];
   if (type === "task") return others.filter((p) => isNamed(who, p));
@@ -20774,7 +20775,7 @@ async function fromTimer(q: { secret?: unknown; items?: unknown }): Promise<Resp
   let sent = 0;
   for (const it of items) {
     const own = devices.filter((d) => d.user_id === it.uid);
-    const mgr = devices.filter((d) => d.user_id !== it.uid && all.some((p) => p.id === d.user_id && p.role === "mudur"));
+    const mgr = devices.filter((d) => d.user_id !== it.uid && all.some((p) => p.id === d.user_id && LEADS.includes(p.role)));
     const name = String(it.name || "Personel").slice(0, 60), mins = Number(it.mins) || 15;
     sent += (await sendAll(own, { title: "Molan bitti", body: mins + " dakikalık molan doldu. Uygulamadan dönüşünü işaretle.", url: APP_URL })).sent;
     sent += (await sendAll(mgr, { title: "Mola süresi doldu", body: name + ", " + mins + " dk", url: APP_URL })).sent;
@@ -21283,10 +21284,11 @@ notify pgrst, 'reload schema';
   function draw() {
     var box = $("ygtActiveBreaksList"); if (!box || (document.activeElement && document.activeElement.id === "bkEdit")) return;
     var now = Date.now(), act = rows.filter(function (b) { return b.status === "active"; }), end = rows.filter(function (b) { return b.status !== "active"; });
+    var view = !window.currentProfile || window.currentProfile.role !== "mudur";
     var row = function (b) {
       var on = b.status === "active", left = Math.round((due(b) - now) / 1000), f = forgot(b), a = Math.abs(left), t = String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0"), late = !f && Number(b.actual_min) - Number(b.planned_min);
-      return '<div class="bk-row"><div class="bk-top"><div><b>' + esc(b.staff_name || "Personel") + "</b><small>" + (on || f ? "Çıkış " + hm(b.started_at) + ", " + b.planned_min + " dk" : hm(b.started_at) + " - " + hm(b.ended_at)) + '</small>' + (f ? '<small class="w">Kapatmayı unuttu, dönüş saati belli değil</small>' : "") + '</div><span class="bk-n' + ((on && left < 0) || late > 0 ? " w" : "") + '">' + (on ? (left < 0 ? "+" + t : t) : f ? "?" : b.actual_min + " dk") + "</span></div>" +
-        (editId === b.id ? '<div class="sd-line"><input type="time" class="input-field" id="bkEdit" aria-label="Dönüş saati" value="' + (f || on ? "" : hm(b.ended_at)) + '"><button type="button" class="btn btn-primary" data-id="' + esc(b.id) + '" onclick="ygtBreaks.save(this.dataset.id)">Kaydet</button></div>'
+      return '<div class="bk-row"><div class="bk-top">' + ygtAvTag("", b.staff_name || "Personel", 34) + '<div style="flex:1;min-width:0;"><b>' + esc(b.staff_name || "Personel") + "</b><small>" + (on || f ? "Çıkış " + hm(b.started_at) + ", " + b.planned_min + " dk" : hm(b.started_at) + " - " + hm(b.ended_at)) + '</small>' + (f ? '<small class="w">Kapatmayı unuttu, dönüş saati belli değil</small>' : "") + '</div><span class="bk-n' + ((on && left < 0) || late > 0 ? " w" : "") + '">' + (on ? (left < 0 ? "+" + t : t) : f ? "?" : b.actual_min + " dk") + "</span></div>" +
+        (view ? "" : editId === b.id ? '<div class="sd-line"><input type="time" class="input-field" id="bkEdit" aria-label="Dönüş saati" value="' + (f || on ? "" : hm(b.ended_at)) + '"><button type="button" class="btn btn-primary" data-id="' + esc(b.id) + '" onclick="ygtBreaks.save(this.dataset.id)">Kaydet</button></div>'
           : '<div class="sd-line">' + (on ? '<button type="button" class="btn btn-primary" data-id="' + esc(b.id) + '" onclick="ygtBreaks.finish(this.dataset.id)">Şimdi bitir</button>' : "") + '<button type="button" class="btn btn-secondary" data-id="' + esc(b.id) + '" onclick="ygtBreaks.edit(this.dataset.id)">Dönüş saatini yaz</button></div>') + "</div>";
     };
     var sec = function (t, a, empty) { return '<h3 class="mx-h" style="margin-top:14px;">' + t + "</h3>" + (a.length ? a.map(row).join("") : '<p class="sd-free">' + empty + "</p>"); };
@@ -21303,6 +21305,19 @@ notify pgrst, 'reload schema';
   window.ygtRefreshActiveBreaks = load;
   window.ygtOpenActiveBreaks = function () { editId = null; $("ygtActiveBreaksList").textContent = "Yükleniyor..."; $("ygtActiveBreaksModal").style.display = "flex"; load(); clearInterval(tick); var n = 0; tick = setInterval(function () { draw(); if (++n % 20 === 0) load(); }, 1000); };
   window.ygtCloseActiveBreaks = function () { $("ygtActiveBreaksModal").style.display = "none"; clearInterval(tick); };
+
+  /* Head baristanın ana ekranı */
+  function headCard() {
+    var c = $("rpBreaksCard"), u = window.currentProfile, sb = window.ygtGetSb && window.ygtGetSb(); if (!c) return;
+    if (!u || !sb || u.role !== "head_barista") { c.hidden = true; return; }
+    sb.from("break_logs").select("staff_name,planned_min,started_at").eq("status", "active").eq("entry_date", ssTodayISO()).then(function (r) {
+      if (!r || r.error || window.currentProfile !== u) return; var n = r.data.map(function (b) { return String(b.staff_name || "Personel").split(" ")[0]; });
+      c.hidden = false; c.classList.toggle("on", !!n.length); c.querySelector("span").textContent = n.length ? n.length + " kişi: " + n.join(", ") : "Molada kimse yok";
+    }, function () {});
+  }
+  window.ygtHeadBreaks = headCard; var hu = null, hn = 0;
+  setInterval(function () { var id = window.currentProfile ? window.currentProfile.id : null; if (id !== hu || (++hn % 10 === 0 && id && document.visibilityState === "visible")) { hu = id; headCard(); } }, 3000);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") headCard(); });
 
   /* Personelin kendi telefonu */
   var mine = function () { return window.rpGetActiveBreak ? window.rpGetActiveBreak() : null; };
