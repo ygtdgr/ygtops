@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="tr" data-theme="light"><head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<style>:root{--sat:env(safe-area-inset-top,0px)}</style>
 <title>YGT OPS</title>
 <link rel="icon" type="image/png" href="icon-192.png?v=962" />
 <link rel="shortcut icon" href="icon-192.png?v=962" />
@@ -4113,7 +4114,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 12px;
+    padding: calc(14px + var(--sat)) 16px 12px;
     pointer-events: none;
   }
   .ygt-sp-close {
@@ -4182,7 +4183,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     padding: 24px 22px calc(22px + env(safe-area-inset-bottom, 0px));
   }
   .ygt-sp-content.no-img {
-    padding-top: calc(74px + env(safe-area-inset-top, 0px));
+    padding-top: calc(74px + var(--sat));
   }
   .ygt-sp-title {
     margin: 0 0 12px;
@@ -4430,7 +4431,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px;
+    padding: calc(8px + var(--sat)) 14px 8px;
     background: #0f172a;
     color: #fff;
     font-size: 0.78rem;
@@ -4976,10 +4977,10 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     margin-left: calc(50% - 50vw) !important;
     margin-right: calc(50% - 50vw) !important;
     margin-top: 0 !important;
-    padding-top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+    padding-top: calc(12px + var(--sat)) !important;
   }
   .ygt-orig-strip {
-    padding-top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+    padding-top: calc(12px + var(--sat)) !important;
     margin-top: 0 !important;
   }
   /* On sub-panels inside #ygtRolePortal, keep clean top breathing room */
@@ -5796,6 +5797,26 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
   .mx-ent { padding: 10px 0; border-top: 1px solid var(--border); } .mx-ent small { display: block; font-size: 0.8rem; color: var(--muted, #64748b); } .mx-ph { display: flex; gap: 8px; } .mx-ph img { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; }
   .mx-res button { display: block; width: 100%; min-height: 48px; padding: 8px 10px; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--text); text-align: left; font: 600 0.88rem Inter, sans-serif; } .mx-res small { display: block; font-weight: 500; font-size: 0.75rem; color: var(--muted, #64748b); }
   #checklistsPanel:not(.chk-editing) .chk-edit, #checklistsPanel:not(.chk-editing) #chkTasksContainer .mini-btn.del { display: none !important; }
+  /* Tam ekran: içerik kamera boşluğunun altından başlar, zemin en üste uzanır */
+  #homeView .home-menu-btn { top: calc(12px + var(--sat)) !important; }
+  body.ygt-logged-in.ygt-on-home #ygtNotifBtn { top: calc(12px + var(--sat)) !important; }
+  body.ygt-logged-in.ygt-on-home #ygtNotifBtn .ygt-notif-badge { top: -3px; right: -2px; }
+  .panel-view { padding-top: calc(20px + var(--sat)); }
+  #ygtRolePortal .rp-panel { padding-top: calc(14px + var(--sat)) !important; }
+  .home-menu-drawer, #rpDrawerPanel { padding-top: calc(18px + var(--sat)) !important; }
+  .ygt-lp-header { padding-top: var(--sat); }
+  #ygtNotifPanel { top: calc(66px + var(--sat)) !important; }
+  #ygtNotifToast { top: calc(16px + var(--sat)) !important; }
+  #ygtInstallBanner { top: calc(12px + var(--sat)) !important; }
+  .theme-toggle { top: calc(16px + var(--sat)); }
+  .ss-fs-close { top: calc(10px + var(--sat)) !important; }
+  .ss-fs-backdrop, .shift-ss-backdrop, .cash-ss-backdrop { padding-top: calc(12px + var(--sat)) !important; }
+  .modal-backdrop, #ygtPoolModal, #ygtPhotoView, #ygtLoginBackdrop { padding-top: calc(16px + var(--sat)) !important; }
+  #ygtLiveCamModal { padding-top: var(--sat); }
+  #ygtStandardsModal > div:first-child { padding-top: calc(12px + var(--sat)) !important; }
+  #ygtEditDmgModal, #ygtAssignModal, #ygtInstallModal, #rpMyTasksModal, #ygtTutorialModal, #ygtTermsModal, #ygtAuditModal, #ygtBadgesModal, #ygtEditTrnModal, #ygtStoreModal, #ygtAutoRepairModal, #ygtActiveBreaksModal, #ygtExtraTaskPickerModal, #ygtStaffDayPhotosModal { padding-top: calc(16px + var(--sat)) !important; }
+  .ygt-sheet-in { max-height: min(86dvh, calc(100dvh - 24px - var(--sat))); }
+  @media (min-width: 960px) { body.ygt-logged-in.ygt-on-home #ygtNotifBtn { top: calc(14px + var(--sat)) !important; } }
   /* Yeni logo */
   .ygt-orig-strip img, #rpHome .rp-banner-head img { height: 46px !important; max-height: 46px !important; max-width: 60px !important; width: auto !important; }
   .ygt-splash-logo-box img, #ygtLoginCard .ygt-login-logo img { width: auto !important; height: auto !important; max-width: min(214px, 56vw) !important; max-height: 88px !important; object-fit: contain; }
@@ -6052,7 +6073,6 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <div class="home-menu-label">Bölümler</div>
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); openPanel('pool');"><span style="flex:1;">Ürün / Grup Havuzu</span></button>
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); openPanel('action');"><span style="flex:1;">Aksiyon</span></button>
-    <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); openPanel('cashClose');"><span style="flex:1;">Kasa Kapanış</span></button>
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenManagerPool('all');"><span style="flex:1;">Foto &amp; Hasar Havuzu</span></button>
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenStandards();"><span style="flex:1;">Standart Rehberi</span></button>
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenRecipes();"><span style="flex:1;">Reçeteler</span></button>
@@ -6112,7 +6132,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.70 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.72 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -6133,7 +6153,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
   </div>
   <div id="ygtMgrKpiStrip" aria-label="Günlük Operasyon Özeti">
     <div class="ygt-kpi-card alert" onclick="openPanel('damage')">
-      <div class="ygt-kpi-lbl">Micros Bekleyen</div>
+      <div class="ygt-kpi-lbl">Girilecek Kayıt</div>
       <div class="ygt-kpi-val" id="ygtKpiDmg">—</div>
     </div>
     <div class="ygt-kpi-card" onclick="openPanel('damage')">
@@ -6168,7 +6188,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     </button>
     <button type="button" class="menu-card" onclick="openPanel('damage')">
       <span class="menu-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.2L2.8 17.5A2 2 0 0 0 4.5 20.5H19.5A2 2 0 0 0 21.2 17.5L13.7 4.2A2 2 0 0 0 10.3 4.2Z"></path><path d="M12 9.2V13.2"></path><circle cx="12" cy="16.4" r="0.6" fill="currentColor" stroke="none"></circle></svg></span>
-      <span class="menu-card-body"><span class="menu-card-title">ZAYİİ VE İÇECEK</span><span class="menu-card-desc">Micros'a girilecek günlük tek liste</span></span>
+      <span class="menu-card-body"><span class="menu-card-title">ZAYİİ VE İÇECEK</span><span class="menu-card-desc">İçilen, kırılan ve SKT tek listede</span></span>
       <span class="menu-card-arr" aria-hidden="true">›</span>
     </button>
   </div>
@@ -6358,7 +6378,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <div class="panel-page-title">ZAYİİ VE İÇECEK</div>
   </div>
 
-  <!-- Micros'a girilecek günlük tek liste -->
+  <!-- Günlük tek liste -->
   <div id="mxView">
     <div class="card sd-head">
       <div class="sd-week">
@@ -6379,7 +6399,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
   </div>
 
   <div id="mxOld" style="display:none;">
-  <button type="button" class="mx-old" onclick="ygtMx.old(false)">‹ Micros listesine dön</button>
+  <button type="button" class="mx-old" onclick="ygtMx.old(false)">‹ Günlük listeye dön</button>
   <!-- Zayii Listeleri Görünümü -->
   <div id="damageListView">
     <div class="card" id="ygtStaffDmgCard" hidden style="display:none;margin-bottom:14px;">
@@ -13742,32 +13762,9 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
   </div>
 
   <div class="card" style="margin-bottom:0;">
-    <div class="card-header">
-      <div class="card-title">Sonuç Ekranı (SS İçin Hazır)</div>
-      <button type="button" class="mini-btn info" onclick="openChkFullscreen()">Tam Ekran SS</button>
-    </div>
-    <div id="chkScreenshotCard" class="ss-shot-card">
-      <div class="ss-shot-accent"></div>
-      <div class="ss-shot-body">
-        <div class="ss-shot-hero">
-          <img id="chkBrandLogo" class="ss-shot-logo-hero" alt="YGT OPS">
-          <div class="ss-shot-title" id="chkShotTitle">PAZARTESİ ÇİZELGESİ</div>
-          <div class="ss-shot-sub">
-            <span class="ss-period-pill" id="chkShotShiftPill">AÇILIŞ</span>
-            <span id="chkShotSubtitle">—</span>
-          </div>
-        </div>
-        <div id="chkSummaryContainer" style="margin-top:10px;"></div>
-        <div class="ss-shot-foot">
-          <span>Temizlik &amp; Görev Çizelgesi</span>
-          <span id="chkShotStamp">—</span>
-        </div>
-      </div>
-    </div>
-    <div id="chkFullscreenOverlay" class="ss-fs-backdrop" onclick="if(event.target===this) closeChkFullscreen()">
-      <button type="button" class="ss-fs-close" onclick="closeChkFullscreen()" aria-label="Kapat">×</button>
-      <div class="ss-fs-inner" id="chkFullscreenSlot"></div>
-    </div>
+    <div class="card-header"><div class="card-title">Çizelge tablosu</div></div>
+    <div id="chkShot"></div>
+    <div class="ygt-rep-acts"><button type="button" class="btn btn-primary" onclick="ygtReport.view('chkShot')">Tam ekran</button><button type="button" class="btn btn-secondary" onclick="ygtReport.share('chkShot')">Paylaş</button></div>
   </div>
 </div>
 
@@ -13819,42 +13816,18 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
   </div>
 
   <div class="card" style="margin-bottom:0;">
-    <div class="card-header">
-      <div class="card-title">Sonuç Listesi (SS İçin Hazır)</div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="mini-btn info" onclick="openSsFullscreen()">Tam Ekran SS</button>
-        <button type="button" class="mini-btn" onclick="copyStaffSalesReport()">WhatsApp</button>
-        <button type="button" class="mini-btn" onclick="printStaffSalesReport()">PDF</button>
-        <button type="button" class="mini-btn" style="background:#d30303;border-color:#d30303;color:#fff;" onclick="rpPublishSalesTable()">Yarışmada Paylaş</button>
-      </div>
-    </div>
+    <div class="card-header"><div class="card-title">Satış tablosu</div></div>
     <div class="form-group" style="margin-bottom:10px;">
       <select class="input-field" id="ssMetricFilter" onchange="renderStaffSales()">
         <option value="ALL">Tüm Metrikler</option>
       </select>
     </div>
-    <div id="ssScreenshotCard" class="ss-shot-card">
-      <div class="ss-shot-accent"></div>
-      <div class="ss-shot-body">
-        <div class="ss-shot-hero">
-          <img id="ssBrandLogo" class="ss-shot-logo-hero" alt="YGT OPS">
-          <div class="ss-shot-title">PERSONEL SATIŞ RAPORU</div>
-          <div class="ss-shot-sub">
-            <span class="ss-period-pill" id="ssShotPeriodPill">GÜNLÜK</span>
-            <span id="ssShotSubtitle">—</span>
-          </div>
-        </div>
-        <div id="ssShotKpis" class="ss-shot-kpis"></div>
-        <div id="ssSummaryContainer"></div>
-        <div class="ss-shot-foot">
-          <span>Performans Özeti</span>
-          <span id="ssShotStamp">—</span>
-        </div>
-      </div>
-    </div>
-    <div id="ssFullscreenOverlay" class="ss-fs-backdrop" onclick="if(event.target===this) closeSsFullscreen()">
-      <button type="button" class="ss-fs-close" onclick="closeSsFullscreen()" aria-label="Kapat">×</button>
-      <div class="ss-fs-inner" id="ssFullscreenSlot"></div>
+    <div id="ssShot"></div>
+    <div class="ygt-rep-acts">
+      <button type="button" class="btn btn-primary" onclick="ygtReport.view('ssShot')">Tam ekran</button>
+      <button type="button" class="btn btn-secondary" onclick="ygtReport.share('ssShot')">Paylaş</button>
+      <button type="button" class="btn btn-secondary" onclick="copyStaffSalesReport()">Metni kopyala</button>
+      <button type="button" class="btn btn-primary" style="background:#d30303;border-color:#d30303;color:#fff;" onclick="rpPublishSalesTable()">Ekibe yayınla</button>
     </div>
   </div>
 </div>
@@ -13960,7 +13933,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     </div>
     <div id="shiftTools" hidden>
       <button type="button" class="btn btn-secondary" onclick="shiftCopyPrevWeek()">Önceki haftayı kopyala</button>
-      <button type="button" class="btn btn-secondary" onclick="shiftOpenSS()">Ekran görüntüsü ve PNG</button>
+      <button type="button" class="btn btn-secondary" onclick="shiftOpenSS()">Tam ekran ve paylaş</button>
       <button type="button" class="btn btn-secondary" onclick="shiftToggleSettings()">Şablonu düzenle</button>
       <button type="button" class="btn btn-danger" onclick="shiftClearWeek()">Haftayı temizle</button>
     </div>
@@ -13979,7 +13952,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
         <div>
           <div class="form-group">
             <label class="form-label" for="shiftStoreInput">Şube / Mağaza Adı</label>
-            <input type="text" id="shiftStoreInput" class="input-field" placeholder="Örn: FORUM PLAZA" oninput="shiftUpdateMeta('store', this.value)">
+            <input type="text" id="shiftStoreInput" class="input-field" placeholder="Mağaza adı" oninput="shiftUpdateMeta('store', this.value)">
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label class="form-label" for="shiftTitleInput">Hafta Başlığı (boşsa otomatik hesaplanır)</label>
@@ -14046,7 +14019,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
             <div class="shift-shot-title">HAFTALIK SHIFT PLANI</div>
             <div class="shift-shot-sub">
               <span class="shift-pill" id="shiftCardWeekPill">ARALIK 3. HAFTA</span>
-              <span class="shift-pill-muted" id="shiftCardStorePill">FORUM PLAZA</span>
+              <span class="shift-pill-muted" id="shiftCardStorePill"></span>
             </div>
           </div>
         </div>
@@ -14071,18 +14044,6 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
   </div>
 </div>
 
-<!-- SHIFT Tam Ekran SS Overlay -->
-<div class="shift-ss-backdrop" id="shiftFsBackdrop" onclick="if(event.target===this)shiftCloseSS()">
-  <div class="shift-ss-inner">
-    <div class="shift-ss-actions">
-      <button type="button" class="btn btn-secondary btn-sm" id="shiftSsRotateBtn" onclick="shiftToggleSsRotate()">Yatay Döndür</button>
-      <button type="button" class="btn btn-primary btn-sm" onclick="shiftExportPNG()">PNG İndir</button>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="shiftCloseSS()">Kapat</button>
-    </div>
-    <div id="shiftSsMount"></div>
-  </div>
-</div>
-
 <!-- SHIFT kişi seçme -->
 <div class="ygt-sheet" id="shiftSheet" hidden onclick="if(event.target===this)shiftCloseCellModal()">
   <div class="ygt-sheet-in" role="dialog" aria-modal="true" aria-labelledby="shiftSheetTitle">
@@ -14097,7 +14058,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="btn btn-danger" id="shiftSheetClear" style="width:100%;margin-top:8px;" onclick="shiftClearCell()">Bu yeri boşalt</button>
   </div>
 </div>
-<!-- MICROS ayrıntı ve ürün ekleme -->
+<!-- Ayrıntı ve ürün ekleme -->
 <div class="ygt-sheet" id="mxSheet" hidden onclick="if(event.target===this)ygtMx.close()">
   <div class="ygt-sheet-in" role="dialog" aria-modal="true" aria-labelledby="mxSheetTitle">
     <div class="ygt-sheet-h"><div><strong id="mxSheetTitle"></strong><span id="mxSheetSub"></span></div><button type="button" class="sd-arr" onclick="ygtMx.close()" aria-label="Kapat">×</button></div>
@@ -14202,11 +14163,11 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
       </div>
     </div>
 
-    <!-- Masraf & Micros -->
+    <!-- Masraf & POS -->
     <div class="cash-section" style="margin-bottom:0;">
-      <div class="cash-section-title">Masraf &amp; Micros</div>
+      <div class="cash-section-title">Masraf &amp; POS</div>
       <div class="cash-row"><span class="cash-label">Masraf</span><input type="text" inputmode="decimal" class="cash-input" data-cash-field="masraf" placeholder="0" oninput="cashOnInput(this)"></div>
-      <div class="cash-row"><span class="cash-label">Micros</span><input type="text" inputmode="decimal" class="cash-input" data-cash-field="micros" placeholder="0" oninput="cashOnInput(this)"></div>
+      <div class="cash-row"><span class="cash-label">POS</span><input type="text" inputmode="decimal" class="cash-input" data-cash-field="micros" placeholder="0" oninput="cashOnInput(this)"></div>
     </div>
   </div>
 </div>
@@ -14289,7 +14250,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
         <option value="trendyol">Trendyol</option>
         <option value="yemeksepeti">Yemeksepeti</option>
         <option value="masraf">Masraf</option>
-        <option value="micros">Micros</option>
+        <option value="micros">POS</option>
       </select>
       <button type="button" class="btn btn-primary btn-sm" onclick="cashCalcApplyToField()">Alana Yaz</button>
     </div>
@@ -15482,52 +15443,11 @@ function renderChecklists() {
 
   const container = document.getElementById("chkTasksContainer");
   if (!container) return;
-  syncSsBrandLogo();
-  const shotTitle = document.getElementById("chkShotTitle");
-  if (shotTitle) shotTitle.textContent = tplKey === "lobby" ? "GÜNLÜK LOBİ GÖREVLERİ" : (tplKey === "proc" ? "GÜNLÜK PROSEDÜR LİSTESİ" : `${dayTitle} ÇİZELGESİ`);
-  const shotShiftPill = document.getElementById("chkShotShiftPill");
-  if (shotShiftPill) shotShiftPill.textContent = shiftLabel;
-  const shotSub = document.getElementById("chkShotSubtitle");
-  if (shotSub) shotSub.textContent = ssFormatTR(chkSelectedDate);
-  const shotStamp = document.getElementById("chkShotStamp");
-  if (shotStamp) shotStamp.textContent = `${totalCount} görev`;
-
-  const sumEl = document.getElementById("chkSummaryContainer");
-  if (sumEl) {
-    if (!tasks.length) {
-      sumEl.innerHTML = `<div class="empty-state">Bu çizelgede henüz görev yok.</div>`;
-    } else {
-      let lastShotSec = "";
-      const rowsHtml = tasks.map(t => {
-        const e = getChecklistEntry(tplKey, chkShift, t.id);
-        const hlHtml = t.highlight ? ` <span class="chk-hl">${esc(t.highlight)}</span>` : "";
-        let secRow = "";
-        if (t.section && t.section !== lastShotSec) {
-          lastShotSec = t.section;
-          secRow = `<tr style="background:rgba(249,115,22,0.14);"><td colspan="2" style="padding:5px 8px; font-size:0.68rem; font-weight:900; letter-spacing:0.5px; color:#ea580c;">${esc(t.section)}</td></tr>`;
-        }
-        return secRow + `
-          <tr>
-            <td style="padding:6px 8px; font-size:0.72rem; font-weight:700; line-height:1.25;">${esc(t.text)}${hlHtml}</td>
-            <td style="width:32%; padding:6px 6px; text-align:center; font-size:0.72rem; font-weight:${(e.by || e.by2) ? "800" : "500"}; color:${(e.by || e.by2) ? "var(--text)" : "var(--muted)"}; line-height:1.25;">${esc(formatChecklistBy(e))}</td>
-          </tr>
-        `;
-      }).join("");
-      sumEl.innerHTML = `
-        <div class="ss-table-wrap">
-          <table class="ss-table">
-            <thead>
-              <tr>
-                <th style="text-align:left; padding:7px 8px;">Görev</th>
-                <th style="width:30%; text-align:center; padding:7px 6px;">Yapan Kişi</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </div>
-      `;
-    }
-  }
+  ygtDrawChecklist("chkShot", {
+    title: tplKey === "lobby" ? "Günlük lobi görevleri" : (tplKey === "proc" ? "Günlük prosedür listesi" : dayTitle.charAt(0) + dayTitle.slice(1).toLocaleLowerCase("tr-TR") + " çizelgesi"),
+    shift: chkShift === "kapanis" ? "Kapanış" : "Açılış", date: ssFormatTR(chkSelectedDate),
+    tasks: tasks.map(t => { const e = getChecklistEntry(tplKey, chkShift, t.id), by = formatChecklistBy(e); return { text: t.text, highlight: t.highlight || "", section: t.section || "", done: Boolean(e.done || (e.photo_url && String(e.photo_url).trim())), by: e.by || e.by2 ? by : "" }; })
+  });
 
   if (!tasks.length) {
     container.innerHTML = `<div class="empty-state">Bu çizelgede henüz görev yok. Aşağıdan ekleyebilirsiniz.</div>`;
@@ -15613,39 +15533,6 @@ function renderChecklists() {
     const safeSec = esc(sec).replace(/'/g, "\'");
     return `<div style="margin:12px 0 6px; padding:5px 10px; border-radius:8px; background:rgba(249,115,22,0.14); color:#ea580c; font-size:0.74rem; font-weight:900; letter-spacing:0.5px; display:flex; align-items:center; justify-content:space-between; gap:8px;"><span>${esc(sec)} <span style="font-weight:600; opacity:0.8;">(boş)</span></span><button type="button" onclick="deleteChecklistSection('${safeSec}')" style="background:none; border:none; color:#ea580c; font-size:1rem; font-weight:900; cursor:pointer; line-height:1; padding:0 4px;" title="Bölümü sil">×</button></div>`;
   }).join("");
-}
-
-function fitCardInFullscreen(cardId, overlayId, slotId, cloneId) {
-  const card = document.getElementById(cardId);
-  const overlay = document.getElementById(overlayId);
-  const slot = document.getElementById(slotId);
-  if (!card || !overlay || !slot) return;
-  slot.innerHTML = "";
-  const clone = card.cloneNode(true);
-  clone.id = cloneId;
-  clone.classList.add("ss-fs-compact");
-  clone.style.transform = "scale(1)";
-  slot.appendChild(clone);
-  overlay.classList.add("open");
-
-  requestAnimationFrame(() => {
-    const availW = Math.max(100, window.innerWidth - 16);
-    const availH = Math.max(100, window.innerHeight - 16);
-    const rect = clone.getBoundingClientRect();
-    const scaleX = availW / (rect.width || 1);
-    const scaleY = availH / (rect.height || 1);
-    const scale = Math.min(1.05, scaleX, scaleY);
-    clone.style.transform = `scale(${scale.toFixed(4)})`;
-  });
-}
-
-function openChkFullscreen() {
-  fitCardInFullscreen("chkScreenshotCard", "chkFullscreenOverlay", "chkFullscreenSlot", "chkScreenshotCardClone");
-}
-
-function closeChkFullscreen() {
-  const overlay = document.getElementById("chkFullscreenOverlay");
-  if (overlay) overlay.classList.remove("open");
 }
 
 function buildChecklistReportText() {
@@ -16111,125 +15998,10 @@ function renderStaffSales() {
     }
   }
 
-  syncSsBrandLogo();
-  const periodLabel = ssPeriod === "weekly" ? "HAFTALIK" : (ssPeriod === "monthly" ? "AYLIK" : "GÜNLÜK");
-  const shotPeriodPill = document.getElementById("ssShotPeriodPill");
-  if (shotPeriodPill) shotPeriodPill.textContent = periodLabel;
-  const shotSub = document.getElementById("ssShotSubtitle");
-  if (shotSub) shotSub.textContent = range.label;
-  const shotStamp = document.getElementById("ssShotStamp");
-  if (shotStamp) shotStamp.textContent = `${summary.rows.length} personel`;
-
-  const shotKpis = document.getElementById("ssShotKpis");
-  if (shotKpis) {
-    const receiptKpi = `
-      <div class="ss-shot-kpi receipt">
-        <div class="ss-shot-kpi-label">Toplam Fiş</div>
-        <div class="ss-shot-kpi-val">${summary.totalReceipts.toLocaleString("tr-TR", { maximumFractionDigits: 2 })}</div>
-      </div>
-    `;
-    const metricKpis = summary.activeMetrics.map(m => {
-      const mt = summary.metricTotals[m.id] || 0;
-      const rate = ssFormatRate(mt, summary.totalReceipts);
-      return `
-        <div class="ss-shot-kpi">
-          <div class="ss-shot-kpi-label">${esc(m.name)}</div>
-          <div class="ss-shot-kpi-val">${mt.toLocaleString("tr-TR", { maximumFractionDigits: 2 })}</div>
-          <span class="ss-shot-kpi-rate">${rate}</span>
-        </div>
-      `;
-    }).join("");
-    shotKpis.innerHTML = receiptKpi + metricKpis;
-    shotKpis.style.display = "grid";
-  }
-
-  const getInitials = (name) => {
-    const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) return "?";
-    return (parts[0][0] + (parts[1] ? parts[1][0] : "")).toLocaleUpperCase("tr-TR");
-  };
-
-  const sumContainer = document.getElementById("ssSummaryContainer");
-  if (sumContainer) {
-    if (!summary.rows.length) {
-      sumContainer.innerHTML = `<div class="empty-state">Sonuç listesi için satış ekibinden personel ekleyin.</div>`;
-    } else if (!summary.activeMetrics.length) {
-      sumContainer.innerHTML = `<div class="empty-state">Sonuç listesi için en az bir satış metriği ekleyin.</div>`;
-    } else {
-      sumContainer.innerHTML = summary.activeMetrics.map(m => {
-        const sortedRows = summary.rows.slice().sort((a, b) => {
-          const vA = Number((a.byMetric[m.id] || 0).toFixed(2));
-          const vB = Number((b.byMetric[m.id] || 0).toFixed(2));
-          if (vB !== vA) return vB - vA;
-          const rA = a.receipts > 0 ? vA / a.receipts : -1;
-          const rB = b.receipts > 0 ? vB / b.receipts : -1;
-          if (rB !== rA) return rB - rA;
-          if (b.receipts !== a.receipts) return b.receipts - a.receipts;
-          return String(a.staff.name || "").localeCompare(String(b.staff.name || ""), "tr-TR");
-        });
-        const maxVal = Math.max(...sortedRows.map(r => Number(r.byMetric[m.id] || 0)), 1);
-        const bodyRows = sortedRows.map((r, idx) => {
-          const v = Number((r.byMetric[m.id] || 0).toFixed(2));
-          const hasSale = v > 0;
-          const rankCls = hasSale ? (idx === 0 ? "ss-rank-1" : (idx === 1 ? "ss-rank-2" : (idx === 2 ? "ss-rank-3" : ""))) : "";
-          const rowCls = hasSale && idx === 0 ? "ss-rank-top" : "";
-          const hasRate = r.receipts > 0;
-          const rate = ssFormatRate(v, r.receipts);
-          const barW = hasSale ? Math.min(100, Math.max(3, (v / maxVal) * 100)) : 0;
-          return `
-            <tr class="${rowCls}">
-              <td style="width:26px; text-align:center;"><span class="ss-rank-badge ${rankCls}">${idx + 1}</span></td>
-              <td>
-                <div class="ss-staff-cell">
-                  <div class="ss-avatar">${esc(getInitials(r.staff.name))}</div>
-                  <div class="ss-staff-name">${esc(formatStaffShortName(r.staff.name))}</div>
-                </div>
-              </td>
-              <td style="text-align:center; font-weight:${r.receipts > 0 ? '800' : '500'}; color:${r.receipts > 0 ? 'var(--text)' : 'var(--muted)'}; font-size:0.78rem;">${r.receipts.toLocaleString("tr-TR", { maximumFractionDigits: 2 })}</td>
-              <td style="text-align:center; min-width:96px;">
-                <div class="ss-metric-val" style="color:${hasSale ? 'var(--text)' : 'var(--muted)'};">${v.toLocaleString("tr-TR", { maximumFractionDigits: 2 })}</div>
-                <span class="ss-metric-rate${hasRate && hasSale ? '' : ' muted'}">${rate}</span>
-                ${hasSale ? `<div class="ss-bar-track"><div class="ss-bar-fill" style="width:${barW.toFixed(1)}%;"></div></div>` : ""}
-              </td>
-            </tr>
-          `;
-        }).join("");
-        const mt = summary.metricTotals[m.id] || 0;
-        const mRate = ssFormatRate(mt, summary.totalReceipts);
-        return `
-          <div class="ss-metric-block">
-            <div class="ss-metric-block-head">
-              <span class="ss-metric-block-title">${esc(m.name)}</span>
-              <span class="ss-metric-block-meta">${mt.toLocaleString("tr-TR", { maximumFractionDigits: 2 })} • ${mRate}</span>
-            </div>
-            <div class="ss-table-wrap">
-              <table class="ss-table">
-                <thead>
-                  <tr>
-                    <th style="text-align:center; width:26px;">#</th>
-                    <th style="text-align:left;">Personel</th>
-                    <th style="text-align:center; width:56px;">Fiş</th>
-                    <th style="text-align:center; width:100px;">${esc(m.name)}</th>
-                  </tr>
-                </thead>
-                <tbody>${bodyRows}</tbody>
-                <tfoot>
-                  <tr>
-                    <td colspan="2" style="font-size:0.68rem; font-weight:900; letter-spacing:0.05em;">TOPLAM</td>
-                    <td style="text-align:center; font-weight:900; font-size:0.78rem;">${summary.totalReceipts.toLocaleString("tr-TR", { maximumFractionDigits: 2 })}</td>
-                    <td style="text-align:center;">
-                      <div class="ss-metric-val">${mt.toLocaleString("tr-TR", { maximumFractionDigits: 2 })}</div>
-                      <span class="ss-metric-rate">${mRate}</span>
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-  }
+  ygtDrawSales("ssShot", {
+    periodLabel: periodTitleCap, subtitle: range.label, filter: activeFilter, metrics: staffSales.metrics,
+    rows: summary.rows.map(r => ({ name: r.staff.name, shortName: formatStaffShortName(r.staff.name), receipts: r.receipts, byMetric: r.byMetric }))
+  });
 }
 
 function buildStaffSalesReportText() {
@@ -16276,15 +16048,6 @@ function copyStaffSalesReport() {
   } else {
     legacyCopy();
   }
-}
-
-function openSsFullscreen() {
-  fitCardInFullscreen("ssScreenshotCard", "ssFullscreenOverlay", "ssFullscreenSlot", "ssScreenshotCardClone");
-}
-
-function closeSsFullscreen() {
-  const overlay = document.getElementById("ssFullscreenOverlay");
-  if (overlay) overlay.classList.remove("open");
 }
 
 function printStaffSalesReport() {
@@ -19109,12 +18872,12 @@ renderActionReport();
         if (!raw.accentColor) raw.accentColor = "#f58220";
         if (!raw.ptColor) raw.ptColor = "#f58220";
         if (typeof raw.ptEnabled !== "boolean") raw.ptEnabled = true;
-        if (typeof raw.store !== "string") raw.store = "FORUM PLAZA";
+        if (typeof raw.store !== "string") raw.store = "";
         return raw;
       }
     } catch (e) {}
     return {
-      store: "FORUM PLAZA",
+      store: "",
       accentColor: "#f58220",
       ptColor: "#f58220",
       ptEnabled: true,
@@ -19676,300 +19439,17 @@ renderActionReport();
     if (btn) btn.textContent = "Tam Ekran";
   };
 
-  window.shiftToggleSsRotate = function() {
-    const bd = document.getElementById("shiftFsBackdrop");
-    if (!bd) return;
-    const rotated = bd.classList.toggle("shift-fs-rotate");
-    const btn = document.getElementById("shiftSsRotateBtn");
-    if (btn) btn.textContent = rotated ? "Dikey Göster" : "Yatay Döndür";
-    requestAnimationFrame(() => { fitShiftSS(); setTimeout(fitShiftSS, 120); });
-  };
-
-  window.addEventListener("resize", () => {
-    const p = document.getElementById("shiftPanel");
-    if (p && p.classList.contains("shift-fs-mode")) applyAutoRotate(p);
-    fitShiftSS();
-  });
-
-  function fitShiftSS() {
-    const bd = document.getElementById("shiftFsBackdrop");
-    const mount = document.getElementById("shiftSsMount");
-    if (!bd || !mount || !bd.classList.contains("open")) return;
-    const card = mount.querySelector(".shift-shot-card");
-    if (!card) return;
-    card.style.transform = "scale(1)";
-    const availW = mount.clientWidth - 6;
-    const availH = mount.clientHeight - 6;
-    const cardW = card.offsetWidth;
-    const cardH = card.offsetHeight;
-    if (availW <= 0 || availH <= 0 || cardW <= 0 || cardH <= 0) return;
-    const scale = Math.min(availW / cardW, availH / cardH, 1.15);
-    card.style.transform = `scale(${scale.toFixed(4)})`;
-  }
-
-  window.shiftOpenSS = function() {
+  // Yayınlanan ve resme çevrilen plan: ekranda açık olan hafta
+  window.ygtShiftPlan = function() {
     ensureShiftInit();
-    renderShiftPanel();
-    const srcCard = document.getElementById("shiftMainCard");
-    const mount = document.getElementById("shiftSsMount");
-    const bd = document.getElementById("shiftFsBackdrop");
-    if (!srcCard || !mount || !bd) return;
-    const clone = srcCard.cloneNode(true);
-    clone.removeAttribute("id");
-    // Ensure CSS vars carry over to overlay backdrop
-    const accent = shiftState.accentColor || "#f58220";
-    const ptColor = shiftState.ptColor || "#f58220";
-    bd.style.setProperty("--shift-accent", accent);
-    bd.style.setProperty("--shift-accent-fg", contrastText(accent));
-    bd.style.setProperty("--shift-pt-color", ptColor);
-    bd.style.setProperty("--shift-pt-fg", contrastText(ptColor));
-    mount.innerHTML = "";
-    mount.appendChild(clone);
-    // Keep cloned logo synced and disable cell click handlers in SS mode
-    clone.querySelectorAll(".shift-cell").forEach(td => td.removeAttribute("onclick"));
-    clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
-    bd.classList.add("open");
-    applyAutoRotate(bd);
-    const rBtn = document.getElementById("shiftSsRotateBtn");
-    if (rBtn) rBtn.textContent = bd.classList.contains("shift-fs-rotate") ? "Dikey Göster" : "Yatay Döndür";
-    requestAnimationFrame(() => { fitShiftSS(); setTimeout(fitShiftSS, 120); });
-  };
-
-  window.shiftCloseSS = function() {
-    const bd = document.getElementById("shiftFsBackdrop");
-    if (bd) { bd.classList.remove("open"); bd.classList.remove("shift-fs-rotate"); }
-  };
-
-  document.addEventListener("keydown", function(e) {
-    if (e.key === "Escape") {
-      const bd = document.getElementById("shiftFsBackdrop");
-      if (bd && bd.classList.contains("open")) {
-        shiftCloseSS();
-      } else {
-        shiftExitFullscreen();
-      }
-    }
-  });
-
-  window.shiftExportPNG = function() {
-    ensureShiftInit();
-    const weekObj = getWeekObj(activeWeekKey);
-    const accent = shiftState.accentColor || "#f58220";
-    const accentFg = contrastText(accent);
-    const ptColor = shiftState.ptColor || "#f58220";
-    const ptFg = contrastText(ptColor);
-    const weekTitle = (weekObj.title || "").trim() || autoWeekTitle(activeWeekKey);
-    const storeName = (shiftState.store || "MAĞAZA").toLocaleUpperCase("tr-TR");
-
-    function renderCanvas(logoImg) {
-      const scale = 2;
-      const roleW = 240;
-      const dayW = 162;
-      const gapCol = 18;
-      const pad = 28;
-      const brandBarH = 74;
-      const headerH = 58;
-      const secH = 30;
-      const rowH = 34;
-      const gapH = 14;
-      const legendH = 38;
-      const totalW = pad * 2 + roleW + gapCol + dayW * 7;
-
-      let totalH = pad + brandBarH + 14 + headerH + 14;
-      shiftState.sections.forEach((sec, idx) => {
-        if (idx > 0) totalH += (sec.id === "off" ? gapH + 18 : gapH);
-        if (sec.showHeader) totalH += secH;
-        totalH += sec.rows.length * rowH;
-      });
-      totalH += legendH + pad;
-
-      const canvas = document.createElement("canvas");
-      canvas.width = totalW * scale;
-      canvas.height = totalH * scale;
-      const ctx = canvas.getContext("2d");
-      ctx.scale(scale, scale);
-
-      // Clean white background
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, totalW, totalH);
-
-      // Top accent bar
-      ctx.fillStyle = accent;
-      ctx.fillRect(0, 0, totalW, 6);
-
-      // Brand header band with YGT OPS logo
-      const x0 = pad;
-      let y = pad;
-      if (logoImg && logoImg.naturalWidth > 0 && logoImg.naturalHeight > 0) {
-        const maxLogoH = 52;
-        const maxLogoW = 220;
-        const ratio = Math.min(maxLogoW / logoImg.naturalWidth, maxLogoH / logoImg.naturalHeight);
-        const lw = logoImg.naturalWidth * ratio;
-        const lh = logoImg.naturalHeight * ratio;
-        ctx.drawImage(logoImg, x0, y + (brandBarH - lh) / 2 - 4, lw, lh);
-      } else {
-        ctx.fillStyle = "#0f172a";
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        ctx.font = "900 26px Inter, Arial, sans-serif";
-        ctx.fillText("YGT OPS.", x0, y + brandBarH / 2 - 4);
-      }
-
-      // Right side title + pills
-      ctx.textAlign = "right";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "900 20px Inter, Arial, sans-serif";
-      ctx.fillText("HAFTALIK SHIFT PLANI", totalW - pad, y + 22);
-      ctx.fillStyle = "#475569";
-      ctx.font = "700 13px Inter, Arial, sans-serif";
-      ctx.fillText(`${weekTitle}  •  ${storeName}`, totalW - pad, y + 46);
-
-      // Divider below brand band
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(x0, y + brandBarH - 2);
-      ctx.lineTo(totalW - pad, y + brandBarH - 2);
-      ctx.stroke();
-
-      y += brandBarH + 14;
-
-      // Table header row
-      ctx.fillStyle = accent;
-      ctx.fillRect(x0, y, roleW, headerH);
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x0, y, roleW, headerH);
-      ctx.fillStyle = accentFg;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = "800 14px Inter, Arial, sans-serif";
-      ctx.fillText(weekTitle, x0 + roleW / 2, y + 20);
-      ctx.font = "800 17px Inter, Arial, sans-serif";
-      ctx.fillText(storeName, x0 + roleW / 2, y + 41);
-
-      const gridX = x0 + roleW + gapCol;
-      for (let i = 0; i < 7; i++) {
-        const cx = gridX + i * dayW;
-        ctx.fillStyle = accent;
-        ctx.fillRect(cx, y, dayW, headerH);
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 1.6;
-        ctx.strokeRect(cx, y, dayW, headerH);
-        ctx.fillStyle = accentFg;
-        ctx.font = "700 12px Inter, Arial, sans-serif";
-        ctx.fillText(fmtTRDate(addDaysISO(activeWeekKey, i)), cx + dayW / 2, y + 20);
-        ctx.font = "800 15px Inter, Arial, sans-serif";
-        ctx.fillText(DAY_NAMES[i], cx + dayW / 2, y + 40);
-      }
-
-      y += headerH + 14;
-
-      shiftState.sections.forEach((sec, sIdx) => {
-        if (sIdx > 0) y += (sec.id === "off" ? gapH + 18 : gapH);
-        if (sec.showHeader) {
-          ctx.fillStyle = "#f1f5f9";
-          ctx.fillRect(x0, y, roleW, secH);
-          ctx.strokeStyle = "#0f172a";
-          ctx.lineWidth = 1.8;
-          ctx.strokeRect(x0, y, roleW, secH);
-          ctx.fillStyle = "#0f172a";
-          ctx.font = "800 14px Inter, Arial, sans-serif";
-          ctx.fillText(sec.title, x0 + roleW / 2, y + secH / 2 + 1);
-          y += secH;
-        }
-
-        const isOff = sec.id === "off" || (sec.title || "").trim().toLocaleUpperCase("tr-TR") === "OFF";
-        const secStartY = y;
-        sec.rows.forEach((row) => {
-          ctx.fillStyle = isOff ? "#e2e8f0" : accent;
-          ctx.fillRect(x0, y, roleW, rowH);
-          ctx.strokeStyle = "#0f172a";
-          ctx.lineWidth = 1.4;
-          ctx.strokeRect(x0, y, roleW, rowH);
-          ctx.fillStyle = isOff ? "#0f172a" : accentFg;
-          ctx.font = "800 12px Inter, Arial, sans-serif";
-          ctx.fillText(row.label, x0 + roleW / 2, y + rowH / 2 + 1);
-
-          for (let d = 0; d < 7; d++) {
-            const cx = gridX + d * dayW;
-            const cell = weekObj.cells[`${row.id}_${d}`] || null;
-            const rawName = cell ? (cell.name || "").trim() : "";
-            const note = cell ? (cell.note || "").trim() : "";
-            const displayText = rawName ? (note ? `${rawName} (${note})` : rawName) : "";
-            const cellIsPt = cell && shiftState.ptEnabled && (cell.pt === true || (cell.pt !== false && isNamePartTime(rawName)));
-
-            ctx.fillStyle = cellIsPt ? ptColor : "#ffffff";
-            ctx.fillRect(cx, y, dayW, rowH);
-            ctx.strokeStyle = "#1e293b";
-            ctx.lineWidth = 1;
-            ctx.strokeRect(cx, y, dayW, rowH);
-
-            if (displayText) {
-              ctx.fillStyle = cellIsPt ? ptFg : "#0f172a";
-              ctx.font = note ? "700 10.5px Inter, Arial, sans-serif" : "700 12px Inter, Arial, sans-serif";
-              ctx.fillText(displayText, cx + dayW / 2, y + rowH / 2 + 1, dayW - 10);
-            }
-          }
-          y += rowH;
-        });
-
-        // Outer frame around days grid for this section
-        ctx.strokeStyle = isOff ? "#0f172a" : accent;
-        ctx.lineWidth = 3;
-        ctx.strokeRect(gridX, secStartY, dayW * 7, sec.rows.length * rowH);
-      });
-
-      // Bottom legend
-      y += 18;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.font = "700 12px Inter, Arial, sans-serif";
-      let lx = x0;
-      ctx.fillStyle = accent;
-      ctx.fillRect(lx, y, 16, 16);
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(lx, y, 16, 16);
-      ctx.fillStyle = "#334155";
-      ctx.fillText("Shift Başlık / Vardiya", lx + 24, y + 8);
-      lx += 195;
-      if (shiftState.ptEnabled) {
-        ctx.fillStyle = ptColor;
-        ctx.fillRect(lx, y, 16, 16);
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(lx, y, 16, 16);
-        ctx.fillStyle = "#334155";
-        ctx.fillText("Part-Time Personel", lx + 24, y + 8);
-      }
-
-      canvas.toBlob(blob => {
-        if (!blob) return;
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `YGT_Shift_${activeWeekKey}.png`;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-        if (typeof showToast === "function") showToast("Logolu shift tablosu PNG olarak indirildi.");
-      }, "image/png");
-    }
-
-    // Use light-theme embedded YGT OPS logo for crisp white PNG background
-    const logoEl = document.querySelector(".home-logo.logo-light") || document.getElementById("shiftBrandLogo");
-    const logoSrc = logoEl ? logoEl.getAttribute("src") : "";
-    if (logoSrc) {
-      const img = new Image();
-      let done = false;
-      img.onload = () => { if (!done) { done = true; renderCanvas(img); } };
-      img.onerror = () => { if (!done) { done = true; renderCanvas(null); } };
-      img.src = logoSrc;
-      setTimeout(() => { if (!done) { done = true; renderCanvas(img.complete ? img : null); } }, 800);
-    } else {
-      renderCanvas(null);
-    }
+    const cells = getWeekObj(activeWeekKey).cells;
+    return { week_key: activeWeekKey, store: shiftState.store || "", sections: shiftState.sections.map(s => ({
+      name: s.title || "", off: isOffSec(s),
+      rows: s.rows.map(r => ({ label: r.label || "", cells: [0, 1, 2, 3, 4, 5, 6].map(d => {
+        const c = cells[`${r.id}_${d}`]; if (!c || !c.name) return null;
+        return { name: c.name, note: c.note || "", pt: Boolean(shiftState.ptEnabled && (c.pt === true || (c.pt !== false && isNamePartTime(c.name)))) };
+      }) }))
+    })) };
   };
 })();
 </script>
@@ -20207,7 +19687,7 @@ renderActionReport();
       ],
       [
         { label: "Masraf", val: show("masraf") },
-        { label: "Micros", val: show("micros") }
+        { label: "POS", val: show("micros") }
       ]
     ];
   }
@@ -20585,7 +20065,7 @@ renderActionReport();
       <div class="rp-hero">
         <img class="logo-light" src="" data-ygt-sync-logo="light" alt="YGT OPS" />
         <img class="logo-dark" src="" data-ygt-sync-logo="dark" alt="YGT OPS" />
-        <div class="ygt-store-sub" id="rpStoreName">Forum Plaza Gloria Jean's Coffees</div>
+        <div class="ygt-store-sub" id="rpStoreName"></div>
         <span class="rp-badge" id="rpRoleBadge">BARİSTA</span>
         <p class="rp-sub" id="rpUserGreet"></p>
         <button type="button" id="rpStreakPill" onclick="rpOpenBadgesModal()">
@@ -20743,7 +20223,7 @@ renderActionReport();
           <div class="rp-field"><label class="rp-lbl">Yemeksepeti</label><input class="rp-inp" id="rc_yemek" oninput="rpCalcCash()" /></div>
           <div class="rp-tot"><span>İkisinin toplamı</span><span id="rt_del">0,00 TL</span></div>
           <div class="rp-field"><label class="rp-lbl">Masraf</label><input class="rp-inp" id="rc_masraf" oninput="rpCalcCash()" /></div>
-          <div class="rp-field"><label class="rp-lbl">Micros</label><input class="rp-inp" id="rc_micros" oninput="rpCalcCash()" /></div>
+          <div class="rp-field"><label class="rp-lbl">POS</label><input class="rp-inp" id="rc_micros" oninput="rpCalcCash()" /></div>
         </div>
       </div>
     </div>
@@ -20846,25 +20326,7 @@ renderActionReport();
             <option value="ALL">Tüm Metrikler</option>
           </select>
         </div>
-        <div id="rpRaceShotCard" class="ss-shot-card">
-          <div class="ss-shot-accent"></div>
-          <div class="ss-shot-body">
-            <div class="ss-shot-hero">
-              <img id="rpRaceBrandLogo" class="ss-shot-logo-hero" alt="YGT OPS">
-              <div class="ss-shot-title">PERSONEL SATIŞ RAPORU</div>
-              <div class="ss-shot-sub">
-                <span class="ss-period-pill" id="rpRacePeriodPill">GÜNLÜK</span>
-                <span id="rpRaceSubtitle">—</span>
-              </div>
-            </div>
-            <div id="rpRaceKpis" class="ss-shot-kpis"></div>
-            <div id="rpRaceBoard"></div>
-            <div class="ss-shot-foot">
-              <span>Performans Özeti</span>
-              <span id="rpRaceStamp">0 personel</span>
-            </div>
-          </div>
-        </div>
+        <div id="raceShot"></div>
       </div>
     </div>
 
@@ -22255,6 +21717,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
     if (currentProfile.role === "mudur") { pill.style.display = "none"; return; }
     pill.style.display = "inline-flex";
     var calc = function (rows) {
+      if (!currentProfile) return;  // veri gelirken çıkış yapılmış
       var fn = normPerson(currentProfile.full_name);
       var un = normPerson(currentProfile.username);
       var byDate = {};
@@ -22332,6 +21795,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
       var mine = rows.filter(function (r) {
         if (!r || !r.done_by) return false;
         var who = normPerson(r.done_by);
+        if (!currentProfile) return 0;  // veri gelirken çıkış yapılmış
         var fn = normPerson(currentProfile.full_name);
         var un = normPerson(currentProfile.username);
         return matchesPersonName(who, fn, un) && !r.done;
@@ -23000,94 +22464,28 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
     }
   }
   function buildLocalSalesSnapshot() {
-    var pPill = document.getElementById("ssShotPeriodPill");
-    var pSub = document.getElementById("ssShotSubtitle");
-    var periodLabel = (pPill && pPill.textContent ? pPill.textContent.trim() : "GÜNLÜK") || "GÜNLÜK";
-    var subtitle = (pSub && pSub.textContent && pSub.textContent.trim() !== "—" ? pSub.textContent.trim() : rpTodayTr());
-
-    if (typeof computeStaffSalesSummary === "function" && typeof getStaffSalesRange === "function") {
-      try {
-        var range = getStaffSalesRange();
-        var sum = computeStaffSalesSummary(range, "ALL");
-        var metrics = (sum.activeMetrics || []).map(function (m) { return { id: String(m.id), name: String(m.name || "") }; });
-        var rows = (sum.rows || []).map(function (r) {
-          var bm = {};
-          var tot = 0;
-          metrics.forEach(function (m) {
-            var v = Number((r.byMetric && r.byMetric[m.id]) || 0);
-            bm[m.id] = v;
-            tot += v;
-          });
-          var fullName = (r.staff && (r.staff.name || r.staff.fullName)) || "";
-          var shortName = typeof formatStaffShortName === "function" ? formatStaffShortName(fullName) : fullName;
-          return {
-            id: r.staff ? String(r.staff.id) : fullName,
-            name: fullName,
-            shortName: shortName,
-            receipts: Number(r.receipts || 0),
-            byMetric: bm,
-            vals: bm,
-            total: Number(tot.toFixed(2))
-          };
-        });
-        return {
-          periodLabel: periodLabel,
-          subtitle: subtitle,
-          metrics: metrics,
-          rows: rows,
-          totalReceipts: Number(sum.totalReceipts || 0),
-          updated_at: new Date().toISOString()
-        };
-      } catch (e) {}
-    }
-
-    var ss = lsGet("ygt_ops_staff_sales_v1", { metrics: [], entries: {} });
-    var stList = lsGet("ygt_ops_staff_v1", []);
-    var mList = (ss && Array.isArray(ss.metrics)) ? ss.metrics.map(function (m) { return { id: String(m.id), name: String(m.name || "") }; }) : [];
-    var nameMap = {};
-    (stList || []).forEach(function (st) {
-      if (st && st.id != null) nameMap[String(st.id)] = (st.name || st.fullName || "").trim();
-    });
-    var rowsMap = {};
-    var totalReceipts = 0;
-    Object.keys((ss && ss.entries) || {}).forEach(function (dt) {
-      var dayObj = ss.entries[dt] || {};
-      Object.keys(dayObj).forEach(function (sid) {
-        var nm = nameMap[String(sid)] || ("Personel " + sid);
-        if (!rowsMap[nm]) rowsMap[nm] = { id: sid, name: nm, shortName: nm, receipts: 0, byMetric: {}, vals: {}, total: 0 };
-        var mObj = dayObj[sid] || {};
-        var rc = Number(mObj["__receipts__"] || mObj["receipts"] || 0);
-        if (!isNaN(rc) && rc > 0) {
-          rowsMap[nm].receipts += rc;
-          totalReceipts += rc;
-        }
-        mList.forEach(function (m) {
-          var v = Number(mObj[m.id] || 0);
-          if (!isNaN(v) && v > 0) {
-            rowsMap[nm].byMetric[m.id] = (rowsMap[nm].byMetric[m.id] || 0) + v;
-            rowsMap[nm].total += v;
-          }
-        });
-      });
-    });
-    var rows = Object.keys(rowsMap).map(function (k) { return rowsMap[k]; }).sort(function (a, b) { return b.total - a.total; });
+    ensureStaffSalesDate();
+    var range = ssGetPeriodRange(ssSelectedDate, ssPeriod), sum = computeStaffSalesSummary(range, "ALL");
     return {
-      periodLabel: periodLabel,
-      subtitle: subtitle,
-      metrics: mList,
-      rows: rows,
-      totalReceipts: Number(totalReceipts.toFixed(2)),
+      periodLabel: ssPeriod === "weekly" ? "HAFTALIK" : (ssPeriod === "monthly" ? "AYLIK" : "GÜNLÜK"),
+      subtitle: range.label,
+      metrics: sum.activeMetrics.map(function (m) { return { id: String(m.id), name: String(m.name || "") }; }),
+      rows: sum.rows.map(function (r) {
+        var bm = {}, tot = 0;
+        sum.activeMetrics.forEach(function (m) { var v = Number(r.byMetric[m.id] || 0); bm[String(m.id)] = v; tot += v; });
+        return { id: String(r.staff.id), name: r.staff.name || "", shortName: formatStaffShortName(r.staff.name || ""), receipts: r.receipts, byMetric: bm, vals: bm, total: Number(tot.toFixed(2)) };
+      }),
+      totalReceipts: sum.totalReceipts,
       updated_at: new Date().toISOString()
     };
   }
   function renderSalesTable(snap) {
     rpLastRaceSnap = snap || null;
-    rpSyncBrandLogo();
-
+  
     var pPill = document.getElementById("rpRacePeriodPill");
     var pSub = document.getElementById("rpRaceSubtitle");
     var kEl = document.getElementById("rpRaceKpis");
-    var bEl = document.getElementById("rpRaceBoard");
+    var bEl = document.getElementById("raceShot");
     var sEl = document.getElementById("rpRaceStamp");
     var uEl = document.getElementById("rpRaceUpdated");
     var fSel = document.getElementById("rpRaceMetricFilter");
@@ -23126,172 +22524,20 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
       }
     }
 
-    var activeMetrics = selectedMetric === "ALL"
-      ? metrics
-      : metrics.filter(function (m) { return String(m.id) === String(selectedMetric); });
-
-    var totalReceipts = 0;
-    if (snap && typeof snap.totalReceipts === "number") {
-      totalReceipts = snap.totalReceipts;
-    } else {
-      rows.forEach(function (r) { totalReceipts += Number(r.receipts || 0); });
-    }
-
-    var metricTotals = {};
-    activeMetrics.forEach(function (m) {
-      var sum = 0;
-      rows.forEach(function (r) {
-        var map = r.byMetric || r.vals || {};
-        sum += Number(map[m.id] || 0);
-      });
-      metricTotals[m.id] = Number(sum.toFixed(2));
-    });
-
-    if (kEl) {
-      var receiptKpi = '<div class="ss-shot-kpi receipt">' +
-        '<div class="ss-shot-kpi-label">Toplam Fiş</div>' +
-        '<div class="ss-shot-kpi-val">' + rpFmtNum(totalReceipts) + '</div>' +
-      '</div>';
-      var metricKpis = activeMetrics.map(function (m) {
-        var mt = metricTotals[m.id] || 0;
-        var rate = rpFmtRate(mt, totalReceipts);
-        return '<div class="ss-shot-kpi">' +
-          '<div class="ss-shot-kpi-label">' + esc(m.name) + '</div>' +
-          '<div class="ss-shot-kpi-val">' + rpFmtNum(mt) + '</div>' +
-          '<span class="ss-shot-kpi-rate">' + esc(rate) + '</span>' +
-        '</div>';
-      }).join("");
-      kEl.innerHTML = receiptKpi + metricKpis;
-      kEl.style.display = "grid";
-    }
-
-    if (!rows.length) {
-      bEl.innerHTML = '<div class="empty-state">Sonuç listesi için satış ekibinden personel ekleyin.</div>';
-      return;
-    }
-    if (!activeMetrics.length) {
-      bEl.innerHTML = '<div class="empty-state">Sonuç listesi için en az bir satış metriği ekleyin.</div>';
-      return;
-    }
-
     var myName = cleanAssignee(currentProfile ? currentProfile.full_name : "");
-    bEl.innerHTML = activeMetrics.map(function (m) {
-      var sortedRows = rows.slice().sort(function (a, b) {
-        var ma = a.byMetric || a.vals || {};
-        var mb = b.byMetric || b.vals || {};
-        var vA = Number((Number(ma[m.id] || 0)).toFixed(2));
-        var vB = Number((Number(mb[m.id] || 0)).toFixed(2));
-        if (vB !== vA) return vB - vA;
-        var rcA = Number(a.receipts || 0), rcB = Number(b.receipts || 0);
-        var rA = rcA > 0 ? vA / rcA : -1;
-        var rB = rcB > 0 ? vB / rcB : -1;
-        if (rB !== rA) return rB - rA;
-        if (rcB !== rcA) return rcB - rcA;
-        return String(a.name || "").localeCompare(String(b.name || ""), "tr-TR");
-      });
-      var maxVal = Math.max.apply(null, sortedRows.map(function (r) {
-        var mp = r.byMetric || r.vals || {};
-        return Number(mp[m.id] || 0);
-      }).concat([1]));
-      var bodyRows = sortedRows.map(function (r, idx) {
-        var mp = r.byMetric || r.vals || {};
-        var v = Number((Number(mp[m.id] || 0)).toFixed(2));
-        var rc = Number(r.receipts || 0);
-        var hasSale = v > 0;
-        var rankCls = hasSale ? (idx === 0 ? "ss-rank-1" : (idx === 1 ? "ss-rank-2" : (idx === 2 ? "ss-rank-3" : ""))) : "";
-        var rowCls = hasSale && idx === 0 ? "ss-rank-top" : "";
-        var hasRate = rc > 0;
-        var rate = rpFmtRate(v, rc);
-        var barW = hasSale ? Math.min(100, Math.max(3, (v / maxVal) * 100)) : 0;
-        var isMe = myName && cleanAssignee(r.name || "") === myName;
-        var dispName = r.shortName || r.name || "";
-        return '<tr class="' + rowCls + '" style="' + (isMe ? 'background:var(--accent-soft);' : '') + '">' +
-          '<td style="width:26px;text-align:center;"><span class="ss-rank-badge ' + rankCls + '">' + (idx + 1) + '</span></td>' +
-          '<td><div class="ss-staff-cell"><div class="ss-avatar">' + esc(rpGetInitials(r.name || dispName)) + '</div><div class="ss-staff-name">' + esc(dispName) + (isMe ? ' (Sen)' : '') + '</div></div></td>' +
-          '<td style="text-align:center;font-weight:' + (rc > 0 ? '800' : '500') + ';color:' + (rc > 0 ? 'var(--text)' : 'var(--muted)') + ';font-size:0.78rem;">' + rpFmtNum(rc) + '</td>' +
-          '<td style="text-align:center;min-width:96px;">' +
-            '<div class="ss-metric-val" style="color:' + (hasSale ? 'var(--text)' : 'var(--muted)') + ';">' + rpFmtNum(v) + '</div>' +
-            '<span class="ss-metric-rate' + (hasRate && hasSale ? '' : ' muted') + '">' + esc(rate) + '</span>' +
-            (hasSale ? '<div class="ss-bar-track"><div class="ss-bar-fill" style="width:' + barW.toFixed(1) + '%;"></div></div>' : '') +
-          '</td></tr>';
-      }).join("");
-      var mt = metricTotals[m.id] || 0;
-      var mRate = rpFmtRate(mt, totalReceipts);
-      return '<div class="ss-metric-block">' +
-        '<div class="ss-metric-block-head">' +
-          '<span class="ss-metric-block-title">' + esc(m.name) + '</span>' +
-          '<span class="ss-metric-block-meta">' + rpFmtNum(mt) + ' • ' + esc(mRate) + '</span>' +
-        '</div>' +
-        '<div class="ss-table-wrap"><table class="ss-table"><thead><tr>' +
-          '<th style="text-align:center;width:26px;">#</th>' +
-          '<th style="text-align:left;">Personel</th>' +
-          '<th style="text-align:center;width:56px;">Fiş</th>' +
-          '<th style="text-align:center;width:100px;">' + esc(m.name) + '</th>' +
-        '</tr></thead><tbody>' + bodyRows + '</tbody>' +
-        '<tfoot><tr>' +
-          '<td colspan="2" style="font-size:0.68rem;font-weight:900;letter-spacing:0.05em;">TOPLAM</td>' +
-          '<td style="text-align:center;font-weight:900;font-size:0.78rem;">' + rpFmtNum(totalReceipts) + '</td>' +
-          '<td style="text-align:center;"><div style="font-weight:900;font-size:0.82rem;">' + rpFmtNum(mt) + '</div><div style="font-size:0.66rem;color:var(--primary);font-weight:800;">' + esc(mRate) + '</div></td>' +
-        '</tr></tfoot></table></div></div>';
-    }).join("");
+    ygtDrawSales("raceShot", { periodLabel: periodLabel, subtitle: subtitle, filter: selectedMetric, metrics: metrics, rows: rows, me: function (n) { return myName && cleanAssignee(n) === myName; } });
   }
   window.rpRenderRaceFiltered = function () {
     renderSalesTable(rpLastRaceSnap);
   };
-  window.ygtShareActiveShift = function () {
-    var sh = lsGet("ygt_ops_shifts_v1", null);
-    var wkKey = "";
-    var wkData = null;
-    if (sh && sh.weeks) {
-      var keys = Object.keys(sh.weeks).sort();
-      wkKey = (typeof shiftActiveWeek !== "undefined" && sh.weeks[shiftActiveWeek]) ? shiftActiveWeek : (keys.length ? keys[keys.length - 1] : "");
-      if (wkKey) wkData = sh.weeks[wkKey];
-    }
-    if (!wkData) {
-      if (typeof showToast === "function") showToast("Önce bir haftalık shift planı oluşturun.");
-      return;
-    }
-    var payload = {
-      id: "active_shift",
-      title: wkData.title || wkKey || "Haftalık Shift Planı",
-      data: wkData,
-      updated_at: new Date().toISOString()
-    };
-    lsSet("ygt_shift_shared", payload);
-    var client = sb || window.YGT_SB_CLIENT;
-    if ((!client || typeof client.from !== "function") && window.supabase && typeof window.supabase.createClient === "function") {
-      client = window.YGT_SB_CLIENT = window.ygtGetSb();
-    }
-    if (client && typeof client.from === "function") {
-      client.from("shift_plans").upsert(payload).then(function (res) {
-        if (res && res.error) {
-          if (typeof showToast === "function") showToast("Shift paylaşılamadı: " + (res.error.message || "Hata"));
-          return;
-        }
-        if (typeof ygtLogAudit === "function") ygtLogAudit("Shift Paylaşıldı", payload.title || "Haftalık Shift");
-        if (typeof showToast === "function") showToast("Shift planı tüm ekiple paylaşıldı.");
-      }, function () {
-        if (typeof showToast === "function") showToast("Bağlantı hatası: Shift paylaşılamadı.");
-      });
-    } else {
-      if (typeof showToast === "function") showToast("Shift önizlemede paylaşıldı.");
-    }
-  };
   window.rpPublishSalesTable = function () {
-    if (!currentProfile || currentProfile.role !== "mudur") return;
+    if (!currentProfile || currentProfile.role !== "mudur" || !sb) return;
     var snap = buildLocalSalesSnapshot();
-    lsSet("ygt_sales_table_shared", snap);
-    if (sb) {
-      sb.from("shift_plans").upsert({
-        id: "active_sales_table", title: "Personel Satış Takip", data: snap, updated_at: new Date().toISOString()
-      }).then(function () {
-        if (typeof showToast === "function") showToast("Personel Satış Raporu ekibe yayınlandı");
-        renderSalesTable(snap);
-      }, function () { renderSalesTable(snap); });
-    } else {
-      renderSalesTable(snap);
-      if (typeof showToast === "function") showToast("Rapor önizlemede güncellendi");
-    }
+    sb.from("shift_plans").upsert({ id: "active_sales_table", title: "Personel Satış Takip", data: snap, updated_at: new Date().toISOString() }).then(function (r) {
+      if (r && r.error) throw r.error;
+      lsSet("ygt_sales_table_shared", snap); renderSalesTable(snap);
+      showToast("Satış tablosu ekibe yayınlandı (" + snap.subtitle + ").");
+    }).then(null, function (e) { showToast("Satış tablosu yayınlanamadı: " + ((e && e.message) || "bağlantı hatası")); });
   };
   window.rpLoadRace = function () {
     var pubBtn = document.getElementById("rpRacePublishBtn");
@@ -23552,30 +22798,6 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
         return sb.from("training_posts").update({ read_by: arr }).eq("id", id);
       }).then(function () { rpLoadTraining(); }, function () { rpLoadTraining(); });
     } else rpLoadTraining();
-  };
-
-  window.rpLoadShift = function () {
-    sb.from("shift_plans").select("*").eq("id", "active_shift").maybeSingle().then(function (res) {
-      var box = document.getElementById("rpShiftBox");
-      if (res && res.error) {
-        box.innerHTML = '<p style="font-size:0.84rem;color:var(--muted);text-align:center;padding:14px 0;">Shift planı alınamadı. Bağlantını kontrol edip Yenile de.</p>';
-        return;
-      }
-      var row = res.data;
-      if (!row || !row.data || !row.data.sections) {
-        box.innerHTML = '<p style="font-size:0.84rem;color:var(--muted);text-align:center;padding:14px 0;">Yayınlanmış shift planı henüz yok.</p>';
-        return;
-      }
-      var days = ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
-      var html = '<div style="font-weight:800;margin-bottom:8px;">'+esc(row.title||"Haftalık Shift Planı")+'</div><table style="width:100%;border-collapse:collapse;min-width:520px;font-size:0.76rem;"><tr><th style="border:1px solid var(--border);padding:6px;">Vardiya</th>'+days.map(function(d){return '<th style="border:1px solid var(--border);padding:6px;">'+d+'</th>';}).join("")+'</tr>';
-      row.data.sections.forEach(function (sec) {
-        html += '<tr><td colspan="8" style="border:1px solid var(--border);padding:6px;font-weight:800;background:var(--accent-soft);color:var(--accent);">'+esc(sec.name)+'</td></tr>';
-        (sec.rows||[]).forEach(function (r) {
-          html += '<tr><td style="border:1px solid var(--border);padding:6px;font-weight:700;">'+esc(r.label||"")+'</td>'+days.map(function(_,i){return '<td style="border:1px solid var(--border);padding:6px;text-align:center;">'+esc((r.cells&&r.cells[i]&&r.cells[i].name)||(r.cells&&r.cells[i])||"—")+'</td>';}).join("")+'</tr>';
-        });
-      });
-      box.innerHTML = html + '</table>';
-    });
   };
 
   /* === MANAGER LIVE POOL (FOTO & HASAR HAVUZU) === */
@@ -24310,7 +23532,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
           iso: iso, ts: new Date(iso).getTime() || 0
         });
       });
-      ((all[4] && all[4].data) || []).forEach(function (k) {
+      [].forEach(function (k) {  // kasa kapanış kullanılmıyor
         var iso = k.updated_at || k.entry_date;
         items.push({
           uid: "cash_" + k.entry_date + "_" + iso,
@@ -24633,7 +23855,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.70 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.72 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -24739,7 +23961,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v9.70";
+  var YGT_VER = "v9.72";
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
@@ -25409,7 +24631,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
     <p style="font-size:0.78rem;color:var(--muted);margin:0 0 10px;">Ana ekranda logonun altında tüm ekipte görünür.</p>
     <div class="rp-field">
       <label class="rp-lbl" for="ygtStoreNameInp">Mağaza / Şube Adı</label>
-      <input type="text" class="rp-inp" id="ygtStoreNameInp" placeholder="Örn: Forum Plaza Gloria Jean's Coffees" />
+      <input type="text" class="rp-inp" id="ygtStoreNameInp" placeholder="Mağaza adı" />
     </div>
     <div style="display:flex;gap:8px;margin-top:8px;">
       <button type="button" class="rp-btn" style="flex:1;" onclick="ygtCloseStoreModal()">İptal</button>
@@ -25494,7 +24716,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
 
 <script id="ygtV55Script">
 (function () {
-  var DEFAULT_STORE = "Forum Plaza Gloria Jean's Coffees";
+  var DEFAULT_STORE = "";
   var STORE_KEY = "ygt_store_name_v1";
   var STD_KEY = "ygt_standards_local_v1";
   var REPAIR_LOG_KEY = "ygt_repair_log_v1";
@@ -25984,92 +25206,6 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
     return monthName + " " + weekNum + ". HAFTA " + (isRevision ? "SHIFT REVIZE" : "HAFTALIK SHIFT");
   }
 
-  function renderShiftPreviewPng(title, wkData) {
-    try {
-      var days = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
-      var rows = [];
-      if (wkData && Array.isArray(wkData.rows)) rows = wkData.rows;
-      else if (wkData && wkData.assignments && typeof wkData.assignments === "object") {
-        Object.keys(wkData.assignments).forEach(function (staff) {
-          rows.push({ name: staff, cells: wkData.assignments[staff] });
-        });
-      } else if (wkData && Array.isArray(wkData.staff)) {
-        rows = wkData.staff;
-      }
-      var maxRows = Math.max(1, Math.min(rows.length || 6, 16));
-      var W = 980, pad = 24, hdrH = 66, thH = 34, rowH = 32;
-      var H = hdrH + thH + maxRows * rowH + pad * 2;
-      var cv = document.createElement("canvas");
-      cv.width = W; cv.height = H;
-      var ctx = cv.getContext("2d");
-
-      // Background
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
-
-      // Top dark banner
-      ctx.fillStyle = "#0e1015";
-      ctx.fillRect(0, 0, W, hdrH);
-      ctx.fillStyle = "#d30303";
-      ctx.fillRect(0, hdrH - 3, W, 3);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "800 22px Inter, Arial, sans-serif";
-      ctx.fillText(title, pad, 39);
-      ctx.fillStyle = "rgba(255,255,255,0.65)";
-      ctx.font = "600 13px Inter, Arial, sans-serif";
-      ctx.fillText("Forum Plaza", W - 190, 38);
-
-      // Table header
-      var tblY = hdrH + pad;
-      var nameW = 220;
-      var colW = (W - pad * 2 - nameW) / 7;
-      ctx.fillStyle = "#f1f5f9";
-      ctx.fillRect(pad, tblY, W - pad * 2, thH);
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(pad, tblY, W - pad * 2, thH);
-
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "700 13px Inter, Arial, sans-serif";
-      ctx.fillText("PERSONEL", pad + 10, tblY + 21);
-      for (var d = 0; d < 7; d++) {
-        ctx.fillText(days[d], pad + nameW + d * colW + 10, tblY + 21);
-      }
-
-      if (!rows.length) {
-        ctx.fillStyle = "#64748b";
-        ctx.font = "600 14px Inter, Arial, sans-serif";
-        ctx.fillText("Haftalık vardiya tablosu güncellendi — detayı görmek için dokunun.", pad + 12, tblY + thH + 22);
-      } else {
-        for (var r = 0; r < maxRows; r++) {
-          var ry = tblY + thH + r * rowH;
-          ctx.fillStyle = r % 2 === 0 ? "#ffffff" : "#f8fafc";
-          ctx.fillRect(pad, ry, W - pad * 2, rowH);
-          ctx.strokeStyle = "#e2e8f0";
-          ctx.strokeRect(pad, ry, W - pad * 2, rowH);
-          var row = rows[r] || {};
-          var nm = String(row.name || row.staffName || row.staff || ("Personel " + (r + 1))).slice(0, 22);
-          ctx.fillStyle = "#0f172a";
-          ctx.font = "700 12px Inter, Arial, sans-serif";
-          ctx.fillText(nm, pad + 10, ry + 20);
-          var cells = row.cells || row.days || row.shifts || {};
-          for (var c = 0; c < 7; c++) {
-            var val = Array.isArray(cells) ? cells[c] : (cells[days[c]] || cells[c] || cells[String(c)] || "");
-            if (val && typeof val === "object") val = val.label || val.shift || val.code || val.time || "";
-            var sVal = String(val || "-").slice(0, 11);
-            ctx.fillStyle = /off|izin|İZİN/i.test(sVal) ? "#d30303" : "#334155";
-            ctx.font = "600 11px Inter, Arial, sans-serif";
-            ctx.fillText(sVal, pad + nameW + c * colW + 8, ry + 20);
-          }
-        }
-      }
-      return cv.toDataURL("image/png");
-    } catch (e) {
-      return "";
-    }
-  }
-
   function dataUrlToBlob(dataUrl) {
     try {
       var parts = dataUrl.split(",");
@@ -26091,100 +25227,6 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
     return null;
   }
 
-  // Override ygtShareActiveShift with auto week title, revision detection, and shift snapshot image
-  window.ygtShareActiveShift = function () {
-    var sh = null;
-    try { sh = JSON.parse(localStorage.getItem("ygt_ops_shifts_v1") || "null"); } catch (e) {}
-    var wkKey = "";
-    var wkData = null;
-    if (sh && sh.weeks) {
-      var keys = Object.keys(sh.weeks).sort();
-      wkKey = (typeof shiftActiveWeek !== "undefined" && sh.weeks[shiftActiveWeek]) ? shiftActiveWeek : (keys.length ? keys[keys.length - 1] : "");
-      if (wkKey) wkData = sh.weeks[wkKey];
-    }
-    if (!wkData) {
-      if (typeof showToast === "function") showToast("Önce bir haftalık shift planı oluşturun.");
-      return;
-    }
-
-    var sharedMap = {};
-    try { sharedMap = JSON.parse(localStorage.getItem(SHARED_WEEKS_KEY) || "{}") || {}; } catch (e) {}
-    var isRevision = Boolean(sharedMap[wkKey]);
-    var autoTitle = getWeekTitle(wkKey, wkData, isRevision);
-    var nowIso = new Date().toISOString();
-    var previewDataUrl = renderShiftPreviewPng(autoTitle, wkData);
-    var client = getSb();
-
-    var finishPublish = function (finalPreviewUrl) {
-      sharedMap[wkKey] = nowIso;
-      try { localStorage.setItem(SHARED_WEEKS_KEY, JSON.stringify(sharedMap)); } catch (e) {}
-      var enrichedData = Object.assign({}, wkData, {
-        week_key: wkKey,
-        is_revision: isRevision,
-        preview_url: finalPreviewUrl || ""
-      });
-      var payload = {
-        id: "active_shift",
-        title: autoTitle,
-        data: enrichedData,
-        updated_at: nowIso
-      };
-      try { localStorage.setItem("ygt_shift_shared", JSON.stringify(payload)); } catch (e) {}
-
-      var today = new Date().toISOString().slice(0, 10);
-      var trnRec = {
-        id: "trn_shift_" + Date.now(),
-        entry_date: today,
-        category: isRevision ? "Acil" : "Bilgilendirme",
-        title: autoTitle,
-        body: isRevision
-          ? "Bu haftanın vardiya planı güncellendi. Güncel saatlerinizi Shift Planı ekranından kontrol edebilirsiniz."
-          : "Yeni haftalık vardiya planı yayınlandı. Saatlerinizi Shift Planı ekranından inceleyebilirsiniz.",
-        photo_url: finalPreviewUrl || "",
-        author_name: "Yiğit Doğru",
-        read_by: [],
-        created_at: nowIso
-      };
-      try {
-        var locTrn = JSON.parse(localStorage.getItem("ygt_training_local") || "[]");
-        if (!Array.isArray(locTrn)) locTrn = [];
-        locTrn.unshift(trnRec);
-        localStorage.setItem("ygt_training_local", JSON.stringify(locTrn.slice(0, 50)));
-      } catch (e) {}
-
-      if (client && typeof client.from === "function") {
-        Promise.all([
-          client.from("shift_plans").upsert(payload),
-          client.from("training_posts").insert(trnRec)
-        ]).then(function () {
-          if (typeof ygtLogAudit === "function") ygtLogAudit(isRevision ? "Shift Revize Edildi" : "Shift Paylaşıldı", autoTitle);
-          if (typeof ygtDispatchPushEvent === "function") ygtDispatchPushEvent("shift", autoTitle, isRevision ? "Vardiya planı revize edildi." : "Yeni haftalık shift yayınlandı.", "all");
-          if (typeof showToast === "function") showToast(autoTitle + " yayınlandı.");
-        }).catch(function () {
-          if (typeof showToast === "function") showToast(autoTitle + " kaydedildi.");
-        });
-      } else {
-        if (typeof showToast === "function") showToast(autoTitle + " yayınlandı (önizleme).");
-      }
-    };
-
-    if (client && client.storage && previewDataUrl) {
-      var blob = dataUrlToBlob(previewDataUrl);
-      if (blob) {
-        var fname = "shifts/shift_" + Date.now() + ".png";
-        client.storage.from("ygt-proofs").upload(fname, blob, { contentType: "image/png", upsert: false }).then(function (up) {
-          if (up && !up.error) {
-            var pub = client.storage.from("ygt-proofs").getPublicUrl(fname).data.publicUrl;
-            finishPublish(pub);
-          } else {
-            finishPublish(previewDataUrl);
-          }
-        }).catch(function () { finishPublish(previewDataUrl); });
-        return;
-      }
-    }
-    finishPublish(previewDataUrl);
-  };
 })();
 </script>
 
@@ -27420,8 +26462,294 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
 })();
 </script>
 
-<script id="ygtMicrosScript">
-/* v9.70: Personel içeceği ve zayii tek listede toplanır, Micros'a girildikçe işaretlenir. */
+<style id="ygtReportStyle">
+  .ygt-rep { display: block; width: 100%; padding: 0; border: 0; background: none; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(15,23,42,.18); cursor: zoom-in; }
+  .ygt-rep img { display: block; width: 100%; height: auto; }
+  .ygt-rep-empty { padding: 26px 16px; text-align: center; font-size: .86rem; line-height: 1.5; color: var(--muted, #64748b); }
+  .ygt-rep-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .ygt-rep-acts .btn { min-height: 46px; justify-content: center; }
+  #ygtViewer:not([hidden]) { position: fixed; inset: 0; z-index: 2147483000; background: #121116; overflow: hidden; touch-action: pinch-zoom; }
+  #ygtViewer img { position: absolute; left: 50%; top: 50%; max-width: none; border-radius: 6px; }
+  #ygtViewer .vb { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; gap: 8px; }
+  #ygtViewer .vb button { min-height: 46px; padding: 0 18px; border: 0; border-radius: 14px; background: #fff; color: #15131a; font: 700 .9rem Inter, sans-serif; cursor: pointer; }
+  #ygtViewer.clean .vb { display: none; }
+  .rp-myweek { display: grid; gap: 0; margin: 0 0 14px; padding: 0; list-style: none; }
+  .rp-myweek li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 2px; border-top: 1px solid var(--border, #e2e8f0); font-size: .88rem; }
+  .rp-myweek li:first-child { border-top: 0; } .rp-myweek b { font-weight: 700; } .rp-myweek span { text-align: right; } .rp-myweek .off { color: var(--muted, #64748b); }
+</style>
+<div id="ygtViewer" hidden role="dialog" aria-modal="true" aria-label="Tam ekran tablo">
+  <img alt="">
+  <div class="vb"><button type="button" data-a="share">Paylaş</button><button type="button" data-a="turn">Döndür</button><button type="button" data-a="close">Kapat</button></div>
+</div>
+<script id="ygtReportScript">
+/* Satış, çizelge ve shift tabloları tek çizim düzeninden çıkar: ekranda, tam ekranda ve paylaşımda aynı resim görünür. */
+(function () {
+  var INK = "#15131a", MUTED = "#69707d", LINE = "#e4e6ea", RED = "#d30303", GREEN = "#15803d", DARK = "#121116";
+  var F = function (w, s) { return w + " " + s + "px Inter, Arial, sans-serif"; };
+  var nf = function (n, d) { return Number(n || 0).toLocaleString("tr-TR", { maximumFractionDigits: d === undefined ? 2 : d }); };
+  var rate = function (v, r) { return r > 0 && v > 0 ? "%" + nf(v / r * 100, 1) : ""; };
+  var low = function (s) { return String(s || "").toLocaleLowerCase("tr-TR").replace(/(^|[\s\/.(-])([a-zçğıöşü])/g, function (m, a, b) { return a + b.toLocaleUpperCase("tr-TR"); }); };
+  var toast = function (m) { if (typeof showToast === "function") showToast(m); };
+
+  function logo() {
+    var el = document.querySelector("#homeView .home-brand-wrap .logo-dark") || document.querySelector(".logo-dark"), src = el && el.getAttribute("src");
+    return new Promise(function (ok) {
+      if (!src) return ok(null);
+      var i = new Image(), t = setTimeout(function () { ok(null); }, 1500);
+      i.onload = function () { clearTimeout(t); ok(i); }; i.onerror = function () { clearTimeout(t); ok(null); }; i.src = src;
+    });
+  }
+  var ready = null;
+  function assets() {
+    if (!ready) ready = Promise.all([logo(), document.fonts && document.fonts.load ? Promise.race([Promise.all([document.fonts.load(F(800, 24)), document.fonts.load(F(600, 24))]), new Promise(function (r) { setTimeout(r, 1500); })]).catch(function () {}) : null]).then(function (r) { if (!r[0]) ready = null; return r[0]; });
+    return ready;
+  }
+  function wrap(c, text, w) {
+    var out = [], line = "";
+    String(text).split(/\s+/).forEach(function (p) {
+      var t = line ? line + " " + p : p;
+      if (line && c.measureText(t).width > w) { out.push(line); line = p; } else line = t;
+    });
+    if (line) out.push(line);
+    return out;
+  }
+  function fit(c, text, w) {
+    text = String(text || ""); if (c.measureText(text).width <= w) return text;
+    while (text.length > 1 && c.measureText(text + "…").width > w) text = text.slice(0, -1);
+    return text.trim() + "…";
+  }
+  function put(c, text, x, y, font, color, align, w) { c.font = font; c.fillStyle = color; c.textAlign = align || "left"; c.textBaseline = "alphabetic"; c.fillText(w ? fit(c, text, w) : text, x, y); }
+  function box(c, x, y, w, h, r, color) { c.fillStyle = color; c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); c.fill(); }
+  function line(c, x1, x2, y, color, w) { c.fillStyle = color || LINE; c.fillRect(x1, y, x2 - x1, w || 1.5); }
+
+  /* Ortak başlık: uygulamanın üst şeridiyle aynı zemin, solda logo, sağda tek ana sayı */
+  function head(c, W, img, o) {
+    var H = 128, x = 32;
+    c.fillStyle = DARK; c.fillRect(0, 0, W, H);
+    var g = c.createRadialGradient(90, H, 0, 90, H, 330); g.addColorStop(0, "rgba(211,3,3,.42)"); g.addColorStop(1, "rgba(211,3,3,0)");
+    c.fillStyle = g; c.fillRect(0, 0, W, H); c.fillStyle = RED; c.fillRect(0, H - 5, W, 5);
+    if (img) { var h = 82, w = img.naturalWidth * h / img.naturalHeight; if (w > 150) { w = 150; h = img.naturalHeight * w / img.naturalWidth; } c.drawImage(img, x, (H - 5 - h) / 2, w, h); x += w + 24; }
+    var right = 0;
+    if (o.big) { put(c, o.big, W - 32, 66, F(800, 42), "#fff", "right"); c.font = F(800, 42); right = c.measureText(o.big).width; put(c, o.bigLabel, W - 32, 95, F(600, 19), "#c5c8d0", "right"); c.font = F(600, 19); right = Math.max(right, c.measureText(o.bigLabel).width) + 24; }
+    put(c, o.title, x, 62, F(800, 32), "#fff", "left", W - 32 - right - x); put(c, o.sub, x, 94, F(600, 21), "#c5c8d0", "left", W - 32 - right - x);
+    return H;
+  }
+  // Önce ölçer, sonra tam yükseklikte çizer
+  function paint(W, scale, fn) {
+    return assets().then(function (img) {
+      var m = document.createElement("canvas"); m.width = m.height = 1;
+      var H = Math.ceil(fn(m.getContext("2d"), img)), cv = document.createElement("canvas");
+      cv.width = W * scale; cv.height = H * scale;
+      var c = cv.getContext("2d"); c.scale(scale, scale); c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); fn(c, img); return cv;
+    });
+  }
+
+  /* ---------- Satış ---------- */
+  function sales(d) {
+    var W = 720, P = 32, all = d.metrics || [], ms = d.filter && d.filter !== "ALL" ? all.filter(function (m) { return String(m.id) === String(d.filter); }) : all;
+    var val = function (r, m) { return Number(((r.byMetric || r.vals || {})[m.id]) || 0); }, rec = function (r) { return Number(r.receipts || 0); };
+    var tot = function (m) { return d.rows.reduce(function (a, r) { return a + val(r, m); }, 0); }, R = d.rows.reduce(function (a, r) { return a + rec(r); }, 0);
+    var name = function (r) { return low(r.shortName || r.name); }, mine = function (r) { return d.me && r.name && d.me(r.name); };
+    var cmp = function (m) { return function (a, b) { return val(b, m) - val(a, m) || (rec(b) ? val(b, m) / rec(b) : -1) - (rec(a) ? val(a, m) / rec(a) : -1) || rec(b) - rec(a) || String(a.name).localeCompare(String(b.name), "tr"); }; };
+    return paint(W, 2, function (c, img) {
+      var y = head(c, W, img, { title: ms.length === 1 ? ms[0].name : "Personel satışı", sub: low(d.periodLabel) + ", " + d.subtitle, big: nf(R), bigLabel: "toplam fiş" });
+      if (ms.length === 1) {
+        var m = ms[0], rows = d.rows.slice().sort(cmp(m)), max = Math.max.apply(null, rows.map(function (r) { return val(r, m); }).concat(1));
+        y += 14;
+        rows.forEach(function (r, i) {
+          var v = val(r, m), first = i === 0 && v > 0, h = 82;
+          if (mine(r)) { c.fillStyle = "#fdf0f0"; c.fillRect(0, y, W, h); }
+          put(c, String(i + 1), P + 14, y + 49, F(800, 26), first ? RED : v ? INK : MUTED, "center");
+          put(c, name(r) + (mine(r) ? " (sen)" : ""), P + 50, y + 37, F(700, 25), INK, "left", 330);
+          put(c, nf(rec(r)) + " fiş", W - 190, y + 37, F(500, 20), MUTED, "right");
+          put(c, nf(v), W - P, y + 39, F(800, 32), first ? RED : v ? INK : MUTED, "right"); put(c, rate(v, rec(r)), W - P, y + 66, F(600, 19), MUTED, "right");
+          box(c, P + 50, y + 53, 440, 9, 4.5, "#eceef1"); if (v) box(c, P + 50, y + 53, Math.max(9, 440 * v / max), 9, 4.5, first ? RED : "#4a4753");
+          y += h; line(c, P, W - P, y - 1);
+        });
+        c.fillStyle = "#f4f5f7"; c.fillRect(0, y, W, 74); put(c, "Toplam", P + 50, y + 46, F(800, 25), INK); put(c, nf(R) + " fiş", W - 190, y + 46, F(600, 20), MUTED, "right");
+        put(c, nf(tot(m)), W - P, y + 38, F(800, 30), INK, "right"); put(c, rate(tot(m), R), W - P, y + 62, F(600, 19), MUTED, "right");
+        return y + 74;
+      }
+      // Birden çok ürün: herkes tek satırda, ürünler sütunda; her sütunun en iyisi kırmızı
+      var sum = function (r) { return ms.reduce(function (a, m) { return a + val(r, m); }, 0); }, people = d.rows.slice().sort(function (a, b) { return sum(b) - sum(a) || rec(b) - rec(a) || String(a.name).localeCompare(String(b.name), "tr"); });
+      for (var s = 0; s < ms.length; s += 4) {
+        var part = ms.slice(s, s + 4), n0 = 270, cw = (W - P - n0 - 76) / part.length, cx = function (k) { return n0 + 76 + cw * (k + 1); };
+        y += s ? 26 : 0; c.fillStyle = "#f4f5f7"; c.fillRect(0, y, W, 52);
+        put(c, "Personel", P, y + 33, F(700, 19), MUTED); put(c, "Fiş", n0 + 62, y + 33, F(700, 19), MUTED, "right");
+        part.forEach(function (m, k) { var z = 18; c.font = F(700, z); while (z > 14 && String(m.name).split(/\s+/).some(function (t) { return c.measureText(t).width > cw - 10; })) c.font = F(700, --z); var L = wrap(c, m.name, cw - 10).slice(0, 2); L.forEach(function (t, j) { put(c, t, cx(k), y + 33 + (L.length > 1 ? j * 20 - 10 : 0), F(700, z), INK, "right", cw - 10); }); }); y += 52;
+        var best = part.map(function (m) { return Math.max.apply(null, people.map(function (r) { return val(r, m); }).concat(0)); });
+        people.forEach(function (r, i) {
+          if (mine(r)) { c.fillStyle = "#fdf0f0"; c.fillRect(0, y, W, 68); }
+          put(c, String(i + 1), P + 10, y + 42, F(700, 20), MUTED, "center"); put(c, name(r) + (mine(r) ? " (sen)" : ""), P + 36, y + 42, F(700, 24), INK, "left", n0 - P - 50);
+          put(c, nf(rec(r)), n0 + 62, y + 42, F(500, 22), MUTED, "right");
+          part.forEach(function (m, k) { var v = val(r, m), b = v > 0 && v === best[k]; put(c, v ? nf(v) : "0", cx(k), y + 34, F(b ? 800 : 700, 25), b ? RED : v ? INK : "#a9afb9", "right"); put(c, v ? rate(v, rec(r)) : "", cx(k), y + 56, F(600, 16), MUTED, "right"); });
+          y += 68; line(c, P, W - P, y - 1);
+        });
+        c.fillStyle = "#f4f5f7"; c.fillRect(0, y, W, 70); put(c, "Toplam", P + 36, y + 43, F(800, 24), INK); put(c, nf(R), n0 + 62, y + 43, F(700, 22), INK, "right");
+        part.forEach(function (m, k) { put(c, nf(tot(m)), cx(k), y + 34, F(800, 25), INK, "right"); put(c, rate(tot(m), R), cx(k), y + 57, F(600, 16), MUTED, "right"); }); y += 70;
+      }
+      return y;
+    });
+  }
+
+  /* ---------- Çizelge ---------- */
+  function checklist(d) {
+    var W = 720, P = 32, done = d.tasks.filter(function (t) { return t.done; }).length;
+    return paint(W, 2, function (c, img) {
+      var y = head(c, W, img, { title: d.title, sub: d.shift + ", " + d.date, big: done + "/" + d.tasks.length, bigLabel: done === d.tasks.length ? "hepsi tamam" : "tamamlandı" }), sec = null;
+      c.fillStyle = "#e9ebee"; c.fillRect(0, y, W, 9); c.fillStyle = GREEN; c.fillRect(0, y, W * done / (d.tasks.length || 1), 9); y += 9;
+      d.tasks.forEach(function (t) {
+        if (t.section && t.section !== sec) { sec = t.section; var a = d.tasks.filter(function (x) { return x.section === sec; }); c.fillStyle = "#f4f5f7"; c.fillRect(0, y, W, 50); put(c, sec, P, y + 33, F(800, 21), INK); put(c, a.filter(function (x) { return x.done; }).length + "/" + a.length, W - P, y + 33, F(700, 19), MUTED, "right"); y += 50; }
+        c.font = F(600, 22); var L = wrap(c, t.text, 400), hl = t.highlight ? wrap(c, t.highlight, 400) : [], n = L.length + hl.length, h = Math.max(60, n * 28 + 30), my = y + h / 2, ty = my - n * 14 + 21;
+        c.beginPath(); c.arc(P + 15, my, 14, 0, 7);
+        if (t.done) { c.fillStyle = GREEN; c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 3.4; c.lineCap = c.lineJoin = "round"; c.beginPath(); c.moveTo(P + 8.5, my + .5); c.lineTo(P + 13, my + 5.5); c.lineTo(P + 21.5, my - 5); c.stroke(); }
+        else { c.strokeStyle = "#b9bec7"; c.lineWidth = 2.4; c.stroke(); }
+        L.forEach(function (s, i) { put(c, s, P + 46, ty + i * 28, F(600, 22), INK); }); hl.forEach(function (s, i) { put(c, s, P + 46, ty + (L.length + i) * 28, F(700, 21), RED); });
+        put(c, t.by || (t.done ? "" : "Bekliyor"), W - P, my + 8, F(t.by ? 700 : 500, 21), t.by ? INK : "#8a909b", "right", 210);
+        y += h; line(c, P, W - P, y - 1);
+      });
+      return y + 14;
+    });
+  }
+
+  function span(k) {
+    var a = new Date(k + "T12:00:00"), b = new Date(k + "T12:00:00"); b.setDate(b.getDate() + 6);
+    var f = function (x) { return x.toLocaleDateString("tr-TR", { day: "numeric", month: "long" }); };
+    return (a.getMonth() === b.getMonth() ? a.getDate() : f(a)) + " - " + f(b);
+  }
+  /* ---------- Shift ---------- */
+  function shift(d) {
+    var W = 1840, P = 32, rw = 330, cw = (W - P * 2 - rw) / 7, D = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+    var day = function (i) { var x = new Date(d.week_key + "T12:00:00"); x.setDate(x.getDate() + i); return x; }, dm = function (x) { return x.toLocaleDateString("tr-TR", { day: "numeric", month: "long" }); };
+    return paint(W, 1.6, function (c, img) {
+      var y = head(c, W, img, { title: "Haftalık shift planı", sub: span(d.week_key) + (d.store ? ", " + low(d.store) : "") }) + 18;
+      D.forEach(function (n, i) { var x = P + rw + cw * i + cw / 2; put(c, n, x, y + 24, F(800, 22), INK, "center"); put(c, dm(day(i)), x, y + 48, F(500, 18), MUTED, "center"); }); y += 62;
+      d.sections.forEach(function (s) {
+        c.fillStyle = s.off ? "#4a4753" : RED; c.fillRect(P, y, W - P * 2, 36); put(c, s.off ? "İzinli" : low(s.name), P + 14, y + 25, F(800, 20), "#fff"); y += 36;
+        s.rows.forEach(function (r, ri) {
+          var h = 46, a = String(r.label).split("/").map(function (v) { return v.trim(); });
+          c.fillStyle = ri % 2 ? "#f7f8fa" : "#fff"; c.fillRect(P, y, W - P * 2, h);
+          if (!s.off) { put(c, low(a[0]), P + 14, y + 31, F(700, 22), INK, "left", a[1] ? rw - 180 : rw - 24); if (a[1]) put(c, a[1], P + rw - 16, y + 31, F(500, 20), MUTED, "right", 150); }
+          for (var i = 0; i < 7; i++) {
+            var x = P + rw + cw * i, e = r.cells[i]; c.fillStyle = LINE; c.fillRect(x, y, 1.5, h);
+            if (!e || !e.name) continue;
+            if (e.pt) box(c, x + 5, y + 3, cw - 10, h - 6, 8, "#fdebd2");
+            put(c, low(e.name), x + cw / 2, y + (e.note ? 21 : 31), F(700, e.note ? 21 : 23), s.off ? MUTED : INK, "center", cw - 14); if (e.note) put(c, low(e.note), x + cw / 2, y + 39, F(600, 16), "#9a4b06", "center", cw - 14);
+          }
+          y += h; line(c, P, W - P, y - 1);
+        });
+        y += 12;
+      });
+      if (d.sections.some(function (s) { return s.rows.some(function (r) { return r.cells.some(function (e) { return e && e.pt; }); }); })) { box(c, P, y + 4, 22, 22, 6, "#fdebd2"); put(c, "Part-time", P + 32, y + 22, F(600, 18), MUTED); y += 32; }
+      return y + 16;
+    });
+  }
+
+  /* ---------- Ekrana koyma, tam ekran, paylaşma ---------- */
+  var live = {};
+  function toBlob(cv) { return new Promise(function (ok, no) { cv.toBlob(function (b) { b ? ok(b) : no(new Error("Resim oluşturulamadı")); }, "image/png"); }); }
+  function mount(id, job, alt, file) {
+    var host = document.getElementById(id); if (!host) return Promise.resolve();
+    var L = live[id] || (live[id] = { n: 0 }), n = ++L.n;
+    return Promise.resolve(job()).then(toBlob).then(function (b) {
+      if (n !== L.n) return;
+      var url = URL.createObjectURL(b), old = L.url; L.url = url; L.blob = b; L.alt = alt; L.file = file;
+      host.innerHTML = '<button type="button" class="ygt-rep" aria-label="Tam ekran aç"><img></button>';
+      var im = host.querySelector("img"); im.alt = alt; im.src = url; host.firstChild.onclick = function () { view(id); };
+      if (old) setTimeout(function () { URL.revokeObjectURL(old); }, 3000);
+    }).catch(function (e) { console.error("[tablo]", e); if (n === L.n) empty(id, "Tablo çizilemedi. Sayfayı yenileyip tekrar dene."); });
+  }
+  function empty(id, text) { var h = document.getElementById(id); if (!h) return; var L = live[id] || (live[id] = { n: 0 }); L.n++; L.blob = null; h.innerHTML = '<div class="ygt-rep-empty"></div>'; h.firstChild.textContent = text; }
+  var V = document.getElementById("ygtViewer"), VI = V.querySelector("img"), cur = null, turned = false;
+  document.body.appendChild(V);
+  function place() {
+    if (V.hidden || !VI.naturalWidth) return;
+    var w = V.clientWidth, h = V.clientHeight, a = VI.naturalWidth, b = VI.naturalHeight, k = Math.min((w - 12) / (turned ? b : a), (h - 12) / (turned ? a : b));
+    VI.style.width = a * k + "px"; VI.style.height = b * k + "px"; VI.style.transform = "translate(-50%,-50%)" + (turned ? " rotate(90deg)" : "");
+  }
+  function view(id) {
+    var L = live[id]; if (!L || !L.blob) { toast("Gösterilecek tablo yok."); return; }
+    cur = L; V.hidden = false; V.classList.remove("clean"); VI.alt = L.alt;
+    VI.onload = function () { turned = /^shift/.test(L.file) && VI.naturalWidth > VI.naturalHeight * 1.1 && window.innerHeight > window.innerWidth; place(); }; VI.src = L.url;
+    V.querySelector("[data-a=close]").focus({ preventScroll: true });
+  }
+  function close() { V.hidden = true; cur = null; }
+  function share(id) {
+    var L = id ? live[id] : cur; if (!L || !L.blob) { toast("Paylaşılacak tablo yok."); return; }
+    var f = new File([L.blob], L.file + ".png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function (e) { if (e && e.name !== "AbortError") toast("Paylaşılamadı."); }); return; }
+    var a = document.createElement("a"); a.href = L.url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); toast("Tablo resim olarak indirildi.");
+  }
+  V.addEventListener("click", function (e) {
+    var a = e.target.getAttribute && e.target.getAttribute("data-a");
+    if (a === "close") close(); else if (a === "turn") { turned = !turned; place(); } else if (a === "share") share(); else V.classList.toggle("clean");
+  });
+  window.addEventListener("resize", place); document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !V.hidden) close(); });
+  window.ygtReport = { sales: sales, checklist: checklist, shift: shift, mount: mount, empty: empty, view: view, share: share, toBlob: toBlob };
+
+  /* Ekranlardan çağrılanlar */
+  window.ygtDrawSales = function (id, d) {
+    if (!d || !d.rows || !d.rows.length) return empty(id, "Satış ekibine personel eklenince tablo burada görünür.");
+    if (!d.metrics || !d.metrics.length) return empty(id, "Bir satış ürünü eklenince tablo burada görünür.");
+    return mount(id, function () { return sales(d); }, "Personel satış tablosu, " + d.subtitle, "satis-tablosu");
+  };
+  window.ygtDrawChecklist = function (id, d) {
+    if (!d.tasks.length) return empty(id, "Bu çizelgede henüz görev yok.");
+    return mount(id, function () { return checklist(d); }, d.title + ", " + d.shift, "cizelge");
+  };
+  window.shiftOpenSS = function () {
+    var h = document.getElementById("ygtShiftShot"); if (!h) { h = document.createElement("div"); h.id = "ygtShiftShot"; h.hidden = true; document.body.appendChild(h); }
+    var d = window.ygtShiftPlan(); mount("ygtShiftShot", function () { return shift(d); }, "Haftalık shift planı", "shift-" + d.week_key).then(function () { view("ygtShiftShot"); });
+  };
+
+  /* Shift yayınlama: ekranda açık olan haftayı, satırları ve kişileriyle birlikte gönderir */
+  var sending = false;
+  window.ygtShareActiveShift = function () {
+    var sb = window.ygtGetSb && window.ygtGetSb(), me = window.currentProfile, d = window.ygtShiftPlan();
+    if (!d.sections.some(function (s) { return s.rows.some(function (r) { return r.cells.some(function (e) { return e && e.name; }); }); })) { toast("Bu haftaya henüz kimse yazılmamış."); return; }
+    if (!sb || !me || me.role !== "mudur") { toast("Yayınlamak için müdür hesabıyla giriş yap."); return; }
+    if (sending) return; sending = true; toast("Shift yayınlanıyor...");
+    var KEY = "ygt_shift_shared_weeks_v1", shared = {}; try { shared = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+    var now = new Date().toISOString(), rev = Boolean(shared[d.week_key]);
+    var title = span(d.week_key) + " shift planı" + (rev ? " (revize)" : "");
+    // Küçük resim yüklenemese de plan yayınlanır
+    var pic = shift(d).then(toBlob).then(function (b) { var n = "shifts/shift_" + Date.now() + ".png"; return sb.storage.from("ygt-proofs").upload(n, b, { contentType: "image/png", upsert: false }).then(function (u) { return u && !u.error ? sb.storage.from("ygt-proofs").getPublicUrl(n).data.publicUrl : ""; }); }).catch(function () { return ""; });
+    pic.then(function (url) {
+      var row = { id: "active_shift", title: title, data: Object.assign({}, d, { is_revision: rev, preview_url: url }), updated_at: now };
+      return sb.from("shift_plans").upsert(row).then(function (r) {
+        if (r && r.error) throw r.error;
+        shared[d.week_key] = now; try { localStorage.setItem(KEY, JSON.stringify(shared)); } catch (e) {}
+        toast(title + " yayınlandı.");
+        if (typeof ygtLogAudit === "function") ygtLogAudit(rev ? "Shift Revize Edildi" : "Shift Paylaşıldı", title);
+        if (typeof ygtDispatchPushEvent === "function") ygtDispatchPushEvent("shift", title, rev ? "Shift planı değişti, kontrol et." : "Yeni shift planı yayınlandı.", "all");
+        return sb.from("training_posts").insert({ id: "trn_shift_" + Date.now(), entry_date: now.slice(0, 10), category: rev ? "Acil" : "Bilgilendirme", title: title, body: rev ? "Shift planı güncellendi. Shift Planı ekranından kontrol edebilirsin." : "Yeni shift planı yayınlandı. Shift Planı ekranından bakabilirsin.", photo_url: url, author_name: me.full_name || "Müdür", read_by: [], created_at: now });
+      });
+    }).then(function (r) { if (r && r.error) console.warn("[shift duyurusu]", r.error); }).catch(function (e) { toast("Shift yayınlanamadı: " + ((e && e.message) || "bağlantı hatası")); }).then(function () { sending = false; });
+  };
+  window.rpLoadShift = function () {
+    var box = document.getElementById("rpShiftBox"), sb = window.ygtGetSb && window.ygtGetSb(); if (!box || !sb) return;
+    var say = function (t) { box.innerHTML = '<div class="ygt-rep-empty"></div>'; box.firstChild.textContent = t; };
+    sb.from("shift_plans").select("title,data,updated_at").eq("id", "active_shift").maybeSingle().then(function (r) {
+      if (r && r.error) throw r.error;
+      var d = r && r.data && r.data.data;
+      if (!d) return say("Yayınlanmış shift planı henüz yok.");
+      if (!Array.isArray(d.sections) || !d.week_key) return say("Plan eski sürümle yayınlanmış. Müdür yeniden yayınlayınca burada görünür.");
+      var up = function (s) { return String(s || "").trim().toLocaleUpperCase("tr-TR"); }, full = (window.currentProfile || {}).full_name || "", my = [up(full), up(window.formatStaffShortName ? window.formatStaffShortName(full) : full)].filter(Boolean);
+      var any = false, li = [0, 1, 2, 3, 4, 5, 6].map(function (i) {
+        var got = []; d.sections.forEach(function (s) { s.rows.forEach(function (w) { var e = w.cells[i]; if (e && my.indexOf(up(e.name)) >= 0) { any = true; var a = String(w.label).split("/"); got.push(s.off ? "İzinli" : low(s.name) + ", " + (e.note ? low(e.note) : (a[1] || a[0]).trim())); } }); });
+        var x = new Date(d.week_key + "T12:00:00"); x.setDate(x.getDate() + i);
+        return [x.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" }), got.join(" ve ")];
+      });
+      box.innerHTML = '<ul class="rp-myweek"></ul><div id="rpShiftShot"></div>'; var ul = box.firstChild;
+      if (any) li.forEach(function (v) { var e = document.createElement("li"); e.innerHTML = "<b></b><span></span>"; e.firstChild.textContent = v[0]; e.lastChild.textContent = v[1] || "Yazılmadın"; if (!v[1] || v[1] === "İzinli") e.lastChild.className = "off"; ul.appendChild(e); }); else ul.remove();
+      return mount("rpShiftShot", function () { return shift(d); }, r.data.title || "Haftalık shift planı", "shift-" + d.week_key);
+    }).catch(function () { say("Shift planı alınamadı. Bağlantını kontrol edip Yenile'ye bas."); });
+  };
+})();
+</script>
+
+<script id="ygtDailyListScript">
+/* Personel içeceği ve zayii tek listede toplanır, sisteme girildikçe işaretlenir. */
 (function () {
   var KEY = "ygt_micros_v1", BACK_DAYS = 14;
   var day = null, rows = [], loaded = false, seq = 0, timer = null, openKey = null;
@@ -27492,7 +26820,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
       loaded = true; error(""); draw();
     }).catch(function (e) {
       if (my !== seq) return;
-      console.error("[micros]", e); error((e && e.message) || "Bağlantı hatası"); draw();
+      console.error("[liste]", e); error((e && e.message) || "Bağlantı hatası"); draw();
     });
   }
   function error(m) {
@@ -27522,7 +26850,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
     var g = group(day), done = g.filter(function (x) { return x.done; }).length;
     $("mxDay").textContent = label(day);
     $("mxNext").disabled = day >= today();
-    $("mxProg").textContent = !loaded ? "Yükleniyor..." : !g.length ? "Kayıt yok" : done === g.length ? "Hepsi Micros'a girildi" : "Micros'a girilen: " + done + " / " + g.length;
+    $("mxProg").textContent = !loaded ? "Yükleniyor..." : !g.length ? "Kayıt yok" : done === g.length ? "Hepsi girildi" : "Girilen: " + done + " / " + g.length;
     $("mxBar").style.width = (g.length ? Math.round(done / g.length * 100) : 0) + "%";
     var back = p.filter(function (x) { return x[0] !== day; });
     $("mxBack").innerHTML = back.length ? "<span>Girilmemiş kayıt var:</span>" + back.map(function (x) { return '<button type="button" onclick="ygtMx.go(\'' + x[0] + '\')">' + h(label(x[0])) + " (" + x[1] + ")</button>"; }).join("") : "";
@@ -27533,7 +26861,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
       return '<h3 class="mx-h">' + title + '</h3><div class="card mx-card">' + a.map(function (x) {
         var diff = x.was !== undefined && !x.done ? Math.round((x.qty - x.was) * 1000) / 1000 : 0;
         var note = diff > 0 ? num(diff) + " yeni kayıt, önce " + num(x.was) + " girilmişti" : diff < 0 ? "Miktar azaldı, önce " + num(x.was) + " girilmişti" : "";
-        return '<div class="mx-row' + (x.done ? " done" : "") + '"><label class="mx-box"><input type="checkbox" data-k="' + h(x.key) + '" ' + (x.done ? "checked " : "") + 'onchange="ygtMx.mark(this.dataset.k,this.checked)" aria-label="' + h(x.name) + ' Micros\'a girildi"></label>' +
+        return '<div class="mx-row' + (x.done ? " done" : "") + '"><label class="mx-box"><input type="checkbox" data-k="' + h(x.key) + '" ' + (x.done ? "checked " : "") + 'onchange="ygtMx.mark(this.dataset.k,this.checked)" aria-label="' + h(x.name) + ' girildi"></label>' +
           '<button type="button" class="mx-main" data-k="' + h(x.key) + '" onclick="ygtMx.open(this.dataset.k)"><span class="mx-t"><b>' + h(x.name) + "</b><small>" + (x.kind === "h" ? h(x.reason) + ": " : "") + h(people(x)) + "</small>" + (note ? '<em>' + h(note) + "</em>" : "") + '</span><span class="mx-q">' + num(x.qty) + " " + h(x.unit) + "</span></button></div>";
       }).join("") + "</div>";
     };
@@ -27638,7 +26966,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
 
 <div id="ygtRecipesModal" style="display:none;position:fixed;inset:0;z-index:9640;background:var(--bg,#f6f7f9);color:var(--text,#0f172a);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 40px;box-sizing:border-box;">
   <div style="width:100%;max-width:860px;margin:0 auto;">
-    <div style="position:sticky;top:0;z-index:5;background:var(--bg,#f6f7f9);padding:calc(14px + env(safe-area-inset-top,0px)) 0 12px;border-bottom:1px solid var(--border,rgba(15,23,42,0.1));display:flex;align-items:center;justify-content:space-between;gap:10px;">
+    <div style="position:sticky;top:0;z-index:5;background:var(--bg,#f6f7f9);padding:calc(14px + var(--sat)) 0 12px;border-bottom:1px solid var(--border,rgba(15,23,42,0.1));display:flex;align-items:center;justify-content:space-between;gap:10px;">
       <button type="button" class="rp-btn sm" onclick="ygtCloseRecipes()">← Geri</button>
       <strong style="font-size:0.95rem;letter-spacing:0.04em;">REÇETELER</strong>
       <span id="ygtRecCount" style="font-size:0.74rem;font-weight:700;color:var(--muted);">0 içecek</span>
