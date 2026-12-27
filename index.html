@@ -6093,10 +6093,9 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenRecipes();"><span style="flex:1;">Reçeteler</span></button>
   </div>
   <div class="home-menu-section">
-    <div class="home-menu-label">Ayarlar</div>
-    <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenStoreModal();"><span style="flex:1;">Şube Adını Düzenle</span></button>
+    <div class="home-menu-label">Yönetim</div>
+    <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtSet.open();"><span style="flex:1;">Ayarlar</span></button>
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtStore.accounts();"><span style="flex:1;">Ekip Hesapları</span></button>
-    <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtStore.openNew();"><span style="flex:1;">Yeni Mağaza Kur</span></button>
     <button type="button" class="rp-drawer-item" aria-expanded="false" aria-controls="mgrFileSub" onclick="var s=document.getElementById('mgrFileSub'),o=s.style.display==='none';s.style.display=o?'flex':'none';this.setAttribute('aria-expanded',o);document.getElementById('mgrFileArr').textContent=o?'▾':'▸';"><span style="flex:1;">Dosya &amp; Yedekleme</span><span id="mgrFileArr" style="opacity:0.7;">▸</span></button>
     <div id="mgrFileSub" style="display:none;flex-direction:column;gap:6px;padding:2px 0 6px 12px;border-left:2px solid var(--border);">
       <button type="button" class="home-menu-action-btn" onclick="downloadCurrentHtml(); closeHomeMenu();">
@@ -6145,11 +6144,13 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
       </button>
       <input type="file" id="backupImportInput" accept="application/json,.json" style="display:none;" onchange="importFullBackup(event)">
     </div>
-    <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAutoRepair();"><span style="flex:1;">Otomatik Onarım</span></button>
+    <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtSet.check();"><span style="flex:1;">Sorun Var mı?</span></button>
+    <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtSet.help();"><span style="flex:1;">El Kitabı</span></button>
+    <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtStore.openNew();"><span style="flex:1;">Yeni Mağaza Kur</span></button>
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.80 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.95 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -6186,6 +6187,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
       <div class="ygt-kpi-val" id="ygtKpiTsk">—</div>
     </div>
   </div>
+  <div id="ygtBackupCard" role="status" hidden><span></span><div><button type="button" class="rp-btn sm" onclick="ygtSet.later()">Yarın</button><button type="button" class="rp-btn primary sm" onclick="exportFullBackup()">Yedek al</button></div></div>
   <div class="home-mode-tabs" role="tablist" aria-label="Ana Bölümler">
     <button type="button" class="home-mode-tab active" id="homeTabInventory" role="tab" aria-selected="true" onclick="switchHomeTab('inventory')" aria-label="Envanter" title="Envanter"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8.500L12 3.500L3 8.500V15.500L12 20.500L21 15.500V8.500Z"/><path d="M3 8.500L12 13.500L21 8.500"/><path d="M12 13.500V20.500"/></svg></button>
     <button type="button" class="home-mode-tab" id="homeTabAction" role="tab" aria-selected="false" onclick="switchHomeTab('action')" aria-label="Aksiyon" title="Aksiyon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.200" cy="8.200" r="3.200"/><path d="M3.500 19.200C3.500 16 6.100 13.800 9.200 13.800S14.900 16 14.900 19.200"/><path d="M15.500 5.300a3.200 3.200 0 0 1 0 5.900M17.600 14.200c1.900.7 3 2.600 3 5"/></svg></button>
@@ -12818,7 +12820,7 @@ renderActionReport();
       <div class="rp-card">
         <div class="rp-field">
           <label class="rp-lbl" id="rpDmgSearchLbl" for="rpDmgSearch">Ürün Ara</label>
-          <input type="text" class="rp-inp" id="rpDmgSearch" placeholder="Ürün adı yazın..." oninput="rpFilterCatalog()" />
+          <input type="text" class="rp-inp" id="rpDmgSearch" placeholder="Yazmaya başla, listede yoksa adını tam yaz" oninput="rpFilterCatalog()" />
         </div>
         <div class="rp-field" style="margin-top:-4px;">
           <div id="rpDmgChosen" class="ygt-ip-chosen"></div>
@@ -12912,13 +12914,7 @@ renderActionReport();
       </div>
       <div class="rp-card" id="rpBreakActiveCard" style="text-align:center;">
         <div style="font-size:0.76rem;font-weight:700;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px;">Mola Süresi Seç</div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;">
-          <button type="button" class="rp-pill" data-bmin="5" onclick="rpPickBreak(5)" style="padding:10px 4px;font-weight:800;">5 dk</button>
-          <button type="button" class="rp-pill active" data-bmin="15" onclick="rpPickBreak(15)" style="padding:10px 4px;font-weight:800;">15 dk</button>
-          <button type="button" class="rp-pill" data-bmin="30" onclick="rpPickBreak(30)" style="padding:10px 4px;font-weight:800;">30 dk</button>
-          <button type="button" class="rp-pill" data-bmin="45" onclick="rpPickBreak(45)" style="padding:10px 4px;font-weight:800;">45 dk</button>
-          <button type="button" class="rp-pill" data-bmin="60" onclick="rpPickBreak(60)" style="padding:10px 4px;font-weight:800;">60 dk</button>
-        </div>
+        <div id="rpBreakChips" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;"></div>
         <button type="button" class="rp-btn primary" id="rpBreakStartBtn" onclick="rpStartBreak()" style="width:100%;padding:12px;">15 dk Molayı Başlat</button>
         <div id="rpBreakTimerBox" style="display:none;margin-top:6px;">
           <div id="rpBreakStatusLbl" style="font-size:0.78rem;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;">Mola Devam Ediyor</div>
@@ -12946,7 +12942,7 @@ renderActionReport();
         <button type="button" class="rp-btn sm" onclick="rpLoadDrinks()">Yenile</button>
       </div>
       <div class="rp-card">
-        <div class="rp-field"><label class="rp-lbl" for="rpDrkSearch">Reçeteli İçecek Ara (RECETELI ICECEK /)</label><input type="text" class="rp-inp" id="rpDrkSearch" placeholder="Örn: latte, matcha, americano, sut..." oninput="rpFilterDrinks()" /></div>
+        <div class="rp-field"><label class="rp-lbl" for="rpDrkSearch">İçecek ara</label><input type="text" class="rp-inp" id="rpDrkSearch" placeholder="Yazmaya başla, listede yoksa adını tam yaz" oninput="rpFilterDrinks()" /></div>
         <div class="rp-field" style="margin-top:-4px;">
           <div id="rpDrkChosen" class="ygt-ip-chosen"></div>
           <div id="rpDrkPicker" class="ygt-inline-picker"></div>
@@ -13688,6 +13684,7 @@ let YGT_SB_CATALOG = [];
     window.currentProfile = prof;
     hideAllGates();
     document.body.classList.add("ygt-logged-in");
+    if (window.ygtFetchSettings) window.ygtFetchSettings();
     if (window.ygtFetchTaskTemplates) window.ygtFetchTaskTemplates();
     if (window.ygtFetchRecipes) window.ygtFetchRecipes();
     if (prof.role !== "mudur" && window.ygtFetchProductPoolFromSupabase) window.ygtFetchProductPoolFromSupabase();
@@ -13725,7 +13722,7 @@ let YGT_SB_CATALOG = [];
     // Foto & Hasar Havuzu sadece Müdür ☰ menüsünde; Kasa Kapanışı Head Barista'dan kaldırıldı.
     items.push({ id:"drinks", t:"PERSONEL İÇECEK", d:"Ürün havuzundan içtiğin içeceği kaydet" });
     items.push({ id:"wc", t:"SAATLİK WC TEMİZLİĞİ", d:"Saatlik canlı kameralı temizlik kanıtı" });
-    items.push({ id:"breaks", t:"MOLA TAKİP", d:"5 / 15 / 30 / 45 / 60 dk mola sayacı ve geçmişi" });
+    items.push({ id:"breaks", t:"MOLA TAKİP", d:"Mola sayacı ve geçmişi" });
     // v9.55: Yarışma, Eğitim, Haftalık Shift, Reçeteler ve Standart Rehberi ☰ menüsüne taşındı.
     var _rpIcons = {
       checklist: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
@@ -14059,7 +14056,7 @@ let YGT_SB_CATALOG = [];
         ["Duyuru & Bilgilendirme Şeridi", "Logonun altındaki kaydırmalı şeritte en son paylaşılan Eğitim, Shift Planı ve Yarışma kartlarını sağa/sola kaydırıp dokunarak açabilirsiniz."],
         ["Görev Çizelgeleri & Atama", "Görevlerin yanındaki Ata butonuyla açılır listeden baristalara görev atayabilirsiniz. Günlük Lobi ve Prosedür sekmeleri de çizelgede yer alır."],
         ["Canlı Kamera Kanıtı", "Görev, Hasar-Kırık ve Saatlik WC kanıt fotoğrafları yalnızca canlı arka kamerayla çekilir."],
-        ["Mola Takip & Bildirimler", "5 / 15 / 30 / 45 dk mola sürelerini başlatabilirsiniz. Baristaların mola ve hasar bildirimleri sağ üstteki zil ikonuna düşer."],
+        ["Mola Takip & Bildirimler", "Mola başlatabilirsiniz. Baristaların mola ve hasar bildirimleri sağ üstteki zil ikonuna düşer."],
         ["Eğitim & Bilgilendirme", "Ekip için duyuru/reçete paylaşırken galeriden veya kameradan çoklu fotoğraf ekleyebilirsiniz."]
       ];
     } else {
@@ -14069,7 +14066,7 @@ let YGT_SB_CATALOG = [];
         ["Bugünkü Görevlerim", "Sol üstteki üç çizgi (☰) menüsünden bugün size atanmış bekleyen ve tamamlanan görevleri tek tıkla görebilirsiniz."],
         ["Görev Çizelgeleri", "Yalnızca size atanan görevleri işaretleyip canlı arka kamerayla kanıt fotoğrafı yükleyebilirsiniz."],
         ["Hasar-Kırık & Saatlik WC", "Hasar-Kırık ve Saatlik WC Temizliği bildirimleri canlı arka kamerayla fotoğraflanır ve Müdürün Zayii Paneline / Havuzuna düşer."],
-        ["Mola Takip & İçecek", "5 / 15 / 30 / 45 dk molanızı başlatabilir, içtiğiniz içecekleri ürün havuzundan seçip kaydedebilirsiniz."]
+        ["Mola Takip & İçecek", "Molanızı başlatabilir, içtiğiniz içecekleri ürün havuzundan seçip kaydedebilirsiniz."]
       ];
     }
     bodyEl.innerHTML = steps.map(function (st, idx) {
@@ -14523,12 +14520,10 @@ let YGT_SB_CATALOG = [];
   }
 
   window.rpSubmitDamage = function () {
-    var selEl = document.getElementById("rpDmgProd");
-    var pidRaw = selEl ? String(selEl.value || "").trim() : "";
-    var prod = YGT_SB_CATALOG.find(function (p) { return String(p.id) === pidRaw; });
+    var prod = window.ygtPicked("dmg");
     var qty = parseFloat(String((document.getElementById("rpDmgQty") && document.getElementById("rpDmgQty").value) || "").replace(",", "."));
     if (!prod) {
-      if (typeof showToast === "function") showToast("Lütfen listeden bir ürün seçin.");
+      if (typeof showToast === "function") showToast("Önce ürünü seç. Listede yoksa adını yaz.");
       return;
     }
     if (!qty || qty <= 0) {
@@ -14567,6 +14562,7 @@ let YGT_SB_CATALOG = [];
       if (typeof ygtDispatchPushEvent === "function") {
         ygtDispatchPushEvent("damage", "Yeni Hasar-Kırık Zayii", _dw + " — " + prod.name + " (" + qty + " " + _du + " • " + reason + ")");
       }
+      window.ygtClearPick("dmg", true);
       document.getElementById("rpDmgQty").value = "1";
       document.getElementById("rpDmgNote").value = "";
       rpLoadDamage();
@@ -14656,10 +14652,11 @@ let YGT_SB_CATALOG = [];
     if (!ab || !ab.endTs) {
       card.classList.remove("is-break-active", "is-break-over");
       if (tEl) tEl.textContent = "MOLA TAKİP";
-      if (dEl) dEl.textContent = "5 / 15 / 30 / 45 / 60 dk mola sayacı ve geçmişi";
+      if (dEl) dEl.textContent = "Mola sayacı ve geçmişi";
       if (pill) pill.style.display = "none";
       return;
     }
+    breakAlert(ab);
     var now = Date.now();
     var diff = ab.endTs - now;
     if (diff > 0) {
@@ -14688,6 +14685,13 @@ let YGT_SB_CATALOG = [];
   function saveBreakLogs(arr) { try { localStorage.setItem(breakLogsKey(), JSON.stringify(arr)); } catch (e) {} }
   function fmtHM(ts) { var d = new Date(ts); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
 
+  window.ygtSetBreakMins = function (list) {
+    var box = document.getElementById("rpBreakChips"); if (!box) return;
+    box.innerHTML = list.map(function (m) { return '<button type="button" class="rp-pill" data-bmin="' + m + '" onclick="rpPickBreak(' + m + ')" style="padding:10px 4px;font-weight:800;">' + m + ' dk</button>'; }).join("");
+    if (list.indexOf(pickedBreakMin) < 0) pickedBreakMin = list[0];
+    rpPickBreak(pickedBreakMin);
+    if (getActiveBreak()) box.querySelectorAll("button").forEach(function (b) { b.style.display = "none"; });
+  };
   window.rpPickBreak = function (mins) {
     pickedBreakMin = mins;
     document.querySelectorAll("#rpPanel-breaks [data-bmin]").forEach(function (b) {
@@ -14713,10 +14717,19 @@ let YGT_SB_CATALOG = [];
     rpRenderBreaks();
     if (typeof window.rpUpdateHomeBreakCard === "function") window.rpUpdateHomeBreakCard();
   };
-  window.rpEndBreak = function () {
+  window.rpClearBreak = function () { setActiveBreak(null); if (document.getElementById("rpPanel-breaks").classList.contains("active")) rpRenderBreaks(); };
+  window.rpBreakAskLater = function (t) { var a = getActiveBreak(); if (a) { a.askAt = t; setActiveBreak(a); } };
+  // Süre dolunca bir kez haber verir; hangi ekranda olunursa olunsun
+  function breakAlert(ab) {
+    if (!ab || ab.alerted || Date.now() < ab.endTs) return;
+    ab.alerted = true; setActiveBreak(ab);
+    if (typeof playNotifChime === "function") playNotifChime();
+    if (typeof ygtDispatchPushEvent === "function") ygtDispatchPushEvent("break_end", "Mola Süresi Doldu", ((currentProfile && currentProfile.full_name) || "Personel") + " — " + ab.mins + " dk mola bitti.", "all");
+  }
+  window.rpEndBreak = function (endAt) {
     var ab = getActiveBreak();
     if (ab) {
-      var now = Date.now();
+      var now = typeof endAt === "number" ? Math.max(ab.startTs, endAt) : Date.now();
       var actualMin = Math.max(1, Math.round((now - ab.startTs) / 60000));
       var logs = getBreakLogs();
       logs.unshift({ mins: ab.mins, actualMin: actualMin, startTs: ab.startTs, endTs: now, over: now > ab.endTs });
@@ -14756,12 +14769,7 @@ let YGT_SB_CATALOG = [];
       prg.style.width = pct + "%";
       prg.style.background = over ? "#d30303" : "#16a34a";
     }
-    if (over && !breakAlerted) {
-      breakAlerted = true;
-      if (typeof playNotifChime === "function") playNotifChime();
-      if (typeof ygtDispatchPushEvent === "function") ygtDispatchPushEvent("break_end", "Mola Süresi Doldu", (ab.staff_name || "Personel") + " — " + ab.mins + " dk mola bitti.", "all");
-      else if (typeof showNotifToast === "function") showNotifToast("Mola süresi doldu (" + ab.mins + " dk)");
-    }
+    breakAlert(ab);
   }
   window.rpRenderBreaks = function () {
     if (breakTickTimer) { clearInterval(breakTickTimer); breakTickTimer = null; }
@@ -14838,14 +14846,10 @@ let YGT_SB_CATALOG = [];
     }).join("");
   };
   window.rpAddDrink = function () {
-    var pid = Number(document.getElementById("rpDrkProd").value);
-    var prod = YGT_SB_CATALOG.find(function (p) { return p.id === pid; });
+    var prod = window.ygtPicked("drk");
     var qty = Math.max(1, parseInt(document.getElementById("rpDrkQty").value, 10) || 1);
     var note = (document.getElementById("rpDrkNote").value || "").trim();
-    if (!prod || (typeof window.ygtIsReceteliIcecek === "function" && !window.ygtIsReceteliIcecek(prod))) {
-      if (typeof showToast === "function") showToast("Sadece RECETELI ICECEK / ürünleri eklenebilir.");
-      return;
-    }
+    if (!prod) { showToast("Önce içeceği seç. Listede yoksa adını yaz."); return; }
     var rec = {
       id: "drk_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), entry_date: todayStr(), prod_id: prod.id,
       name: prod.name, qty: qty, note: note,
@@ -14859,6 +14863,7 @@ let YGT_SB_CATALOG = [];
       if (r && r.error) throw r.error;
       document.getElementById("rpDrkNote").value = "";
       document.getElementById("rpDrkQty").value = "1";
+      window.ygtClearPick("drk", true);
       showToast("İçecek kaydedildi");
       if (typeof ygtDispatchPushEvent === "function") ygtDispatchPushEvent("drink", "Yeni Personel İçecek", rec.staff_name + " — " + rec.name + " (" + rec.qty + " adet)");
     }).then(null, function (e) { showToast("İçecek KAYDEDİLEMEDİ, tekrar dene: " + ((e && e.message) || "bağlantı hatası")); })
@@ -14887,7 +14892,12 @@ let YGT_SB_CATALOG = [];
 
   /* === 2. SAATLİK WC TEMİZLİĞİ (CANLI KAMERA) === */
   var WC_SLOTS = [];
-  for (var wh = 8; wh <= 26; wh++) WC_SLOTS.push(String(wh % 24).padStart(2, "0") + ":00");
+  window.ygtSetWcHours = function (a, b) {
+    WC_SLOTS = [];
+    for (var h = a; ; h = (h + 1) % 24) { WC_SLOTS.push(String(h).padStart(2, "0") + ":00"); if (h === b) break; }
+    var p = document.getElementById("rpPanel-wc"); if (p && p.classList.contains("active")) window.rpLoadWc();
+  };
+  window.ygtSetWcHours(8, 2);
   window.rpLoadWc = function () {
     var dtEl = document.getElementById("rpWcDate");
     if (dtEl && !dtEl.value) dtEl.value = todayStr();
@@ -15530,7 +15540,7 @@ let YGT_SB_CATALOG = [];
     document.getElementById("ygtEditDmgName").value = "";
     document.getElementById("ygtEditDmgQty").value = "1";
     document.getElementById("ygtEditDmgUnit").value = "adet";
-    document.getElementById("ygtEditDmgReason").value = "Kırık";
+    document.getElementById("ygtEditDmgReason").innerHTML = window.ygtReasonOptions();
     document.getElementById("ygtEditDmgNote").value = "";
     var saveAppr = document.getElementById("ygtEditDmgSaveApprBtn");
     if (saveAppr) saveAppr.textContent = "Kaydet & Onayla";
@@ -15546,14 +15556,8 @@ let YGT_SB_CATALOG = [];
     document.getElementById("ygtEditDmgName").value = rec.name || "";
     document.getElementById("ygtEditDmgQty").value = rec.qty != null ? rec.qty : 1;
     document.getElementById("ygtEditDmgUnit").value = rec.unit || "adet";
-    var rSel = document.getElementById("ygtEditDmgReason");
-    if (rSel) {
-      var found = false;
-      for (var i = 0; i < rSel.options.length; i++) {
-        if (rSel.options[i].value === rec.reason) { found = true; break; }
-      }
-      rSel.value = found ? rec.reason : "Diğer";
-    }
+    var rSel = document.getElementById("ygtEditDmgReason");  // listede olmayan eski neden de olduğu gibi korunur
+    if (rSel) { rSel.innerHTML = window.ygtReasonOptions(rec.reason); if (rec.reason) rSel.value = rec.reason; }
     document.getElementById("ygtEditDmgNote").value = rec.note || "";
     var saveAppr = document.getElementById("ygtEditDmgSaveApprBtn");
     if (saveAppr) saveAppr.textContent = "Kaydet & Onayla";
@@ -15997,8 +16001,8 @@ let YGT_SB_CATALOG = [];
         var iso = b.ended_at || b.started_at || b.entry_date;
         var titleTxt = b.status === "active"
           ? ((b.staff_name || "Personel") + " • " + b.planned_min + " dk molaya çıktı")
-          : ((b.staff_name || "Personel") + " • Moladan döndü (" + (b.actual_min || b.planned_min) + " dk)");
-        var subTxt = (b.status === "over" ? "Süre aşımı • " : (b.status === "active" ? "Molada • " : "Zamanında • ")) + (b.entry_date || "");
+          : ((b.staff_name || "Personel") + " • " + (window.ygtBreakForgot && window.ygtBreakForgot(b) ? "Molayı kapatmadı" : "Moladan döndü (" + (b.actual_min || b.planned_min) + " dk)"));
+        var subTxt = (window.ygtBreakForgot && window.ygtBreakForgot(b) ? "Dönüş saati belli değil • " : b.status === "over" ? "Süre aşımı • " : (b.status === "active" ? "Molada • " : "Zamanında • ")) + (b.entry_date || "");
         items.push({
           uid: "brk_" + b.id + "_" + (b.status || "a"),
           kind: "shift",
@@ -16305,7 +16309,7 @@ let YGT_SB_CATALOG = [];
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.80 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.95 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -16411,7 +16415,7 @@ let YGT_SB_CATALOG = [];
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v9.80";
+  var YGT_VER = "v9.95"; window.YGT_VER = YGT_VER;
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
@@ -17674,113 +17678,41 @@ let YGT_SB_CATALOG = [];
     });
   }
 
-  function renderPicker(kind, list, emptyMsg, autoOpen) {
-    var selId = kind === "dmg" ? "rpDmgProd" : "rpDrkProd";
-    var inpId = kind === "dmg" ? "rpDmgSearch" : "rpDrkSearch";
-    var boxId = kind === "dmg" ? "rpDmgPicker" : "rpDrkPicker";
-    var chsId = kind === "dmg" ? "rpDmgChosen" : "rpDrkChosen";
-    var sel = document.getElementById(selId);
-    var box = document.getElementById(boxId);
-    var chs = document.getElementById(chsId);
-    var inp = document.getElementById(inpId);
-    if (!sel || !box) return;
-
-    var curVal = sel.value;
-    if (!list.length) {
-      sel.innerHTML = '<option value="">' + esc(emptyMsg) + '</option>';
-      box.innerHTML = '<div class="ygt-ip-empty">' + esc(emptyMsg) + '</div>';
-      if (autoOpen || (inp && inp.value.trim())) box.classList.add("open");
-      if (chs) chs.classList.remove("show");
-      return;
-    }
-
-    sel.innerHTML = list.slice(0, 120).map(function (p) {
-      return '<option value="' + p.id + '">' + esc(p.name) + ' (' + esc(p.unit) + ')</option>';
-    }).join("");
-
-    // Keep previous selection if still in list, else pick first
-    var chosenProd = list.find(function (p) { return String(p.id) === String(curVal); }) || list[0];
-    sel.value = String(chosenProd.id);
-
-    box.innerHTML = list.slice(0, 40).map(function (p) {
-      var isSel = String(p.id) === String(sel.value);
-      return '<button type="button" class="ygt-ip-row' + (isSel ? ' selected' : '') + '" onclick="ygtSelectInlineItem(\'' + kind + '\',' + p.id + ')">' +
-        '<span>' + esc(p.name) + '</span>' +
-        '<span class="ygt-ip-unit">' + esc(p.unit || "adet") + '</span>' +
-      '</button>';
-    }).join("");
-
-    if (chs && chosenProd) {
-      chs.innerHTML = '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Seçili: ' + esc(chosenProd.name) + ' (' + esc(chosenProd.unit || "adet") + ')</span>' +
-        '<button type="button" class="ygt-ip-clear" onclick="ygtToggleInlinePicker(\'' + kind + '\', true)">Değiştir</button>';
-      chs.classList.add("show");
-    }
-    if (autoOpen) box.classList.add("open");
+  /* Ürün seçme: hiçbir ürün kendiliğinden seçilmez; listede olmayan elle yazılabilir */
+  var K = { dmg: { sel: "rpDmgProd", box: "rpDmgPicker", chs: "rpDmgChosen", inp: "rpDmgSearch" }, drk: { sel: "rpDrkProd", box: "rpDrkPicker", chs: "rpDrkChosen", inp: "rpDrkSearch" } };
+  var chosen = { dmg: null, drk: null };
+  var el = function (kind, k) { return document.getElementById(K[kind][k]); };
+  var same = function (s) { return window.ygtNormText ? window.ygtNormText(s) : String(s).toLowerCase(); };
+  function pool(kind) { return YGT_SB_CATALOG.filter(function (p) { return !p.hideForStaff && (kind === "dmg" || window.ygtIsReceteliIcecek(p)); }); }
+  function showChosen(kind) {
+    var c = chosen[kind], box = el(kind, "chs"), sel = el(kind, "sel"); if (!box) return;
+    if (sel) { sel.innerHTML = c ? '<option value="' + esc(c.id) + '">' + esc(c.name) + "</option>" : '<option value=""></option>'; }
+    box.classList.toggle("show", !!c);
+    box.innerHTML = c ? "<span>" + (c.manual ? "Elle yazılan: " : "Seçilen: ") + "<b>" + esc(c.name) + '</b></span><button type="button" class="ygt-ip-clear" onclick="ygtClearPick(\'' + kind + '\')">Değiştir</button>' : "";
   }
-
-  window.ygtToggleInlinePicker = function (kind, forceOpen) {
-    var boxId = kind === "dmg" ? "rpDmgPicker" : "rpDrkPicker";
-    var box = document.getElementById(boxId);
-    if (!box) return;
-    if (forceOpen === true) box.classList.add("open");
-    else if (forceOpen === false) box.classList.remove("open");
-    else box.classList.toggle("open");
-  };
-
-  window.ygtSelectInlineItem = function (kind, prodId) {
-    var selId = kind === "dmg" ? "rpDmgProd" : "rpDrkProd";
-    var boxId = kind === "dmg" ? "rpDmgPicker" : "rpDrkPicker";
-    var chsId = kind === "dmg" ? "rpDmgChosen" : "rpDrkChosen";
-    var inpId = kind === "dmg" ? "rpDmgSearch" : "rpDrkSearch";
-    var sel = document.getElementById(selId);
-    var box = document.getElementById(boxId);
-    var chs = document.getElementById(chsId);
-    var inp = document.getElementById(inpId);
-    if (!sel) return;
-    sel.value = String(prodId);
-    var prod = (typeof YGT_SB_CATALOG !== "undefined") ? YGT_SB_CATALOG.find(function (p) { return String(p.id) === String(prodId); }) : null;
-    if (chs && prod) {
-      chs.innerHTML = '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Seçili: ' + esc(prod.name) + ' (' + esc(prod.unit || "adet") + ')</span>' +
-        '<button type="button" class="ygt-ip-clear" onclick="ygtToggleInlinePicker(\'' + kind + '\', true)">Değiştir</button>';
-      chs.classList.add("show");
-    }
-    if (box) {
-      box.querySelectorAll(".ygt-ip-row").forEach(function (r) { r.classList.remove("selected"); });
-      box.classList.remove("open");
-    }
-    if (inp && prod) inp.value = "";
-  };
-
-  // Override rpFilterCatalog & rpFilterDrinks to populate inline option lists below search
-  window.rpFilterCatalog = function () {
-    var inp = document.getElementById("rpDmgSearch");
-    var q = inp ? inp.value.trim() : "";
-    var list = (typeof window.ygtSearchProducts === "function")
-      ? window.ygtSearchProducts(YGT_SB_CATALOG, q)
-      : YGT_SB_CATALOG.slice();
-    renderPicker("dmg", list, "Eşleşen ürün bulunamadı", Boolean(q));
-  };
-
-  window.rpFilterDrinks = function () {
-    var inp = document.getElementById("rpDrkSearch");
-    var q = inp ? inp.value.trim() : "";
-    var eligible = YGT_SB_CATALOG.filter(function (p) {
-      return (typeof window.ygtIsReceteliIcecek === "function") && window.ygtIsReceteliIcecek(p);
-    });
-    var list = (typeof window.ygtSearchProducts === "function")
-      ? window.ygtSearchProducts(eligible, q)
-      : eligible.slice();
-    var emptyMsg = eligible.length
-      ? "Eşleşen reçeteli içecek bulunamadı"
-      : 'Havuzda "RECETELI ICECEK / ..." ürün yok';
-    renderPicker("drk", list, emptyMsg, Boolean(q));
-  };
-
-  // Open list on focus too
+  function renderPicker(kind, open) {
+    var box = el(kind, "box"), inp = el(kind, "inp"); if (!box || !inp) return;
+    var q = inp.value.replace(/\s+/g, " ").trim(), src = pool(kind), list = q && window.ygtSearchProducts ? window.ygtSearchProducts(src, q) : src, exact = src.some(function (p) { return same(p.name) === same(q); });
+    var h = list.slice(0, 40).map(function (p) { return '<button type="button" class="ygt-ip-row" data-id="' + esc(p.id) + '" onclick="ygtSelectInlineItem(\'' + kind + '\',this.dataset.id)"><span>' + esc(p.name) + '</span><span class="ygt-ip-unit">' + esc(p.unit || "adet") + "</span></button>"; }).join("");
+    if (!h) h = '<div class="ygt-ip-empty">' + (q ? "Listede böyle bir ürün yok." : "Liste boş. Ürünün adını yukarıya yaz.") + "</div>";
+    if (q.length >= 2 && !exact) h = (list.length ? "" : h) + '<button type="button" class="ygt-ip-row ygt-ip-new" onclick="ygtPickManual(\'' + kind + '\')"><span>Listede yok, <b>"' + esc(q) + '"</b> diye yaz</span></button>' + (list.length ? h : "");
+    box.innerHTML = h; if (open) box.classList.add("open");
+  }
+  window.ygtPicked = function (kind) { return chosen[kind]; };
+  window.ygtClearPick = function (kind, quiet) { chosen[kind] = null; showChosen(kind); var i = el(kind, "inp"); if (i) { i.value = ""; if (!quiet) i.focus(); } renderPicker(kind, !quiet); if (quiet && el(kind, "box")) el(kind, "box").classList.remove("open"); };
+  function choose(kind, c) {
+    chosen[kind] = c; showChosen(kind); el(kind, "inp").value = ""; el(kind, "box").classList.remove("open");
+    if (kind === "dmg") { var u = document.getElementById("rpDmgUnit"), m = { adet: "Adet", lt: "Litre", gr: "Gram", kg: "Kilo" }[String(c.unit || "adet").toLowerCase()]; if (u && m) u.value = m; }
+    if (document.activeElement) document.activeElement.blur();
+  }
+  window.ygtSelectInlineItem = function (kind, id) { var p = YGT_SB_CATALOG.find(function (x) { return String(x.id) === String(id); }); if (p) choose(kind, { id: p.id, name: p.name, unit: p.unit || "adet" }); };
+  window.ygtPickManual = function (kind) { var n = el(kind, "inp").value.replace(/\s+/g, " ").trim().slice(0, 80); if (n.length >= 2) choose(kind, { id: 0, name: n.toLocaleUpperCase("tr-TR"), unit: "adet", manual: true }); };
+  window.ygtToggleInlinePicker = function (kind, on) { var b = el(kind, "box"); if (b) b.classList.toggle("open", on === undefined ? !b.classList.contains("open") : on); };
+  window.rpFilterCatalog = function () { var i = el("dmg", "inp"); renderPicker("dmg", Boolean(i && i.value.trim())); showChosen("dmg"); };
+  window.rpFilterDrinks = function () { var i = el("drk", "inp"); renderPicker("drk", Boolean(i && i.value.trim())); showChosen("drk"); };
   document.addEventListener("focusin", function (e) {
-    if (!e.target) return;
-    if (e.target.id === "rpDmgSearch") { window.rpFilterCatalog(); window.ygtToggleInlinePicker("dmg", true); }
-    if (e.target.id === "rpDrkSearch") { window.rpFilterDrinks(); window.ygtToggleInlinePicker("drk", true); }
+    if (e.target && e.target.id === "rpDmgSearch") renderPicker("dmg", true);
+    if (e.target && e.target.id === "rpDrkSearch") renderPicker("drk", true);
   });
 })();
 </script>
@@ -18619,7 +18551,7 @@ let YGT_SB_CATALOG = [];
 
   /* ---------- 4. Yedek ---------- */
   var EXTRA_KEYS = ["ygt_ops_shifts_v1", "ygt_shift_shared_weeks_v1", "ygt_ops_cash_close_v1", "ygt_micros_v1", "ygt_standards_local_v1",
-    "ygt_store_name_v1", "ygt_approved_drks_v934", "ygt_incoming_damages_v1", "ygt_audit_log_v1", "ygt_repair_log_v1"];
+    "ygt_store_name_v1", "ygt_approved_drks_v934", "ygt_incoming_damages_v1", "ygt_audit_log_v1", "ygt_repair_log_v1"];  // reçete, standart ve ayarlar buluttan ayrıca eklenir
   function buildBackup() {
     var s = collect(), extra = {};
     EXTRA_KEYS.forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) extra[k] = v; });
@@ -18652,13 +18584,19 @@ let YGT_SB_CATALOG = [];
     return idbGet("snap_" + localDay() + "_gun").then(function (x) { if (!x) return takeSnapshot("gun"); });
   }
 
+  var CLOUD_ROWS = ["active_recipes", "active_standards", "active_settings", "active_store_info"];
   window.exportFullBackup = function () {
-    var blob = new Blob([JSON.stringify(buildBackup(), null, 2)], { type: "application/json;charset=utf-8" });
-    var url = URL.createObjectURL(blob), a = document.createElement("a");
-    a.href = url; a.download = "YGT_OPS_Yedek_" + localDay() + ".json";
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-    toast("Tam yedek JSON olarak indirildi.");
+    var b = buildBackup(), sb = window.ygtGetSb(), miss = "";
+    return Promise.resolve(sb.from("shift_plans").select("id,title,data").in("id", CLOUD_ROWS)).then(function (r) { if (!r || r.error) throw new Error("okunamadı"); b.cloud = r.data || []; }).catch(function () { miss = " Reçeteler ve standartlar alınamadı, internet varken yeniden al."; }).then(function () {
+      var blob = new Blob([JSON.stringify(b, null, 2)], { type: "application/json;charset=utf-8" });
+      var url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = "YGT_OPS_Yedek_" + localDay() + ".json";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      if (!miss) { try { localStorage.setItem("ygt_last_backup_at", String(Date.now())); } catch (e) {} }
+      if (window.ygtBackupCard) window.ygtBackupCard();
+      toast("Yedek indirildi." + miss);
+    });
   };
 
   function restoreBackup(parsed) {
@@ -18672,7 +18610,12 @@ let YGT_SB_CATALOG = [];
     if (data.theme === "dark" || data.theme === "light") writes[KEYS.theme] = data.theme;
     EXTRA_KEYS.forEach(function (k) { if (data.extra && typeof data.extra[k] === "string") writes[k] = data.extra[k]; });
     writes[FORCE_KEY] = "1";
+    var cloud = (Array.isArray(parsed.cloud) ? parsed.cloud : []).filter(function (x) { return x && CLOUD_ROWS.indexOf(x.id) >= 0 && x.data; });
     return takeSnapshot("geri-yukleme-oncesi").then(function () {
+      if (!cloud.length) return;
+      var now = new Date().toISOString();
+      return window.ygtGetSb().from("shift_plans").upsert(cloud.map(function (x) { return { id: x.id, title: x.title || "", data: x.data, updated_at: now }; })).then(function (r) { if (r && r.error) throw r.error; });
+    }).then(function () {
       var old = {};
       restoring = true;
       if (saveTimer) clearTimeout(saveTimer);
@@ -18854,6 +18797,7 @@ let YGT_SB_CATALOG = [];
       if (typeof window.ygtQueuePoolSync === "function") window.ygtQueuePoolSync(true);
       if (window.ygtQueueTplSync) window.ygtQueueTplSync();
       if (window.ygtStore) window.ygtStore.afterSync();
+      if (window.ygtBackupCard) window.ygtBackupCard();
       dailySnapshot().catch(function () {});
     }).catch(function (e) {
       console.error("[senkron]", e);
@@ -19303,6 +19247,8 @@ let YGT_SB_CATALOG = [];
   }
 
   /* ---------- Çizim ---------- */
+  var up = function (n) { return clean(n).toLocaleUpperCase("tr-TR"); };
+  function inPool(n) { n = up(n); return products.some(function (p) { return up(p.name) === n; }); }
   function people(g) {
     var m = {}; g.rows.forEach(function (r) { m[r.who] = Math.round(((m[r.who] || 0) + r.qty) * 1000) / 1000; });
     return Object.keys(m).map(function (k) { return k + " " + num(m[k]); }).join(", ");
@@ -19326,7 +19272,7 @@ let YGT_SB_CATALOG = [];
         var diff = x.was !== undefined && !x.done ? Math.round((x.qty - x.was) * 1000) / 1000 : 0;
         var note = diff > 0 ? num(diff) + " yeni kayıt, önce " + num(x.was) + " girilmişti" : diff < 0 ? "Miktar azaldı, önce " + num(x.was) + " girilmişti" : "";
         return '<div class="mx-row' + (x.done ? " done" : "") + '"><label class="mx-box"><input type="checkbox" data-k="' + h(x.key) + '" ' + (x.done ? "checked " : "") + 'onchange="ygtMx.mark(this.dataset.k,this.checked)" aria-label="' + h(x.name) + ' girildi"></label>' +
-          '<button type="button" class="mx-main" data-k="' + h(x.key) + '" onclick="ygtMx.open(this.dataset.k)"><span class="mx-t"><b>' + h(x.name) + "</b><small>" + (x.kind === "h" ? h(x.reason) + ": " : "") + h(people(x)) + "</small>" + (note ? '<em>' + h(note) + "</em>" : "") + '</span><span class="mx-q">' + num(x.qty) + " " + h(x.unit) + "</span></button></div>";
+          '<button type="button" class="mx-main" data-k="' + h(x.key) + '" onclick="ygtMx.open(this.dataset.k)"><span class="mx-t"><b>' + h(x.name) + "</b>" + (inPool(x.name) ? "" : "<em>Listede yok, elle yazılmış</em>") + "<small>" + (x.kind === "h" ? h(x.reason) + ": " : "") + h(people(x)) + "</small>" + (note ? '<em>' + h(note) + "</em>" : "") + '</span><span class="mx-q">' + num(x.qty) + " " + h(x.unit) + "</span></button></div>";
       }).join("") + "</div>";
     };
     $("mxList").innerHTML = sec("i", "Personel içecek") + sec("h", "Hasar, kırık ve SKT") ||
@@ -19343,7 +19289,7 @@ let YGT_SB_CATALOG = [];
       var t = r.at ? new Date(r.at) : null, tm = t && !isNaN(t) ? String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0") : "";
       var ph = window.parsePhotoUrls ? window.parsePhotoUrls(r.photo) : [];
       return '<div class="mx-ent"><div><b>' + h(r.who) + "</b><small>" + h([tm, r.note].filter(Boolean).join(", ")) + "</small></div>" +
-        '<div class="sd-line"><input type="text" inputmode="decimal" class="input-field" value="' + num(r.qty) + '" id="mxq_' + h(r.id) + '" aria-label="Miktar (' + h(r.unit) + ')"><button type="button" class="btn btn-secondary" data-id="' + h(r.id) + '" onclick="ygtMx.setQty(this.dataset.id)">Düzelt</button><button type="button" class="btn btn-danger" data-id="' + h(r.id) + '" onclick="ygtMx.del(this.dataset.id)">Sil</button></div>' +
+'<div class="sd-line"><span style="flex:1;align-self:center;font-weight:800;">' + num(r.qty) + " " + h(r.unit) + '</span><button type="button" class="btn btn-secondary" data-id="' + h(r.id) + '" onclick="ygtMx.edit(this.dataset.id)">Düzenle</button><button type="button" class="btn btn-danger" data-id="' + h(r.id) + '" onclick="ygtMx.del(this.dataset.id)">Sil</button></div>' +
         (ph.length ? '<div class="mx-ph">' + ph.map(function (u) { return '<img src="' + h(u) + '" alt="Kanıt fotoğrafı" loading="lazy" onclick="ygtShowPhoto(this.src)">'; }).join("") + "</div>" : "") + "</div>";
     }).join("");
   }
@@ -19377,10 +19323,6 @@ let YGT_SB_CATALOG = [];
     },
     open: function (k) { openKey = k; $("mxSheet").hidden = false; detail(); },
     close: close,
-    setQty: function (id) {
-      var v = parse($("mxq_" + id).value); if (!v) { toast("Geçerli bir miktar yaz."); return; }
-      change(id, function (q) { return q.update({ qty: v }); }, "Miktar düzeltildi.");
-    },
     del: function (id) { requireConfirm("mx_del_" + id, "Kaydı silmek için tekrar dokun", function () { change(id, function (q) { return q.delete(); }, "Kayıt silindi."); }); },
     old: function (on) { $("mxView").style.display = on ? "none" : ""; $("mxOld").style.display = on ? "" : "none"; },
     copy: function () {
@@ -19390,37 +19332,46 @@ let YGT_SB_CATALOG = [];
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast("Liste kopyalandı."); }, function () { toast("Kopyalanamadı."); });
       else toast("Bu tarayıcı kopyalamayı desteklemiyor.");
     },
-    openAdd: function () {
-      openKey = null; picked = null;
-      $("mxSheetTitle").textContent = "Ürün ekle"; $("mxSheetSub").textContent = label(day);
-      $("mxSheetBody").innerHTML = '<label class="form-label" for="mxS">Ürün</label><input type="text" id="mxS" class="input-field" placeholder="Ürün ara" autocomplete="off" oninput="ygtMx.find(this.value)"><div id="mxR" class="mx-res"></div>' +
-        '<div class="sd-two"><div><label class="form-label" for="mxA">Miktar</label><input type="text" inputmode="decimal" id="mxA" class="input-field" value="1"></div><div><label class="form-label" for="mxU">Birim</label><select id="mxU" class="input-field"><option>adet</option><option>gr</option><option>kg</option><option>lt</option></select></div></div>' +
-        '<label class="form-label" for="mxN">Neden</label><select id="mxN" class="input-field"><option>Kırık</option><option>Hasarlı</option><option>Dökülme / Fire</option><option>SKT</option><option>Diğer</option></select>' +
-        '<button type="button" class="btn btn-primary" id="mxSave" style="width:100%;margin-top:14px;" onclick="ygtMx.saveAdd()">Listeye ekle</button>';
-      $("mxSheet").hidden = false; setTimeout(function () { $("mxS").focus(); }, 50);
-    },
+    openAdd: function () { form(null); },
+    edit: function (id) { var r = rows.find(function (x) { return String(x.id) === String(id); }); if (r) form(r); },
     find: function (q) {
-      picked = null;
-      var list = String(q).trim().length < 2 ? [] : products.filter(function (p) { return matchesSearch(q, p.name, p.group); }).slice(0, 8);
-      $("mxR").innerHTML = list.map(function (p) { return '<button type="button" data-id="' + h(p.id) + '" onclick="ygtMx.pick(this.dataset.id)">' + h(p.name) + "<small>" + h(p.group) + "</small></button>"; }).join("");
+      picked = null; q = clean(q);
+      var list = q.length < 2 ? [] : products.filter(function (p) { return matchesSearch(q, p.name, p.group); }).slice(0, 8);
+      $("mxR").innerHTML = list.map(function (p) { return '<button type="button" data-id="' + h(p.id) + '" onclick="ygtMx.pick(this.dataset.id)">' + h(p.name) + "<small>" + h(p.group) + "</small></button>"; }).join("") +
+        (q.length >= 2 && !inPool(q) ? '<button type="button" onclick="ygtMx.manual()">Listede yok, "' + h(up(q)) + '" diye yaz</button>' : "");
     },
     pick: function (id) {
-      picked = products.find(function (p) { return String(p.id) === String(id); }); if (!picked) return;
-      $("mxS").value = picked.name; $("mxR").innerHTML = "";
-      var u = unit(typeof getProductCountUnit === "function" ? getProductCountUnit(picked) : "adet"); $("mxU").value = ["adet", "gr", "kg", "lt"].indexOf(u) >= 0 ? u : "adet";
+      var p = products.find(function (x) { return String(x.id) === String(id); }); if (!p) return;
+      picked = { id: p.id, name: p.name }; $("mxS").value = p.name; $("mxR").innerHTML = "";
+      if ($("mxU")) { var u = unit(typeof getProductCountUnit === "function" ? getProductCountUnit(p) : "adet"); $("mxU").value = ["adet", "gr", "kg", "lt"].indexOf(u) >= 0 ? u : "adet"; }
     },
-    saveAdd: function () {
-      if (!picked) { toast("Listeden bir ürün seç."); return; }
+    manual: function () { picked = { id: 0, name: up($("mxS").value).slice(0, 80) }; $("mxS").value = picked.name; $("mxR").innerHTML = ""; },
+    saveForm: function () {
+      if (!picked) { toast("Listeden bir ürün seç veya adını yazıp alttaki seçeneğe dokun."); return; }
       var v = parse($("mxA").value); if (!v) { toast("Geçerli bir miktar yaz."); return; }
-      var btn = $("mxSave"); btn.disabled = true;
-      var me = window.currentProfile || {};
-      window.ygtGetSb().from("damage_logs").insert({
-        id: "dmg_mgr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), entry_date: day, prod_id: Number(picked.id) || 0, name: picked.name, unit: $("mxU").value, qty: v,
-        reason: $("mxN").value, note: "", reported_by: me.full_name || "Müdür", photo_url: null, approved: true, created_by: me.id || null
-      }).then(function (r) { if (r.error) throw r.error; toast("Listeye eklendi."); close(); return load(); })
-        .catch(function (e) { toast("Eklenemedi: " + ((e && e.message) || "bağlantı hatası")); }).then(function () { btn.disabled = false; });
+      var r = editing, btn = $("mxSave"), me = window.currentProfile || {}, sb = window.ygtGetSb(), drink = r && r.t === "staff_drinks", row = { name: picked.name, qty: v };
+      if (picked.id !== undefined) row.prod_id = Number(picked.id) || 0;
+      if (!drink) { row.unit = $("mxU").value; row.reason = $("mxN").value; }
+      var entered = r && group(r.day).some(function (g) { return g.was !== undefined && g.rows.indexOf(r) >= 0; });
+      btn.disabled = true;
+      (r ? sb.from(r.t).update(row).eq("id", r.id).select("id") : sb.from("damage_logs").insert(Object.assign(row, { id: "dmg_mgr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), entry_date: day, note: "", reported_by: me.full_name || "Müdür", photo_url: null, approved: true, created_by: me.id || null })).select("id")).then(function (x) {
+        if (x.error) throw x.error; if (!x.data || !x.data.length) throw new Error("kayıt bulunamadı veya yetki yok");
+        toast(entered ? "Kayıt değişti. Bunu sisteme girmiştin, orada da düzelt." : r ? "Kayıt değişti." : "Listeye eklendi."); close(); return load();
+      }).catch(function (e) { toast("Kaydedilemedi: " + ((e && e.message) || "bağlantı hatası")); }).then(function () { btn.disabled = false; });
     }
   };
+  var editing = null;
+  function form(r) {
+    openKey = null; editing = r; picked = r ? { name: r.name } : null;
+    var drink = r && r.t === "staff_drinks";
+    $("mxSheetTitle").textContent = r ? "Kaydı düzenle" : "Ürün ekle"; $("mxSheetSub").textContent = r ? r.who + ", " + label(r.day) : label(day);
+    $("mxSheetBody").innerHTML = '<label class="form-label" for="mxS">' + (drink ? "İçecek" : "Ürün") + '</label><input type="text" id="mxS" class="input-field" placeholder="Ürün ara" autocomplete="off" oninput="ygtMx.find(this.value)"><div id="mxR" class="mx-res"></div>' +
+      '<div class="sd-two"' + (drink ? ' style="grid-template-columns:1fr;"' : "") + '><div><label class="form-label" for="mxA">Miktar</label><input type="text" inputmode="decimal" id="mxA" class="input-field" value="' + (r ? num(r.qty) : "1") + '"></div>' + (drink ? "" : '<div><label class="form-label" for="mxU">Birim</label><select id="mxU" class="input-field"><option>adet</option><option>gr</option><option>kg</option><option>lt</option></select></div>') + "</div>" +
+      (drink ? "" : '<label class="form-label" for="mxN">Neden</label><select id="mxN" class="input-field">' + window.ygtReasonOptions(r && r.reason) + "</select>") +
+      '<button type="button" class="btn btn-primary" id="mxSave" style="width:100%;margin-top:14px;" onclick="ygtMx.saveForm()">' + (r ? "Kaydet" : "Listeye ekle") + "</button>";
+    if (r) { $("mxS").value = r.name; if (!drink) { if (![].some.call($("mxU").options, function (o) { return o.value === r.unit; })) $("mxU").add(new Option(r.unit)); $("mxU").value = r.unit; $("mxN").value = r.reason; } }
+    $("mxSheet").hidden = false; if (!r) setTimeout(function () { $("mxS").focus(); }, 50);
+  }
   var openPanel0 = window.openPanel;
   window.openPanel = function (n) { var r = openPanel0.apply(this, arguments); if (n === "damage") window.ygtMx.enter(); return r; };
   var kpis0 = window.ygtRefreshMgrKpis;
@@ -19490,6 +19441,12 @@ let YGT_SB_CATALOG = [];
   <div class="yg-in">
     <div class="yg-top"><button type="button" class="rp-btn sm" onclick="ygtStore.close()">← Geri</button><strong>EKİP HESAPLARI</strong><button type="button" class="rp-btn sm" onclick="ygtStore.accounts()">Yenile</button></div>
     <div class="yg-card"><p style="margin:0;">Burada uygulamaya giriş yapabilenler var. Çizelge ve shift eşleşsin diye adı, Personel listesindeki adla aynı yaz.</p></div>
+    <div class="yg-card" id="acNew"><button type="button" class="btn btn-primary" id="acOpen" style="width:100%;" onclick="ygtStore.newAcc()">Yeni hesap aç</button>
+      <div id="acForm" hidden><h3>Yeni hesap</h3><label class="form-label" for="acName">Ad soyad</label><input type="text" id="acName" class="input-field" autocomplete="off" oninput="ygtStore.suggest()"><label class="form-label" for="acUser">Kullanıcı adı</label><input type="text" id="acUser" class="input-field" autocapitalize="none" autocomplete="off" spellcheck="false"><label class="form-label" for="acPass">İlk şifre (en az 6 karakter)</label><input type="text" id="acPass" class="input-field" autocapitalize="none" autocomplete="off" spellcheck="false"><label class="form-label" for="acRole">Görev</label><select id="acRole" class="input-field"><option value="barista">Barista</option><option value="head_barista">Head barista</option><option value="mudur">Müdür</option></select>
+        <div class="sd-acts"><button type="button" class="btn btn-secondary" onclick="ygtStore.accounts()">Vazgeç</button><button type="button" class="btn btn-primary" id="acSave" onclick="ygtStore.addAcc()">Hesabı aç</button></div></div>
+      <div id="acSetup" hidden><h3>Önce bir kez kurulum gerekiyor</h3><p>Hesap açma, şifre değiştirme ve silme için Supabase'e küçük bir fonksiyon eklenir. Bunu bir kez yaparsın.</p>
+        <ol class="yg-steps"><li>Supabase'de Edge Functions, Deploy a new function, Via Editor.</li><li>Adını tam olarak <b>hesap</b> yaz.</li><li>Editördeki yazıyı sil, aşağıdaki kodu kopyalayıp yapıştır, Deploy'a bas.</li><li>Fonksiyonun Details sayfasında "Verify JWT" ayarı açıksa kapat. Kod, müdür olup olmadığını kendisi denetler.</li><li>Buraya dönüp yeniden dene.</li></ol>
+        <div class="sd-acts"><button type="button" class="btn btn-secondary" onclick="ygtStore.copyFn()">Kodu kopyala</button><button type="button" class="btn btn-primary" onclick="ygtStore.newAcc()">Yeniden dene</button></div></div></div>
     <div class="yg-card" id="acList"></div>
   </div>
 </div>
@@ -19575,6 +19532,8 @@ do $$ declare t text; begin
     if t <> 'profiles' then execute format('alter publication supabase_realtime add table public.%I', t); end if;
   end loop;
 end $$;
+
+grant select, insert, update, delete on public.profiles to service_role;
 
 insert into storage.buckets (id, name, public) values ('ygt-proofs', 'ygt-proofs', true) on conflict (id) do nothing;
 
@@ -19916,6 +19875,151 @@ notify pgrst, 'reload schema';
   }, 1500);
 })();
 </script>
+<style id="ygtSettingsStyle">
+  .yg-tog { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-top: 1px solid var(--border, #e2e8f0); font-size: .92rem; font-weight: 600; cursor: pointer; } .yg-tog:first-of-type { border-top: 0; } .yg-tog input { width: 24px; height: 24px; accent-color: #d30303; flex: none; }
+  .yg-chk { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 13px 0; border-top: 1px solid var(--border, #e2e8f0); } .yg-chk:first-child { border-top: 0; } .yg-chk b { display: block; font-size: .92rem; } .yg-card .yg-chk p { margin: 3px 0 0; font-size: .86rem; } .yg-chk .btn { margin-top: 9px; }
+  .yg-dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 800 .8rem Inter, sans-serif; color: #fff; background: #94a3b8; } .yg-dot.ok { background: #15803d; } .yg-dot.warn { background: #b45309; } .yg-dot.bad { background: #d30303; }
+  .yg-sum { font-size: 1.05rem; font-weight: 800; }
+  .yg-help details { border-top: 1px solid var(--border, #e2e8f0); } .yg-help details:first-of-type { border-top: 0; } .yg-help summary { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; font-size: .94rem; cursor: pointer; list-style: none; } .yg-help summary::-webkit-details-marker { display: none; } .yg-help summary::after { content: "▸"; color: var(--muted, #64748b); } .yg-help details[open] summary::after { content: "▾"; } .yg-help ol, .yg-help ul { margin: 0 0 14px; padding-left: 20px; font-size: .9rem; line-height: 1.6; } .yg-help li { margin-bottom: 5px; } .yg-card.yg-help details p { font-size: .9rem; margin: 0 0 12px; }
+  #ygtBackupCard:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: calc(100% - 32px); box-sizing: border-box; margin: 0 auto 12px; padding: 12px 14px; border-radius: 16px; background: var(--surface, #fff); border: 1px solid #f59e0b; } #ygtBackupCard span { font-size: .86rem; line-height: 1.4; } #ygtBackupCard > div { display: flex; gap: 6px; flex: none; } #ygtBackupCard .rp-btn { min-height: 44px; }
+  body.off-drinks [data-rp-card="drinks"], body.off-drinks .menu-card[onclick*="'drinks'"], body.off-wc [data-rp-card="wc"], body.off-wc .menu-card[onclick*="'wc'"], body.off-breaks [data-rp-card="breaks"], body.off-breaks .ygt-kpi-card[onclick*="ActiveBreaks"],
+  body.off-race .rp-drawer-item[onclick*="'race'"], body.off-race .menu-card[onclick*="'race'"], body.off-training .rp-drawer-item[onclick*="'training'"], body.off-training .menu-card[onclick*="'training'"], body.off-recipes .rp-drawer-item[onclick*="ecipes"], body.off-standards .rp-drawer-item[onclick*="Standards"],
+  body.off-staffSales .menu-card[onclick*="'staffSales'"], body.off-timesheet .menu-card[onclick*="'timesheet'"], body.off-action .rp-drawer-item[onclick*="'action'"], body.off-order .menu-card[onclick*="'order'"], body.off-monthly .menu-card[onclick*="'monthly'"] { display: none !important; }
+  body.off-breaks #homeView #ygtMgrKpiStrip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+</style>
+<div class="yg-page" id="ygtSettings" hidden><div class="yg-in">
+  <div class="yg-top"><button type="button" class="rp-btn sm" onclick="ygtSet.close()">← Geri</button><strong>AYARLAR</strong><button type="button" class="rp-btn primary sm" id="setSave" onclick="ygtSet.save()">Kaydet</button></div>
+  <div class="yg-card"><label class="form-label" for="setStore" style="margin-top:0;">Mağaza adı</label><input type="text" id="setStore" class="input-field"></div>
+  <div class="yg-card"><h3>Kullanılan bölümler</h3><p>Kapattığın bölüm sende ve ekipte görünmez. Kayıtları silinmez, açınca geri gelir.</p><div id="setShow"></div></div>
+  <div class="yg-card"><h3>Hasar nedenleri</h3><p>Her satıra bir tane.</p><textarea id="setReasons" class="input-field" rows="5" aria-label="Hasar nedenleri"></textarea></div>
+  <div class="yg-card"><h3>Mola süreleri</h3><p>Dakika olarak, araya virgül koy.</p><input type="text" id="setBreaks" class="input-field" inputmode="text" aria-label="Mola süreleri"><label class="form-label" for="setBrkAuto">Kapatılmayan mola, süresi dolduktan kaç dakika sonra kapansın?</label><select id="setBrkAuto" class="input-field"><option value="15">15 dakika</option><option value="30">30 dakika</option><option value="60">1 saat</option></select></div>
+  <div class="yg-card"><h3>WC kontrol saatleri</h3><p>Bu saatler arasında her saat bir kontrol çıkar.</p><div class="sd-two" style="margin:0;"><div><label class="form-label" for="setWcA" style="margin-top:0;">İlk</label><select id="setWcA" class="input-field"></select></div><div><label class="form-label" for="setWcB" style="margin-top:0;">Son</label><select id="setWcB" class="input-field"></select></div></div></div>
+</div></div>
+<div class="yg-page" id="ygtCheck" hidden><div class="yg-in">
+  <div class="yg-top"><button type="button" class="rp-btn sm" onclick="ygtSet.close()">← Geri</button><strong>SORUN VAR MI?</strong><button type="button" class="rp-btn sm" id="chkRun" onclick="ygtSet.check()">Yeniden</button></div>
+  <div class="yg-card"><div class="yg-sum" id="chkSum" role="status">Bakılıyor...</div></div>
+  <div class="yg-card" id="chkList"></div>
+  <button type="button" class="btn btn-secondary" style="width:100%;min-height:46px;" onclick="ygtSet.report()">Raporu kopyala</button><p style="font-size:.84rem;line-height:1.5;color:var(--muted);margin:10px 4px;">Birinden destek alırsan bu raporu gönder. İçinde şifre ve personel bilgisi yok.</p>
+</div></div>
+<div class="yg-page" id="ygtHelp" hidden><div class="yg-in">
+  <div class="yg-top"><button type="button" class="rp-btn sm" onclick="ygtSet.close()">← Geri</button><strong>EL KİTABI</strong><span style="width:64px;"></span></div>
+  <div class="yg-card yg-help"><h3>Ekip</h3>
+    <details><summary>Yeni biri işe başladı</summary><ol><li>Menü, Ekip Hesapları, Yeni hesap aç.</li><li>Adını, kullanıcı adını, ilk şifresini yaz ve görevini seç.</li><li>Kullanıcı adını ve şifreyi kendisine ver. Uygulamayı açıp ana ekrana eklesin, giriş yapsın, zilden bildirimi açsın.</li></ol></details>
+    <details><summary>Biri şifresini unuttu</summary><p>Menü, Ekip Hesapları, o kişinin altında "Şifre değiştir". Yeni şifreyi yazıp kendisine söyle.</p></details>
+    <details><summary>Biri işten ayrıldı</summary><p>Ekip Hesapları'nda "Hesabı sil"e iki kez dokun. O telefondan artık veri görülemez. Eski kayıtları kalır. Sonra Personel ekranından da kaldır ki shift listesinde çıkmasın.</p></details>
+    <details><summary>Barista görevini veya shiftini görmüyor</summary><ol><li>Ekip Hesapları'ndaki adı ile Personel'deki adı aynı mı bak. Farklıysa eşleşmez.</li><li>Çizelgede ve Shift'te "Ekibe yayınla"ya bastığından emin ol.</li><li>Barista uygulamayı kapatıp yeniden açsın.</li></ol></details>
+    <details><summary>Yanlış ürün veya miktar girilmiş</summary><p>Zayii ve İçecek'te satıra dokun, o kişinin kaydında "Düzenle"ye bas. Listede olmayan ürünler "elle yazılmış" diye görünür; havuzdaki doğru ürünle değiştirebilir veya ürünü havuza ekleyebilirsin.</p></details>
+    <details><summary>Biri molasını kapatmayı unuttu</summary><p>Ana ekranda Aktif Mola kutusuna dokun. "Şimdi bitir" de veya "Dönüş saatini yaz". Sen dokunmazsan mola bir süre sonra kendiliğinden kapanır ve "Kapatmayı unuttu" diye görünür. Bu süre Ayarlar'da.</p></details>
+    <details><summary>Bildirim gelmiyor</summary><ol><li>Kişi kendi telefonunda zile basıp "Bildirimleri Aç" demeli. Her telefonda bir kez yapılır.</li><li>iPhone'da uygulama önce ana ekrana eklenmeli.</li><li>Telefonun ayarlarında YGT OPS bildirimleri kapalıysa aç.</li><li>Hiç kimseye gitmiyorsa menüden "Sorun Var mı?" ekranına bak.</li></ol></details></div>
+  <div class="yg-card yg-help"><h3>Yedek ve veri</h3>
+    <details><summary>Yedek alma</summary><p>Menü, Dosya &amp; Yedekleme, Tam Yedek Al. Haftada bir uygulama kendisi de hatırlatır. Dosyayı Google Drive gibi telefon dışında bir yerde sakla. Fotoğraflar yedeğe girmez.</p></details>
+    <details><summary>Yedekten geri dönme</summary><p>Aynı yerden yedek yüklemeyi seç, dosyayı göster. Şu anki verilerin yerine yedektekiler geçer. Bu telefonda son 14 günün otomatik yedekleri de vardır, önce onlara bak.</p></details>
+    <details><summary>Fotoğraf yüklenmiyor, alan doldu</summary><p>Menü, Foto &amp; Hasar Havuzu, "90+ Gün Temizle". Üç aydan eski kanıt fotoğrafları silinir, kayıtlar kalır.</p></details>
+    <details><summary>Telefonum değişti</summary><p>Yeni telefonda uygulamayı açıp giriş yapman yeter, veriler buluttan gelir. Zilden bildirimi yeniden aç.</p></details></div>
+  <div class="yg-card yg-help"><h3>Uygulama açılmıyorsa</h3>
+    <details><summary>Site hiç açılmıyor</summary><ol><li>Başka bir telefondan ve mobil internetten dene.</li><li>Alan adının süresi dolmuş olabilir. Aldığın firmaya girip yenile.</li><li>GitHub'da ygtops deposunda CNAME dosyası duruyor mu bak. Settings, Pages bölümünde yeşil bir hata yoksa site yayındadır.</li></ol></details>
+    <details><summary>"Sunucuya bağlanılamadı" yazıyor</summary><ol><li>supabase.com adresine gir, projeni aç.</li><li>Proje "Paused" yazıyorsa "Restore" düğmesine bas, birkaç dakika bekle. Uzun süre hiç kullanılmayan ücretsiz projeler duraklatılabilir.</li></ol></details>
+    <details><summary>Güncellemeden sonra bozuldu, eski sürüme dönmek istiyorum</summary><ol><li>GitHub'da index.html dosyasını aç, sağ üstten History'ye bas.</li><li>Çalıştığını bildiğin tarihi seç, dosyayı indir.</li><li>Adının index.html olduğundan emin olup yeniden yükle.</li><li>Birkaç dakika sonra uygulamayı kapatıp aç.</li></ol></details>
+    <details><summary>Bir telefonda takılıyor</summary><p>Menünün en altındaki sürüm numarasına dokun, uygulama kendini tazeler. Olmazsa telefondan uygulamayı kaldırıp yeniden ekle ve giriş yap.</p></details></div>
+  <div class="yg-card yg-help"><h3>Unutma</h3>
+    <details><summary>Yılda bir yapılacaklar</summary><ul><li>Alan adını yenile.</li><li>GitHub ve Supabase'e girebildiğini dene, şifrelerini güvenli bir yerde tut.</li><li>İkisinde de iki adımlı girişi aç.</li></ul></details>
+    <details><summary>Bir yazılımcıya devretme</summary><p>index.html dosyasını, devir notunu ve "Sorun Var mı?" raporunu ver. Supabase'in "secret" anahtarını ve kendi şifreni verme; Supabase'de Team bölümünden davet et, iş bitince çıkar.</p></details></div>
+</div></div>
+<script type="text/plain" id="ygtAccFn">
+// YGT OPS - hesap (Supabase Edge Function)
+// Müdürün uygulama içinden hesap açması, şifre yenilemesi ve hesap silmesi için. Müdür olmayan hiç kimse kullanamaz.
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const BASE = Deno.env.get("SUPABASE_URL")!;
+function secretKey(): string {
+  try {
+    const keys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+    const first = keys.default || Object.values(keys)[0];
+    if (first) return first as string;
+  } catch (_) { /* eski anahtara geç */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+}
+const reply = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+async function api(path: string, method = "GET", body?: unknown, prefer = "") {
+  const key = secretKey();
+  const headers: Record<string, string> = { apikey: key, "Content-Type": "application/json" };
+  if (key.startsWith("eyJ")) headers.Authorization = "Bearer " + key;
+  if (prefer) headers.Prefer = prefer;
+  const r = await fetch(BASE + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const text = await r.text();
+  let data: any = null;
+  try { data = text ? JSON.parse(text) : null; } catch (_) { /* metin yanıt */ }
+  if (!r.ok) throw new Error(String((data && (data.msg || data.message || data.error)) || text || r.status).slice(0, 200));
+  return data;
+}
+
+async function caller(req: Request): Promise<string | null> {
+  const auth = req.headers.get("Authorization") || "";
+  if (!auth) return null;
+  const r = await fetch(BASE + "/auth/v1/user", { headers: { Authorization: auth, apikey: req.headers.get("apikey") || secretKey() } });
+  if (!r.ok) return null;
+  return (await r.json()).id || null;
+}
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ROLES = ["barista", "head_barista", "mudur"];
+
+export async function handler(req: Request): Promise<Response> {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return reply({ error: "Geçersiz istek" }, 405);
+  try {
+    const me = await caller(req);
+    if (!me || !ID.test(me)) return reply({ error: "Oturum geçersiz. Çıkış yapıp yeniden gir." }, 401);
+    const mine = await api("/rest/v1/profiles?select=role&id=eq." + me);
+    if (!mine || !mine[0] || mine[0].role !== "mudur") return reply({ error: "Bunu yalnızca müdür yapabilir." }, 403);
+
+    const b = await req.json().catch(() => ({}));
+    if (b.action === "ping") return reply({ ok: true });
+
+    if (b.action === "create") {
+      const username = String(b.username || "").trim().toLowerCase();
+      const name = String(b.name || "").replace(/\s+/g, " ").trim().slice(0, 80);
+      if (!/^[a-z0-9][a-z0-9._-]{1,29}$/.test(username)) return reply({ error: "Kullanıcı adı yalnızca küçük harf, rakam ve nokta içerebilir." }, 400);
+      if (!name) return reply({ error: "Ad soyad yaz." }, 400);
+      if (!ROLES.includes(b.role)) return reply({ error: "Görev seç." }, 400);
+      if (String(b.password || "").length < 6) return reply({ error: "Şifre en az 6 karakter olmalı." }, 400);
+      const u = await api("/auth/v1/admin/users", "POST", { email: username + "@ygtops.local", password: String(b.password), email_confirm: true });
+      const id = u && (u.id || (u.user && u.user.id));
+      try {
+        await api("/rest/v1/profiles?on_conflict=id", "POST", { id, username, full_name: name, role: b.role }, "resolution=merge-duplicates");
+      } catch (e) {
+        await api("/auth/v1/admin/users/" + id, "DELETE").catch(() => {});  // yarım hesap kalmasın
+        throw e;
+      }
+      return reply({ ok: true, id });
+    }
+
+    if (!ID.test(String(b.id || ""))) return reply({ error: "Hesap bulunamadı." }, 400);
+    if (b.action === "password") {
+      if (String(b.password || "").length < 6) return reply({ error: "Şifre en az 6 karakter olmalı." }, 400);
+      await api("/auth/v1/admin/users/" + b.id, "PUT", { password: String(b.password) });
+      return reply({ ok: true });
+    }
+    if (b.action === "delete") {
+      if (b.id === me) return reply({ error: "Kendi hesabını silemezsin." }, 400);
+      await api("/rest/v1/profiles?id=eq." + b.id, "DELETE");
+      await api("/auth/v1/admin/users/" + b.id, "DELETE");
+      return reply({ ok: true });
+    }
+    return reply({ error: "Bilinmeyen işlem" }, 400);
+  } catch (e) {
+    const m = String((e as Error).message || e);
+    if (/permission denied/i.test(m)) return reply({ error: "Supabase SQL Editor'de şu satırı bir kez çalıştır: grant select, insert, update, delete on public.profiles to service_role;" }, 500);
+    return reply({ error: /already|registered|exists/i.test(m) ? "Bu kullanıcı adı zaten var." : m }, 500);
+  }
+}
+Deno.serve(handler);
+</script>
 <script id="ygtStoreScript">
 /* Mağaza bağlantısı, yeni mağaza kurulumu, ilk ayar ve ekip hesapları */
 (function () {
@@ -19970,7 +20074,7 @@ notify pgrst, 'reload schema';
   /* Hesaplar */
   var ROLES = [["bekliyor", "Onay bekliyor"], ["barista", "Barista"], ["head_barista", "Head barista"], ["mudur", "Müdür"]];
   function accounts() {
-    show("ygtAccounts"); var box = $("acList"); box.textContent = "Yükleniyor...";
+    show("ygtAccounts"); $("acOpen").hidden = false; $("acForm").hidden = $("acSetup").hidden = true; var box = $("acList"); box.textContent = "Yükleniyor...";
     window.ygtGetSb().from("profiles").select("id,username,full_name,role").order("full_name", { ascending: true }).then(function (r) {
       if (r.error) throw r.error; box.textContent = "";
       (r.data || []).sort(function (a, b) { return (b.role === "bekliyor") - (a.role === "bekliyor"); }).forEach(function (p) {
@@ -19988,12 +20092,43 @@ notify pgrst, 'reload schema';
             toast(name + " kaydedildi."); accounts();
           }).then(null, function (e) { toast("Kaydedilemedi: " + msg(e)); b.disabled = false; });
         };
+        if (!me) manage(d, p, u);
         box.appendChild(d);
       });
     }).then(null, function (e) { box.textContent = "Hesaplar alınamadı: " + msg(e); });
   }
 
+  function fn(body) {
+    return window.ygtGetSb().functions.invoke("hesap", { body: body }).then(function (r) {
+      if (r && !r.error && r.data && !r.data.error) return r.data;
+      var c = r && r.error && r.error.context, no = function (m, setup) { var e = new Error(m); e.setup = setup; throw e; };
+      if (c && c.status === 404) no("Kurulum yapılmamış", true);
+      if (c && typeof c.json === "function") return c.json().catch(function () { return {}; }).then(function (j) { no(j.error || (c.status === 401 ? "Fonksiyonda \"Verify JWT\" ayarını kapat" : j.message || "Sunucu hatası " + c.status)); });
+      no(r && r.data && r.data.error ? r.data.error : "Kurulum yapılmamış veya internet yok", !(r && r.data && r.data.error));
+    });
+  }
+  function accErr(e) { if (e && e.setup) { $("acOpen").hidden = $("acForm").hidden = true; $("acSetup").hidden = false; $("ygtAccounts").scrollTop = 0; } toast(msg(e)); }
+  function manage(d, p, u) {
+    var b = document.createElement("div"); b.className = "sd-line";
+    b.innerHTML = '<button type="button" class="btn btn-secondary" style="flex:1;">Şifre değiştir</button><button type="button" class="btn btn-danger" style="flex:1;">Hesabı sil</button>'; d.appendChild(b);
+    b.firstChild.onclick = function () {
+      if (d.querySelector(".pw")) return; var l = document.createElement("div"); l.className = "sd-line pw"; l.innerHTML = '<input type="text" class="input-field" aria-label="Yeni şifre" placeholder="Yeni şifre" autocapitalize="none" autocomplete="off" spellcheck="false"><button type="button" class="btn btn-primary">Değiştir</button>'; d.appendChild(l);
+      l.lastChild.onclick = function () { var v = l.firstChild.value; if (v.length < 6) { toast("Şifre en az 6 karakter olmalı."); return; } l.lastChild.disabled = true; fn({ action: "password", id: p.id, password: v }).then(function () { l.remove(); toast(u + " için yeni şifre hazır."); }, function (e) { l.lastChild.disabled = false; accErr(e); }); };
+      l.firstChild.focus();
+    };
+    b.lastChild.onclick = function () { requireConfirm("acc_del_" + p.id, "Hesabı silmek için tekrar dokun", function () { fn({ action: "delete", id: p.id }).then(function () { toast(u + " hesabı silindi."); accounts(); }, accErr); }); };
+  }
   window.ygtStore = {
+    newAcc: function () { fn({ action: "ping" }).then(function () { $("acOpen").hidden = $("acSetup").hidden = true; $("acForm").hidden = false; ["acName", "acUser", "acPass"].forEach(function (i) { $(i).value = ""; }); $("acRole").value = "barista"; $("acName").focus(); }, accErr); },
+    suggest: function () { $("acUser").value = window.ygtNormPerson($("acName").value).replace(/[^a-z0-9 ]/g, "").trim().split(/ +/).join("."); },
+    addAcc: function () {
+      var n = $("acName").value.replace(/\s+/g, " ").trim(), u = $("acUser").value.trim().toLowerCase(), w = $("acPass").value, b = $("acSave"); if (!n || !u) { toast("Ad soyad ve kullanıcı adı yaz."); return; } if (w.length < 6) { toast("Şifre en az 6 karakter olmalı."); return; }
+      b.disabled = true; fn({ action: "create", name: n, username: u, password: w, role: $("acRole").value }).then(function () {
+        var k = window.ygtNormPerson; if ($("acRole").value !== "mudur" && !staffList.some(function (s) { return k(s.name) === k(n); })) { staffList.push({ id: Date.now(), name: n, role: $("acRole").value === "barista" ? "Barista" : "Head Barista", phone: "", email: "", documents: [] }); saveAll(); }
+        toast(n + " artık giriş yapabilir. Kullanıcı adı: " + u); accounts();
+      }, accErr).then(function () { b.disabled = false; });
+    },
+    copyFn: function () { copy($("ygtAccFn").textContent.trim() + "\n", "Kod kopyalandı."); },
     openNew: function () { made = null; $("nsDone").hidden = $("nsMsg").hidden = true; show("ygtNewStore"); },
     close: function () { show(null); },
     copySql: function () { copy($("ygtSetupSql").textContent.trim() + "\n", "Kurulum kopyalandı."); },
@@ -20062,6 +20197,220 @@ notify pgrst, 'reload schema';
   setTimeout(function () { try { window.ygtGetSb().channel("ygt-tasks-live").on("postgres_changes", { event: "*", schema: "public", table: "shift_plans", filter: "id=eq." + TPL }, function () { window.ygtFetchTaskTemplates(); }).subscribe(); } catch (e) {} }, 1600);
 })();
 </script>
+<script id="ygtSettingsScript">
+/* Ayarlar, sağlık kontrolü, yedek hatırlatma */
+(function () {
+  var ID = "active_settings", CACHE = "ygt_settings_v1", $ = function (i) { return document.getElementById(i); };
+  var DEF = { reasons: ["Kırık", "Hasarlı", "Dökülme / Fire", "SKT", "Diğer"], breaks: [5, 15, 30, 45, 60], wcFrom: 8, wcTo: 2, brkAuto: 30, off: [] };
+  var PARTS = [["drinks", "Personel içecek"], ["breaks", "Mola takip"], ["wc", "Saatlik WC temizliği"], ["training", "Eğitim ve bilgilendirme"], ["race", "Yarışma"], ["recipes", "Reçeteler"], ["standards", "Standart rehberi"], ["staffSales", "Personel satış"], ["order", "Sipariş sayım"], ["monthly", "Aylık sayım"], ["timesheet", "Puantaj"], ["action", "Aksiyon"]];
+  var cur = norm(read(CACHE)), toast = function (m) { if (typeof showToast === "function") showToast(m); }, msg = function (e) { return (e && e.message) || "bağlantı hatası"; };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var isMgr = function () { return !!(window.currentProfile && window.currentProfile.role === "mudur"); };
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function norm(v) {
+    v = v && typeof v === "object" ? v : {};
+    var list = function (a) { var s = {}; return (Array.isArray(a) ? a : []).filter(function (x) { return x && !s[x] && (s[x] = 1); }); }, hour = function (x, d) { x = Number(x); return x >= 0 && x <= 23 && x % 1 === 0 ? x : d; };
+    var r = list((Array.isArray(v.reasons) ? v.reasons : []).map(function (x) { return String(x).trim().slice(0, 40); })), b = list((Array.isArray(v.breaks) ? v.breaks : []).map(Number).filter(function (x) { return x >= 1 && x <= 180 && x % 1 === 0; })).sort(function (x, y) { return x - y; }).slice(0, 8);
+    return { reasons: r.length ? r : DEF.reasons.slice(), breaks: b.length ? b : DEF.breaks.slice(), wcFrom: hour(v.wcFrom, DEF.wcFrom), wcTo: hour(v.wcTo, DEF.wcTo), brkAuto: v.brkAuto >= 5 && v.brkAuto <= 240 ? Math.round(v.brkAuto) : DEF.brkAuto, off: list(v.off).filter(function (x) { return PARTS.some(function (p) { return p[0] === x; }); }) };
+  }
+  function options(keep) { var a = cur.reasons.slice(); if (keep && a.indexOf(keep) < 0) a.push(keep); return a.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + "</option>"; }).join(""); }
+  window.ygtReasonOptions = options;
+  function apply() {
+    PARTS.forEach(function (p) { document.body.classList.toggle("off-" + p[0], cur.off.indexOf(p[0]) >= 0); });
+    ["rpDmgReason", "ygtEditDmgReason"].forEach(function (i) { var s = $(i), v; if (!s) return; v = s.value; s.innerHTML = options(); if (cur.reasons.indexOf(v) >= 0) s.value = v; });
+    window.ygtBreakAuto = cur.brkAuto;
+    if (window.ygtSetBreakMins) window.ygtSetBreakMins(cur.breaks);
+    if (window.ygtSetWcHours) window.ygtSetWcHours(cur.wcFrom, cur.wcTo);
+  }
+  window.ygtFetchSettings = function () {
+    var sb = window.ygtGetSb && window.ygtGetSb(); if (!sb || !window.currentProfile) return Promise.resolve();
+    return sb.from("shift_plans").select("data").eq("id", ID).maybeSingle().then(function (r) { if (!r || r.error || !r.data) return; cur = norm(r.data.data); try { localStorage.setItem(CACHE, JSON.stringify(cur)); } catch (e) {} apply(); }).then(null, function () {});
+  };
+  var pages = ["ygtSettings", "ygtCheck", "ygtHelp"], show = function (i) { pages.forEach(function (x) { $(x).hidden = x !== i; }); if (i) $(i).scrollTop = 0; };
+
+  function open() {
+    if (!isMgr()) return;
+    $("setStore").value = localStorage.getItem("ygt_store_name_v1") || "";
+    $("setShow").innerHTML = PARTS.map(function (p) { return '<label class="yg-tog"><span>' + p[1] + '</span><input type="checkbox" data-p="' + p[0] + '"' + (cur.off.indexOf(p[0]) < 0 ? " checked" : "") + "></label>"; }).join("");
+    $("setReasons").value = cur.reasons.join("\n"); $("setBreaks").value = cur.breaks.join(", "); $("setBrkAuto").value = cur.brkAuto;
+    var h = ""; for (var i = 0; i < 24; i++) h += '<option value="' + i + '">' + String(i).padStart(2, "0") + ":00</option>";
+    $("setWcA").innerHTML = $("setWcB").innerHTML = h; $("setWcA").value = cur.wcFrom; $("setWcB").value = cur.wcTo; show("ygtSettings");
+  }
+  function save() {
+    var br = $("setBreaks").value.split(/[,;\s]+/).filter(Boolean);
+    if (!br.length || br.some(function (x) { return !/^\d+$/.test(x) || +x < 1 || +x > 180; })) { toast("Mola süreleri 1 ile 180 arasında sayı olmalı. Örnek: 15, 30"); return; }
+    var rs = $("setReasons").value.split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean); if (!rs.length) { toast("En az bir hasar nedeni yaz."); return; }
+    var next = norm({ reasons: rs, breaks: br, wcFrom: $("setWcA").value, wcTo: $("setWcB").value, brkAuto: Number($("setBrkAuto").value), off: Array.prototype.filter.call($("setShow").querySelectorAll("input"), function (x) { return !x.checked; }).map(function (x) { return x.dataset.p; }) });
+    var name = $("setStore").value.trim(), now = new Date().toISOString(), rows = [{ id: ID, title: "Ayarlar", data: next, updated_at: now }], btn = $("setSave");
+    if (name) rows.push({ id: "active_store_info", title: name, data: { name: name, updated_at: now }, updated_at: now });
+    btn.disabled = true;
+    window.ygtGetSb().from("shift_plans").upsert(rows).then(function (r) {
+      if (r && r.error) throw r.error; cur = next; try { localStorage.setItem(CACHE, JSON.stringify(cur)); } catch (e) {}
+      if (name) window.ygtApplyStoreName(name); apply(); show(null); toast("Ayarlar kaydedildi. Ekipte uygulama yeniden açılınca görünür.");
+    }).then(null, function (e) { toast("Kaydedilemedi: " + msg(e)); }).then(function () { btn.disabled = false; });
+  }
+
+  /* ---------- Son hatalar: yalnızca bu telefonda, son 10 ---------- */
+  function logErr(m) { m = String(m || "").slice(0, 200); if (!m || /ResizeObserver/.test(m)) return; var a = read("ygt_err_log") || []; a.push(new Date().toISOString().slice(0, 16) + " " + m); try { localStorage.setItem("ygt_err_log", JSON.stringify(a.slice(-10))); } catch (e) {} }
+  window.addEventListener("error", function (e) { if (e.message) logErr(e.message + " @" + (e.lineno || 0)); });
+  window.addEventListener("unhandledrejection", function (e) { logErr("söz: " + msg(e.reason)); });
+
+  /* ---------- Sağlık kontrolü ---------- */
+  var res = [], runNo = 0;
+  function limit(p) { return Promise.race([Promise.resolve(p), new Promise(function (_, no) { setTimeout(function () { no(new Error("20 saniyede yanıt gelmedi")); }, 20000); })]); }
+  function ok(t) { return ["ok", t]; } function warn(t, b, f) { return ["warn", t, b, f]; } function bad(t, b, f) { return ["bad", t, b, f]; }
+  var one = function (q) { return q.then(function (r) { if (r.error) throw r.error; return r; }); };
+  var days = function (t) { return Math.floor((Date.now() - t) / 864e5); };
+  function tests(sb) {
+    var C = window.YGT_CONFIG, me = window.currentProfile, plan = function (id) { return one(sb.from("shift_plans").select("data,updated_at").eq("id", id).maybeSingle()).then(function (r) { return r.data; }); };
+    return [
+      ["Sunucu ve hesabın", function () { return one(sb.from("profiles").select("role").eq("id", me.id).maybeSingle()).then(function (r) { return r.data && r.data.role === "mudur" ? ok("Bağlantı var, müdür hesabısın.") : bad("Müdür yetkin görünmüyor. Çıkış yapıp yeniden gir."); }); }, "Sunucuya ulaşılamadı. İnternetin varsa supabase.com'da projenin duraklatılıp duraklatılmadığına bak, duraklatıldıysa Restore'a bas."],
+      ["Verilerin buluta kaydı", function () { if (!window.ygtMgrSyncReady || window.ygtMgrSyncBusy()) return warn("Kaydetme bekliyor. İnternetin varken uygulamayı bir dakika açık bırak, sonra yeniden bak."); return ok(products.length + " ürün, " + staffList.length + " personel bulutta."); }],
+      ["Kayıt tabloları", function () { return Promise.all(["damage_logs", "staff_drinks", "checklist_entries", "break_logs", "wc_logs", "training_posts"].map(function (t) { return one(sb.from(t).select("id").limit(1)); })).then(function () { return ok("Hasar, içecek, görev, mola, WC ve duyuru açılıyor."); }); }, "Bir kayıt tablosuna ulaşılamıyor."],
+      ["Yazma izni", function () { var v = String(Date.now()); return one(sb.from("shift_plans").upsert({ id: "active_health", title: "Kontrol", data: { v: v }, updated_at: new Date().toISOString() })).then(function () { return plan("active_health"); }).then(function (d) { return d && d.data.v === v ? ok("Kaydedip geri okuyabiliyor.") : bad("Kayıt yazıldı ama geri okunamadı."); }); }, "Kayıt yazılamıyor. Çıkış yapıp yeniden gir, düzelmezse yetki dosyasını yeniden çalıştır."],
+      ["Ekibe giden listeler", function () { return Promise.all([plan("active_product_pool"), plan("active_checklists")]).then(function (r) { if (!r[0] || !r[1]) return warn("Ürün veya görev listesi ekibe henüz gitmemiş. Çizelgeler ekranında herhangi bir görevi değiştir, kendisi gönderir."); var n = ((r[0].data || {}).products || []).length; return n === products.length ? ok(n + " ürün ve çizelge görevleri ekipte.") : warn("Sende " + products.length + ", ekipte " + n + " ürün var. Birkaç saniye bekleyip yeniden bak."); }); }],
+      ["Bu haftanın shifti", function () { return plan("active_shift").then(function (r) { var d = r && r.data; if (!d || !Array.isArray(d.sections)) return warn("Ekibe yayınlanmış shift yok.", "Shift'e git", function () { show(null); openPanel("shift"); }); var a = new Date(d.week_key + "T00:00:00"), n = days(a.getTime()); return n < 7 ? ok("Yayında, ekip görüyor.") : warn("Yayındaki plan eski bir haftaya ait.", "Shift'e git", function () { show(null); openPanel("shift"); }); }); }],
+      ["Hesap ve personel adları", function () { return one(sb.from("profiles").select("full_name,username,role")).then(function (r) { var w = r.data.filter(function (p) { return p.role === "bekliyor"; }).length, n = window.ygtNormPerson, m = r.data.filter(function (p) { return p.role !== "mudur" && p.role !== "bekliyor" && !staffList.some(function (s) { return n(s.name) === n(p.full_name); }); }).map(function (p) { return p.full_name || p.username; }), go = function () { show(null); window.ygtStore.accounts(); }; if (w) return warn(w + " hesap onayını bekliyor.", "Hesaplara git", go); return m.length ? warn("Personel listesinde bu adla kimse yok: " + m.join(", ") + ". Adları aynı yazmazsan görev ve shift eşleşmeyebilir.", "Hesaplara git", go) : ok("Adlar eşleşiyor."); }); }],
+      ["Fotoğraf yükleme", function () { var n = "health/" + Date.now() + ".jpg", st = sb.storage.from("ygt-proofs"), b = new Blob([Uint8Array.from([255, 216, 255, 217])], { type: "image/jpeg" }); return one(st.upload(n, b, { contentType: "image/jpeg" })).then(function () { return st.remove([n]); }).then(function () { return ok("Fotoğraf yüklenebiliyor."); }); }, "Fotoğraf yüklenemiyor. Alan dolmuş olabilir: Foto & Hasar Havuzu'nda \"90+ Gün Temizle\"yi dene."],
+      ["Bildirim", function () { return sb.functions.invoke("send-push", { body: { action: "key" } }).then(function (r) { if (r.error || !r.data || !r.data.publicKey) throw new Error("yok"); return window.ygtPushReady ? ok("Çalışıyor, bu telefon kayıtlı.") : warn("Sunucu çalışıyor ama bu telefonda bildirim açık değil. Zile basıp aç."); }); }, "Bildirim gönderen fonksiyon yanıt vermiyor. Supabase'de Edge Functions bölümünde \"send-push\" duruyor mu bak."],
+      ["Dışarıya kapalı mı", function () { var g = function (p) { return fetch(C.sbUrl + p, { headers: { apikey: C.sbKey } }).then(function (r) { return r.ok ? r.json() : null; }); }; return Promise.all([g("/rest/v1/shift_plans?select=id&limit=1"), g("/rest/v1/profiles?select=id&limit=1"), g("/auth/v1/settings")]).then(function (r) { if ((r[0] && r[0].length) || (r[1] && r[1].length)) return bad("Giriş yapmamış biri kayıtları görebiliyor. Supabase'de yetki dosyasını (4_yetki_kurallari.sql) çalıştır."); return r[2] && r[2].disable_signup === false ? warn("Kayıtlar kapalı ama dışarıdan hesap açılabiliyor. Supabase'de Authentication, Sign In / Providers bölümünde \"Allow new users to sign up\" ayarını kapat.") : ok("Hesabı olmayan kimse giremez."); }); }],
+      ["Yedek", function () { var t = Number(localStorage.getItem("ygt_last_backup_at") || 0); return !t ? warn("Bu telefondan hiç yedek almadın.", "Yedek al", backup) : days(t) > 7 ? warn("Son yedek " + days(t) + " gün önce.", "Yedek al", backup) : ok(days(t) ? "Son yedek " + days(t) + " gün önce." : "Bugün yedek aldın."); }],
+      ["Telefon hafızası", function () { var n = 0; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || "").length; } var p = Math.round(n / 5242880 * 100); return p < 75 ? ok("Uygulamanın yerinin %" + p + " kadarı dolu.") : warn("Uygulamanın yeri %" + p + " dolu. Yedek al, sonra eski sipariş ve sayım listelerini sil."); }],
+      ["Sürüm", function () { return fetch(location.pathname + "?k=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) { var m = t.match(/YGT_VER = "(v[\d.]+)"/); return !m || m[1] === window.YGT_VER ? ok("Güncel: " + window.YGT_VER) : warn("Bu telefonda " + window.YGT_VER + ", sitede " + m[1] + " var.", "Güncelle", function () { window.ygtHardRefreshApp(); }); }); }]
+    ];
+  }
+  function draw(rows, end) {
+    var b = rows.filter(function (r) { return r.s === "bad"; }).length, w = rows.filter(function (r) { return r.s === "warn"; }).length;
+    $("chkSum").textContent = !end ? "Bakılıyor... (" + rows.filter(function (r) { return r.s; }).length + "/" + rows.length + ")" : b ? b + " sorun var" : w ? "Çalışıyor, " + w + " uyarı var" : "Her şey yolunda";
+    var box = $("chkList"); box.textContent = "";
+    rows.slice().sort(function (x, y) { var o = { bad: 0, warn: 1, ok: 2 }; return end ? o[x.s] - o[y.s] : 0; }).forEach(function (r) {
+      var d = document.createElement("div"); d.className = "yg-chk"; d.innerHTML = '<span class="yg-dot ' + (r.s || "") + '" aria-hidden="true">' + (r.s === "ok" ? "✓" : r.s ? "!" : "") + "</span><div><b></b><p></p></div>";
+      d.querySelector("b").textContent = r.n; d.querySelector("p").textContent = r.s ? r.t : "Bakılıyor...";
+      if (r.b) { var x = document.createElement("button"); x.type = "button"; x.className = "btn btn-secondary"; x.textContent = r.b; x.onclick = r.f; d.lastChild.appendChild(x); } box.appendChild(d);
+    });
+  }
+  function check() {
+    var sb = window.ygtGetSb(), my = ++runNo; if (!isMgr() || !sb) return; show("ygtCheck"); $("chkRun").disabled = true;
+    if (window.ygtRunAutoRepair) window.ygtRunAutoRepair(false);  // bozuk geçici kayıtları temizler
+    var T = tests(sb); res = T.map(function (t) { return { n: t[0] }; }); draw(res);
+    return Promise.all(T.map(function (t, i) {
+      return limit(Promise.resolve().then(t[1])).then(null, function (e) { return bad((t[2] || "Bakılamadı.") + " (" + msg(e) + ")"); }).then(function (r) { if (my !== runNo) return; res[i].s = r[0]; res[i].t = r[1]; res[i].b = r[2]; res[i].f = r[3]; draw(res); });
+    })).then(function () { if (my !== runNo) return; draw(res, true); $("chkRun").disabled = false; });
+  }
+  function report() {
+    var t = "YGT OPS raporu\nSürüm: " + window.YGT_VER + "\nTarih: " + new Date().toLocaleString("tr-TR") + "\nCihaz: " + navigator.userAgent + "\n\n" + res.map(function (r) { return "[" + (r.s === "ok" ? "TAMAM" : r.s === "warn" ? "UYARI" : "SORUN") + "] " + r.n + (r.n === "Hesap ve personel adları" ? "" : ": " + (r.t || "")); }).join("\n") + "\n\nSon hatalar:\n" + ((read("ygt_err_log") || []).join("\n") || "yok");
+    if (!navigator.clipboard) { toast("Bu tarayıcı kopyalamayı desteklemiyor."); return; }
+    navigator.clipboard.writeText(t).then(function () { toast("Rapor kopyalandı."); }, function () { toast("Kopyalanamadı."); });
+  }
+
+  /* ---------- Yedek hatırlatma ---------- */
+  function backup() { window.exportFullBackup(); }
+  window.ygtBackupCard = function () {
+    var c = $("ygtBackupCard"); if (!c) return;
+    var now = Date.now(), last = Number(localStorage.getItem("ygt_last_backup_at") || 0), first = Number(localStorage.getItem("ygt_backup_since") || 0), snooze = Number(localStorage.getItem("ygt_backup_snooze") || 0);
+    if (!first) { first = now; try { localStorage.setItem("ygt_backup_since", String(now)); } catch (e) {} }
+    c.hidden = !(isMgr() && products.length && days(last || first) >= 7 && now > snooze);
+    c.querySelector("span").textContent = last ? "Son yedeğin " + days(last) + " gün önce." : "Bir haftadır yedek almadın.";
+  };
+  window.ygtSet = { open: open, save: save, check: check, report: report, help: function () { show("ygtHelp"); }, close: function () { show(null); }, later: function () { try { localStorage.setItem("ygt_backup_snooze", String(Date.now() + 864e5)); } catch (e) {} window.ygtBackupCard(); } };
+  apply();
+  setInterval(window.ygtBackupCard, 60000);
+  setTimeout(function () { try { window.ygtGetSb().channel("ygt-settings-live").on("postgres_changes", { event: "*", schema: "public", table: "shift_plans", filter: "id=eq." + ID }, function () { window.ygtFetchSettings(); }).subscribe(); } catch (e) {} }, 1700);
+})();
+</script>
+<style id="ygtBreakStyle">
+  .bk-row { padding: 12px 0; border-top: 1px solid var(--border, #e2e8f0); } .bk-row:first-child { border-top: 0; } .bk-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .bk-row b { font-size: .95rem; color: var(--text); } .bk-row small { display: block; margin-top: 2px; font-size: .82rem; line-height: 1.4; color: var(--muted, #64748b); } .bk-row small.w { color: #b45309; font-weight: 700; } .bk-n { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; } .bk-n.w { color: #d30303; } .bk-row .btn { min-height: 44px; }
+  .ygt-ip-new { background: rgba(211,3,3,.06) !important; } .ygt-ip-chosen b { font-weight: 800; }
+</style>
+<!-- Mola bitti mi? (personel) -->
+<div class="ygt-sheet" id="ygtBreakAsk" hidden><div class="ygt-sheet-in" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
+  <div class="ygt-sheet-h"><div><strong id="bkTitle">Moladan döndün mü?</strong><span id="bkSub"></span></div></div>
+  <button type="button" class="btn btn-primary" style="width:100%;min-height:48px;" onclick="ygtBreaks.now()">Şimdi döndüm</button>
+  <label class="form-label" for="bkTime" style="display:block;margin-top:14px;">Daha önce döndüysen saati seç</label>
+  <div class="sd-line"><input type="time" id="bkTime" class="input-field"><button type="button" class="btn btn-secondary" onclick="ygtBreaks.earlier()">Bu saatte döndüm</button></div>
+  <button type="button" class="yg-link" onclick="ygtBreaks.still()">Hâlâ moladayım</button>
+</div></div>
+<script id="ygtBreaksScript">
+/* Molalar: unutulan mola kendiliğinden kapanır, müdür listeden bitirir veya düzeltir */
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, rows = [], tick = null, editId = null, sweeping = false;
+  var toast = function (m) { if (typeof showToast === "function") showToast(m); }, msg = function (e) { return (e && e.message) || "bağlantı hatası"; };
+  var esc = function (s) { return String(s === undefined || s === null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var hm = function (t) { var d = new Date(t); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }, ms = function (x) { return new Date(x).getTime(); };
+  var due = function (b) { return ms(b.started_at) + (Number(b.planned_min) || 15) * 60000; }, auto = function () { return (window.ygtBreakAuto || 30) * 60000; };
+  var forgot = function (b) { return b.status === "over" && !Number(b.actual_min); };
+  var lead = function () { var p = window.currentProfile; return !!p && (p.role === "mudur" || p.role === "head_barista"); };
+  window.ygtBreakForgot = forgot;
+  // "14:05" yazısını, molanın başlangıcından sonraki ilk 14:05'e çevirir (gece yarısını da geçer)
+  function at(start, hhmm) { var m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || ""); if (!m) return 0; var d = new Date(start); d.setHours(+m[1], +m[2], 0, 0); if (d.getTime() < start - 59000) d.setDate(d.getDate() + 1); return Math.max(d.getTime(), start); }
+  function patch(b, end) { var a = Math.max(1, Math.round((end - ms(b.started_at)) / 60000)); return { actual_min: a, status: end > due(b) + 59000 ? "over" : "done", ended_at: new Date(end).toISOString() }; }
+
+  /* Kapatılmayan molalar: süresi dolduktan sonra belirlenen süre geçince kapanır, "kapatmadı" diye görünür */
+  window.ygtSweepBreaks = function () {
+    var sb = window.ygtGetSb && window.ygtGetSb(); if (!sb || !lead() || sweeping) return Promise.resolve(); sweeping = true;
+    return sb.from("break_logs").select("id,planned_min,started_at").eq("status", "active").then(function (r) {
+      if (r.error) throw r.error;
+      return Promise.all(r.data.filter(function (b) { return b.started_at && Date.now() > due(b) + auto(); }).map(function (b) { return sb.from("break_logs").update({ status: "over", actual_min: 0, ended_at: new Date(due(b)).toISOString() }).eq("id", b.id).eq("status", "active"); }));
+    }).then(null, function (e) { console.warn("[mola]", e); }).then(function () { sweeping = false; });
+  };
+
+  function draw() {
+    var box = $("ygtActiveBreaksList"); if (!box || (document.activeElement && document.activeElement.id === "bkEdit")) return;
+    var now = Date.now(), act = rows.filter(function (b) { return b.status === "active"; }), end = rows.filter(function (b) { return b.status !== "active"; });
+    var row = function (b) {
+      var on = b.status === "active", left = Math.round((due(b) - now) / 1000), f = forgot(b), a = Math.abs(left), t = String(Math.floor(a / 60)).padStart(2, "0") + ":" + String(a % 60).padStart(2, "0"), late = !f && Number(b.actual_min) - Number(b.planned_min);
+      return '<div class="bk-row"><div class="bk-top"><div><b>' + esc(b.staff_name || "Personel") + "</b><small>" + (on || f ? "Çıkış " + hm(b.started_at) + ", " + b.planned_min + " dk" : hm(b.started_at) + " - " + hm(b.ended_at)) + '</small>' + (f ? '<small class="w">Kapatmayı unuttu, dönüş saati belli değil</small>' : "") + '</div><span class="bk-n' + ((on && left < 0) || late > 0 ? " w" : "") + '">' + (on ? (left < 0 ? "+" + t : t) : f ? "?" : b.actual_min + " dk") + "</span></div>" +
+        (editId === b.id ? '<div class="sd-line"><input type="time" class="input-field" id="bkEdit" aria-label="Dönüş saati" value="' + (f || on ? "" : hm(b.ended_at)) + '"><button type="button" class="btn btn-primary" data-id="' + esc(b.id) + '" onclick="ygtBreaks.save(this.dataset.id)">Kaydet</button></div>'
+          : '<div class="sd-line">' + (on ? '<button type="button" class="btn btn-primary" data-id="' + esc(b.id) + '" onclick="ygtBreaks.finish(this.dataset.id)">Şimdi bitir</button>' : "") + '<button type="button" class="btn btn-secondary" data-id="' + esc(b.id) + '" onclick="ygtBreaks.edit(this.dataset.id)">Dönüş saatini yaz</button></div>') + "</div>";
+    };
+    var sec = function (t, a, empty) { return '<h3 class="mx-h" style="margin-top:14px;">' + t + "</h3>" + (a.length ? a.map(row).join("") : '<p class="sd-free">' + empty + "</p>"); };
+    box.innerHTML = sec("Şu an molada", act, "Molada kimse yok.") + sec("Bugün biten molalar", end, "Henüz biten mola yok.");
+  }
+  function load() {
+    var sb = window.ygtGetSb(); if (!sb) return Promise.resolve();
+    return window.ygtSweepBreaks().then(function () { return sb.from("break_logs").select("id,entry_date,staff_name,planned_min,actual_min,status,started_at,ended_at").eq("entry_date", ssTodayISO()).order("started_at", { ascending: false }); }).then(function (r) { if (r.error) throw r.error; rows = r.data || []; draw(); }).then(null, function (e) { $("ygtActiveBreaksList").textContent = "Molalar alınamadı: " + msg(e); });
+  }
+  function write(b, end) {
+    return window.ygtGetSb().from("break_logs").update(patch(b, end)).eq("id", b.id).select("id").then(function (r) { if (r.error) throw r.error; if (!r.data.length) throw new Error("kayıt bulunamadı veya yetki yok"); editId = null; if (document.activeElement) document.activeElement.blur(); toast((b.staff_name || "Personel") + " molası kaydedildi."); if (window.ygtRefreshMgrKpis) window.ygtRefreshMgrKpis(); return load(); }).then(null, function (e) { toast("Kaydedilemedi: " + msg(e)); });
+  }
+  var find = function (id) { return rows.find(function (b) { return b.id === id; }); };
+  window.ygtRefreshActiveBreaks = load;
+  window.ygtOpenActiveBreaks = function () { editId = null; $("ygtActiveBreaksList").textContent = "Yükleniyor..."; $("ygtActiveBreaksModal").style.display = "flex"; load(); clearInterval(tick); var n = 0; tick = setInterval(function () { draw(); if (++n % 20 === 0) load(); }, 1000); };
+  window.ygtCloseActiveBreaks = function () { $("ygtActiveBreaksModal").style.display = "none"; clearInterval(tick); };
+
+  /* Personelin kendi telefonu */
+  var mine = function () { return window.rpGetActiveBreak ? window.rpGetActiveBreak() : null; };
+  function ask() {
+    var a = mine(), s = $("ygtBreakAsk"); if (!a || !window.currentProfile) { s.hidden = true; return; }
+    if (!s.hidden || Date.now() < a.endTs + 120000 || Date.now() < (a.askAt || 0) || document.visibilityState !== "visible") return;
+    var f = document.activeElement; if (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) return;
+    if (asking) return; asking = true;
+    // Müdür molayı zaten bitirdiyse sorma
+    Promise.resolve(window.ygtGetSb().from("break_logs").select("status,actual_min").eq("id", a.id).maybeSingle()).then(function (x) { return x && x.data; }, function () { return null; }).then(function (d) {
+      asking = false; var c = mine(); if (!c || c.id !== a.id) return;
+      if (d && d.status !== "active" && !forgot(d)) { window.rpClearBreak(); return; }
+      open(a, s);
+    });
+  }
+  var asking = false;
+  function open(a, s) {
+    $("bkSub").textContent = a.mins + " dakikalık mola, bitiş " + hm(a.endTs); $("bkTime").value = hm(a.endTs); s.hidden = false;
+  }
+  window.ygtBreaks = {
+    finish: function (id) { var b = find(id); if (b) write(b, Date.now()); },
+    edit: function (id) { editId = id; draw(); var i = $("bkEdit"); if (i) i.focus(); },
+    save: function (id) { var b = find(id), t = b && at(ms(b.started_at), $("bkEdit").value); if (!t) { toast("Dönüş saatini seç."); return; } if (t > Date.now() + 60000) { toast("Bu saat henüz gelmedi."); return; } write(b, t); },
+    now: function () { $("ygtBreakAsk").hidden = true; window.rpEndBreak(Date.now()); },
+    earlier: function () { var a = mine(), t = a && at(a.startTs, $("bkTime").value); if (!t) { toast("Saati seç."); return; } if (t > Date.now() + 60000) { toast("Bu saat henüz gelmedi."); return; } $("ygtBreakAsk").hidden = true; window.rpEndBreak(Math.min(t, Date.now())); },
+    still: function () { $("ygtBreakAsk").hidden = true; window.rpBreakAskLater(Date.now() + 600000); }
+  };
+  setInterval(ask, 3000); document.addEventListener("visibilitychange", ask);
+  setInterval(function () { if (document.visibilityState === "visible") window.ygtSweepBreaks(); }, 300000);
+  var k0 = window.ygtRefreshMgrKpis; window.ygtRefreshMgrKpis = function () { var me = this, a = arguments; return window.ygtSweepBreaks().then(function () { return k0 && k0.apply(me, a); }); };
+})();
+</script>
+
+
 
 
 <script id="ygtV915Patches">
@@ -20875,7 +21224,7 @@ notify pgrst, 'reload schema';
 <div id="ygtActiveBreaksModal" onclick="if(event.target===this)window.ygtCloseActiveBreaks()" style="position:fixed;inset:0;z-index:9450;display:none;background:rgba(0,0,0,0.52);align-items:center;justify-content:center;padding:16px;">
   <div style="width:min(440px,100%);max-height:82vh;overflow-y:auto;background:var(--surface,#fff);color:var(--text,#111);border:1px solid var(--border,rgba(148,163,184,0.22));border-radius:18px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,0.34);">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-      <strong style="font-size:1rem;">Aktif Moladakiler</strong>
+      <strong style="font-size:1rem;">Molalar</strong>
       <div style="display:flex;gap:6px;">
         <button type="button" class="rp-btn sm" onclick="window.ygtRefreshActiveBreaks()">Yenile</button>
         <button type="button" class="rp-btn sm" onclick="window.ygtCloseActiveBreaks()">Kapat</button>
@@ -20900,91 +21249,6 @@ notify pgrst, 'reload schema';
     return s.length > limit ? (s.slice(0, limit).trim() + "…") : s;
   };
 
-  var _brkRows = [];
-  var _brkTick = null;
-
-  function fmtCountdown(sec) {
-    var abs = Math.max(0, Math.abs(Math.floor(sec)));
-    var m = Math.floor(abs / 60);
-    var s = abs % 60;
-    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
-  }
-
-  function renderActiveBreaks() {
-    var listEl = document.getElementById("ygtActiveBreaksList");
-    if (!listEl) return;
-    if (!_brkRows.length) {
-      listEl.innerHTML = '<div style="text-align:center;padding:18px 8px;color:var(--muted);">Şu an aktif molada kimse yok.</div>';
-      return;
-    }
-    var now = Date.now();
-    listEl.innerHTML = _brkRows.map(function (b) {
-      var startTs = new Date(b.started_at || now).getTime() || now;
-      var plannedMin = Number(b.planned_min) || 15;
-      var endTs = startTs + plannedMin * 60 * 1000;
-      var remSec = Math.round((endTs - now) / 1000);
-      var overdue = remSec < 0;
-      var startStr = "";
-      try {
-        var sd = new Date(startTs);
-        startStr = String(sd.getHours()).padStart(2, "0") + ":" + String(sd.getMinutes()).padStart(2, "0");
-      } catch (e) {}
-      var badgeColor = overdue ? "#ef4444" : (remSec <= 120 ? "#f59e0b" : "#10b981");
-      var badgeBg = overdue ? "rgba(239,68,68,0.14)" : (remSec <= 120 ? "rgba(245,158,11,0.14)" : "rgba(16,185,129,0.14)");
-      var countTxt = overdue ? ("+" + fmtCountdown(remSec) + " aşıldı") : (fmtCountdown(remSec) + " kaldı");
-      var safeName = String(b.staff_name || "Personel").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:8px;border:1px solid var(--border);border-radius:12px;background:var(--bg);">' +
-        '<div style="min-width:0;">' +
-          '<div style="font-weight:700;color:var(--text);font-size:0.9rem;">' + safeName + '</div>' +
-          '<div style="font-size:0.74rem;color:var(--muted);">Başlangıç: ' + (startStr || "—") + ' • Süre: ' + plannedMin + ' dk</div>' +
-        '</div>' +
-        '<div style="flex-shrink:0;font-variant-numeric:tabular-nums;font-weight:800;font-size:0.84rem;padding:5px 10px;border-radius:999px;color:' + badgeColor + ';background:' + badgeBg + ';">' + countTxt + '</div>' +
-      '</div>';
-    }).join("");
-  }
-
-  window.ygtRefreshActiveBreaks = function () {
-    var listEl = document.getElementById("ygtActiveBreaksList");
-    var client = window.YGT_SB_CLIENT || (typeof sb !== "undefined" ? sb : null);
-    if (!client && window.supabase && typeof window.supabase.createClient === "function") {
-      client = window.YGT_SB_CLIENT = window.ygtGetSb();
-    }
-    if (!client || typeof client.from !== "function") {
-      if (listEl) listEl.innerHTML = '<div style="text-align:center;padding:14px;color:var(--muted);">Supabase bağlantısı yok.</div>';
-      return;
-    }
-    if (listEl) listEl.innerHTML = '<div style="text-align:center;padding:14px;color:var(--muted);">Yükleniyor...</div>';
-    var today = (typeof todayStr === "function") ? todayStr() : new Date().toISOString().slice(0, 10);
-    client.from("break_logs").select("id,staff_name,planned_min,started_at,status,entry_date")
-      .eq("status", "active")
-      .eq("entry_date", today)
-      .order("started_at", { ascending: true })
-      .then(function (res) {
-        if (res && res.error) {
-          if (listEl) listEl.innerHTML = '<div style="text-align:center;padding:14px;color:#ef4444;">Mola kayıtları alınamadı: ' + String(res.error.message || "Hata") + '</div>';
-          return;
-        }
-        _brkRows = (res && res.data) || [];
-        renderActiveBreaks();
-      }).catch(function () {
-        if (listEl) listEl.innerHTML = '<div style="text-align:center;padding:14px;color:#ef4444;">Bağlantı hatası.</div>';
-      });
-  };
-
-  window.ygtOpenActiveBreaks = function () {
-    var modal = document.getElementById("ygtActiveBreaksModal");
-    if (!modal) return;
-    modal.style.display = "flex";
-    window.ygtRefreshActiveBreaks();
-    if (_brkTick) clearInterval(_brkTick);
-    _brkTick = setInterval(renderActiveBreaks, 1000);
-  };
-
-  window.ygtCloseActiveBreaks = function () {
-    var modal = document.getElementById("ygtActiveBreaksModal");
-    if (modal) modal.style.display = "none";
-    if (_brkTick) { clearInterval(_brkTick); _brkTick = null; }
-  };
 })();
 </script>
 
