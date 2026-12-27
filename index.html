@@ -3528,7 +3528,20 @@ window.YGT_CONFIG = {
 };
 window.ygtGetSb = function () {
   if (!window.YGT_SB_CLIENT && window.supabase && typeof window.supabase.createClient === "function") {
-    window.YGT_SB_CLIENT = window.supabase.createClient(window.YGT_CONFIG.sbUrl, window.YGT_CONFIG.sbKey);
+    // Yanıt vermeyen istek sonsuza dek beklemesin.
+    var timedFetch = function (input, init) {
+      var url = String((input && input.url) || input);
+      var ms = url.indexOf("/storage/") !== -1 ? 90000 : (url.indexOf("/auth/") !== -1 ? 12000 : 25000);
+      var ctl = new AbortController(), outer = init && init.signal;
+      if (outer) { if (outer.aborted) ctl.abort(); else outer.addEventListener("abort", function () { ctl.abort(); }); }
+      var t = setTimeout(function () { ctl.abort(); }, ms);
+      return fetch(input, Object.assign({}, init, { signal: ctl.signal })).finally(function () { clearTimeout(t); });
+    };
+    window.YGT_SB_CLIENT = window.supabase.createClient(window.YGT_CONFIG.sbUrl, window.YGT_CONFIG.sbKey, {
+      // Arka planda donmuş başka bir sekmenin tuttuğu oturum kilidi bu pencereyi bekletmesin.
+      auth: { lock: function (name, timeout, fn) { return fn(); } },
+      global: { fetch: timedFetch }
+    });
   }
   return window.YGT_SB_CLIENT || null;
 };
@@ -5734,6 +5747,55 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     border-top: 0 !important; box-shadow: none !important;
   }
   #rpDrawerPanel:not(.open) { box-shadow: none; }
+  body:not(.ygt-logged-in) #homeView { display: none !important; }
+  #ygtBootMsg:not([hidden]) { position: relative; z-index: 6; margin-top: 18px; padding: 14px 16px; width: min(320px, 86vw); box-sizing: border-box; border-radius: 16px; background: #fff; color: #14171f; display: flex; flex-direction: column; gap: 6px; text-align: center; font-size: 0.84rem; line-height: 1.4; }
+  #ygtBootMsg div { display: flex; gap: 8px; margin-top: 6px; }
+  #ygtBootMsg button { flex: 1; min-height: 44px; border-radius: 11px; border: 1px solid #d30303; background: #d30303; color: #fff; font: 700 0.82rem Inter, sans-serif; }
+  #ygtBootMsg button + button { background: #fff; color: #b40202; }
+  .ygt-sheet [hidden], #shiftPanel [hidden], #mxOld .card[hidden] { display: none !important; }
+  .sd-head { padding: 14px; }
+  .sd-week { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sd-week > div { text-align: center; min-width: 0; } .sd-week strong { display: block; font-size: 1.02rem; } .sd-week span { font-size: 0.8rem; color: var(--muted, #64748b); }
+  .sd-arr { width: 44px; height: 44px; flex: none; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-subtle, rgba(15,23,42,0.04)); color: var(--text); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+  .sd-arr:disabled { opacity: 0.35; }
+  .sd-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-top: 12px; border-radius: 13px; background: var(--surface-subtle, rgba(15,23,42,0.05)); }
+  .sd-tabs button { min-height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--muted, #64748b); font: 700 0.84rem Inter, sans-serif; cursor: pointer; }
+  .sd-tabs button[aria-pressed="true"] { background: var(--surface, #fff); color: var(--text); box-shadow: 0 1px 3px rgba(15,23,42,0.14); }
+  .sd-acts { display: flex; gap: 8px; margin-top: 12px; } .sd-acts .btn { flex: 1; min-height: 46px; justify-content: center; }
+  #shiftTools:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } #shiftTools .btn { min-height: 46px; justify-content: center; white-space: normal; font-size: 0.8rem; }
+  .sd-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin: 0 0 14px; }
+  .sd-day { border: 1px solid var(--border); border-radius: 13px; background: var(--surface, #fff); color: var(--text); padding: 7px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: Inter, sans-serif; cursor: pointer; }
+  .sd-day span { font-size: 0.7rem; color: var(--muted, #64748b); } .sd-day b { font-size: 1rem; } .sd-day i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--border-strong, #cbd5e1); box-sizing: border-box; }
+  .sd-day i.part { background: #f59e0b; border-color: #f59e0b; } .sd-day i.full { background: #16a34a; border-color: #16a34a; }
+  .sd-day[aria-pressed="true"] { background: #d30303; border-color: #d30303; color: #fff; } .sd-day[aria-pressed="true"] span { color: #fff; } .sd-day[aria-pressed="true"] i { border-color: #fff; }
+  .sd-sec { margin-bottom: 14px; } .sd-sec h3, .mx-h { margin: 0 0 7px 3px; font-size: 0.86rem; color: var(--muted, #64748b); font-weight: 700; }
+  .sd-row { width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 14px; background: var(--surface, #fff); color: var(--text); border: 1px solid var(--border); border-top-width: 0; font-family: Inter, sans-serif; text-align: left; cursor: pointer; }
+  .sd-sec h3 + .sd-row { border-top-width: 1px; border-radius: 15px 15px 0 0; } .sd-sec .sd-row:last-child { border-radius: 0 0 15px 15px; } .sd-sec h3 + .sd-row:last-child { border-radius: 15px; }
+  .sd-role { font-size: 0.86rem; font-weight: 600; } .sd-row small { display: block; font-size: 0.75rem; font-weight: 500; color: var(--muted, #64748b); margin-top: 1px; }
+  .sd-name { text-align: right; font-size: 0.86rem; color: var(--muted, #64748b); } .sd-row.on .sd-name { font-size: 0.96rem; font-weight: 800; color: var(--text); } .sd-name em { display: block; font: 600 0.7rem Inter, sans-serif; color: #b45309; }
+  .sd-free { font-size: 0.82rem; line-height: 1.5; color: var(--muted, #64748b); margin: 0 3px 16px; }
+  .shift-table-scroll .shift-role-cell button, .shift-sec-inner button { display: none !important; }
+  .shift-editing .shift-table-scroll .shift-role-cell button, .shift-editing .shift-sec-inner button { display: inline-flex !important; }
+  .ygt-sheet:not([hidden]) { position: fixed; inset: 0; z-index: 9600; background: rgba(15,17,21,0.5); display: flex; align-items: flex-end; justify-content: center; }
+  .ygt-sheet-in { width: min(520px, 100%); max-height: 86dvh; overflow-y: auto; box-sizing: border-box; background: var(--surface, #fff); color: var(--text); border-radius: 22px 22px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .ygt-sheet-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; } .ygt-sheet-h strong { display: block; font-size: 1.05rem; } .ygt-sheet-h span { font-size: 0.8rem; color: var(--muted, #64748b); }
+  .sd-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .sd-chip { min-height: 50px; padding: 7px 10px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-subtle, rgba(15,23,42,0.04)); color: var(--text); font: 700 0.9rem Inter, sans-serif; cursor: pointer; }
+  .sd-chip small { display: block; font-weight: 500; font-size: 0.72rem; color: var(--muted, #64748b); } .sd-chip[aria-pressed="true"] { background: #d30303; border-color: #d30303; color: #fff; }
+  .sd-line { display: flex; gap: 8px; margin: 8px 0; } .sd-line .input-field { flex: 1; min-width: 0; margin: 0; } .sd-line .btn { flex: none; min-height: 44px; }
+  .sd-check { display: flex; align-items: center; gap: 9px; min-height: 44px; font-size: 0.88rem; } .sd-check input { width: 20px; height: 20px; }
+  .sd-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+  .mx-card { padding: 2px 6px 2px 4px; margin-bottom: 16px; } .mx-row { display: flex; align-items: stretch; border-top: 1px solid var(--border); } .mx-row:first-child { border-top: 0; }
+  .mx-box { width: 48px; flex: none; display: flex; align-items: center; justify-content: center; cursor: pointer; } .mx-box input { width: 24px; height: 24px; accent-color: #16a34a; }
+  .mx-main { flex: 1; min-width: 0; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 8px 10px 0; border: 0; background: transparent; color: var(--text); text-align: left; font-family: Inter, sans-serif; cursor: pointer; }
+  .mx-t { min-width: 0; } .mx-t b { display: block; font-size: 0.93rem; line-height: 1.25; } .mx-t small { display: block; margin-top: 2px; font-size: 0.8rem; line-height: 1.35; color: var(--muted, #64748b); } .mx-t em { display: block; margin-top: 3px; font: 700 0.76rem Inter, sans-serif; color: #b45309; }
+  .mx-q { flex: none; font-size: 1.12rem; font-weight: 800; white-space: nowrap; } .mx-row.done b, .mx-row.done .mx-q { color: var(--muted, #64748b); text-decoration: line-through; font-weight: 600; }
+  #mxBack:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 11px; font-size: 0.8rem; color: #b45309; font-weight: 600; } #mxBack button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #f59e0b; background: rgba(245,158,11,0.10); color: inherit; font: 700 0.8rem Inter, sans-serif; }
+  #mxErr:not([hidden]) { margin-bottom: 14px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(211,3,3,0.4); background: rgba(211,3,3,0.06); font-size: 0.84rem; line-height: 1.5; }
+  .mx-old { display: block; margin: 14px auto; min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--muted, #64748b); font: 600 0.84rem Inter, sans-serif; text-decoration: underline; cursor: pointer; }
+  .mx-ent { padding: 10px 0; border-top: 1px solid var(--border); } .mx-ent small { display: block; font-size: 0.8rem; color: var(--muted, #64748b); } .mx-ph { display: flex; gap: 8px; } .mx-ph img { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; }
+  .mx-res button { display: block; width: 100%; min-height: 48px; padding: 8px 10px; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--text); text-align: left; font: 600 0.88rem Inter, sans-serif; } .mx-res small { display: block; font-weight: 500; font-size: 0.75rem; color: var(--muted, #64748b); }
+  #checklistsPanel:not(.chk-editing) .chk-edit, #checklistsPanel:not(.chk-editing) #chkTasksContainer .mini-btn.del { display: none !important; }
   /* Yeni logo */
   .ygt-orig-strip img, #rpHome .rp-banner-head img { height: 46px !important; max-height: 46px !important; max-width: 60px !important; width: auto !important; }
   .ygt-splash-logo-box img, #ygtLoginCard .ygt-login-logo img { width: auto !important; height: auto !important; max-width: min(214px, 56vw) !important; max-height: 88px !important; object-fit: contain; }
@@ -6050,7 +6112,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.64 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.70 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -6071,7 +6133,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
   </div>
   <div id="ygtMgrKpiStrip" aria-label="Günlük Operasyon Özeti">
     <div class="ygt-kpi-card alert" onclick="openPanel('damage')">
-      <div class="ygt-kpi-lbl">Bekleyen Hasar</div>
+      <div class="ygt-kpi-lbl">Micros Bekleyen</div>
       <div class="ygt-kpi-val" id="ygtKpiDmg">—</div>
     </div>
     <div class="ygt-kpi-card" onclick="openPanel('damage')">
@@ -6106,7 +6168,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     </button>
     <button type="button" class="menu-card" onclick="openPanel('damage')">
       <span class="menu-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.2L2.8 17.5A2 2 0 0 0 4.5 20.5H19.5A2 2 0 0 0 21.2 17.5L13.7 4.2A2 2 0 0 0 10.3 4.2Z"></path><path d="M12 9.2V13.2"></path><circle cx="12" cy="16.4" r="0.6" fill="currentColor" stroke="none"></circle></svg></span>
-      <span class="menu-card-body"><span class="menu-card-title">ZAYİİ PANELİ</span><span class="menu-card-desc">Tarihli zayii listeleri, adet / gr / kg girişi</span></span>
+      <span class="menu-card-body"><span class="menu-card-title">ZAYİİ VE İÇECEK</span><span class="menu-card-desc">Micros'a girilecek günlük tek liste</span></span>
       <span class="menu-card-arr" aria-hidden="true">›</span>
     </button>
   </div>
@@ -6293,12 +6355,34 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
 <div id="damagePanel" class="panel-view" style="display: none;">
   <div class="panel-topbar">
     <button class="back-btn" onclick="goHome()">← Ana Menü</button>
-    <div class="panel-page-title">ZAYİİ PANELİ</div>
+    <div class="panel-page-title">ZAYİİ VE İÇECEK</div>
   </div>
 
+  <!-- Micros'a girilecek günlük tek liste -->
+  <div id="mxView">
+    <div class="card sd-head">
+      <div class="sd-week">
+        <button type="button" class="sd-arr" onclick="ygtMx.step(-1)" aria-label="Önceki gün">‹</button>
+        <div><strong id="mxDay"></strong><span id="mxProg" aria-live="polite"></span></div>
+        <button type="button" class="sd-arr" id="mxNext" onclick="ygtMx.step(1)" aria-label="Sonraki gün">›</button>
+      </div>
+      <div class="chk-progress-wrap" style="margin-top:10px;"><div class="chk-progress-fill" id="mxBar" style="width:0%;"></div></div>
+      <div id="mxBack"></div>
+    </div>
+    <div id="mxErr" hidden></div>
+    <div id="mxList"></div>
+    <div class="sd-acts">
+      <button type="button" class="btn btn-primary" onclick="ygtMx.openAdd()">+ Ürün ekle</button>
+      <button type="button" class="btn btn-secondary" onclick="ygtMx.copy()">Listeyi kopyala</button>
+    </div>
+    <button type="button" class="mx-old" onclick="ygtMx.old(true)">Eski zayii listeleri</button>
+  </div>
+
+  <div id="mxOld" style="display:none;">
+  <button type="button" class="mx-old" onclick="ygtMx.old(false)">‹ Micros listesine dön</button>
   <!-- Zayii Listeleri Görünümü -->
   <div id="damageListView">
-    <div class="card" id="ygtStaffDmgCard" style="margin-bottom:14px;">
+    <div class="card" id="ygtStaffDmgCard" hidden style="display:none;margin-bottom:14px;">
       <div class="card-header" style="flex-wrap:wrap;gap:8px;">
         <div class="card-title">Personelden Gelen Hasar-Kırık</div>
         <div style="display:flex;gap:6px;align-items:center;">
@@ -6309,7 +6393,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
       <div id="ygtStaffDmgList" style="font-size:0.86rem;color:var(--muted);">Yükleniyor...</div>
     </div>
 
-    <div class="card" id="ygtStaffDrinkCard" style="margin-bottom:14px;">
+    <div class="card" hidden id="ygtStaffDrinkCard" style="margin-bottom:14px;">
       <div class="card-header" style="flex-wrap:wrap;gap:8px;">
         <div class="card-title">Personel İçecek Kayıtları</div>
         <div style="display:flex;gap:6px;align-items:center;">
@@ -6394,6 +6478,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
 
       <div id="activeDamageItems"></div>
     </div>
+  </div>
   </div>
 </div>
 
@@ -13579,10 +13664,9 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
 
 <!-- 7B. ÇİZELGELER PANELİ -->
 <div id="checklistsPanel" class="panel-view" style="display:none;">
-  <div class="panel-header">
+  <div class="panel-topbar">
     <button class="back-btn" onclick="goHome()">← Ana Menü</button>
-    <div class="panel-title">ÇİZELGELER</div>
-    <button type="button" class="btn btn-primary" style="margin-left:auto;padding:7px 13px;font-size:0.78rem;background:#d30303;border-color:#d30303;" onclick="ygtPublishMgrChecklistDay()">Yayınla</button>
+    <div class="panel-page-title">ÇİZELGELER</div>
   </div>
 
   <div class="card">
@@ -13618,7 +13702,11 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
       <div class="card-title" id="chkListHeading">Görev Listesi</div>
     </div>
     <div id="chkTasksContainer"></div>
-    <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
+    <div class="sd-acts" style="margin-top:14px;">
+      <button type="button" class="btn btn-primary" style="background:#d30303;border-color:#d30303;color:#fff;" onclick="ygtPublishMgrChecklistDay()">Ekibe yayınla</button>
+      <button type="button" class="btn btn-secondary" id="chkEditBtn" aria-expanded="false" onclick="var p=document.getElementById('checklistsPanel'),o=p.classList.toggle('chk-editing');this.setAttribute('aria-expanded',o);this.textContent=o?'Düzenlemeyi bitir':'Görevleri düzenle';">Görevleri düzenle</button>
+    </div>
+    <div class="chk-edit" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <input type="text" class="input-field" id="chkNewSectionInput" placeholder="Yeni bölüm adı (örn: TERAS, KASA)..." style="flex:1 1 180px; min-width:0;" onkeydown="if(event.key==='Enter') addChecklistSection()">
         <button type="button" class="btn btn-secondary btn-sm" onclick="addChecklistSection()">+ Bölüm Ekle</button>
@@ -13647,7 +13735,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
       <div class="card-title">Temizlik Paylaşımları</div>
       <div style="display:flex;align-items:center;gap:6px;">
         <span class="badge badge-cat" id="ygtMgrExtraClCount">0 kayıt</span>
-        <button type="button" class="mini-btn info" onclick="window.ygtPullClEntriesIntoManager && window.ygtPullClEntriesIntoManager()">Yenile</button>
+        
       </div>
     </div>
     <div id="ygtMgrExtraClList" style="font-size:0.84rem;color:var(--muted);">Yükleniyor...</div>
@@ -13685,9 +13773,9 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
 
 <!-- 8. PERSONEL SATIŞ PANELİ -->
 <div id="staffSalesPanel" class="panel-view" style="display:none;">
-  <div class="panel-header">
+  <div class="panel-topbar">
     <button class="back-btn" onclick="goHome()">← Ana Menü</button>
-    <div class="panel-title">PERSONEL SATIŞ</div>
+    <div class="panel-page-title">PERSONEL SATIŞ</div>
   </div>
 
   <div class="kpi-grid" id="ssKpiGrid" style="margin-bottom:14px;"></div>
@@ -13852,37 +13940,39 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
 <!-- YGT SHIFT PANEL -->
 <div id="shiftPanel" class="panel-view" style="display: none;">
   <div class="panel-topbar">
-    <button class="back-btn" onclick="shiftExitFullscreen(); goHome();">← Ana Menü</button>
+    <button class="back-btn" onclick="goHome();">← Ana Menü</button>
     <div class="panel-page-title">SHIFT PLANI</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button type="button" class="btn btn-secondary btn-sm" id="shiftFsBtn" onclick="shiftToggleFullscreen()">Tam Ekran</button>
-      <button type="button" class="btn btn-primary btn-sm" onclick="shiftOpenSS()">Tam Ekran SS</button>
-      <button type="button" class="btn btn-primary btn-sm" style="background:#d30303;border-color:#d30303;color:#fff;" onclick="ygtShareActiveShift()">Shifti Paylaş</button>
+  </div>
+
+  <div class="card sd-head">
+    <div class="sd-week">
+      <button type="button" class="sd-arr" onclick="shiftStepWeek(-1)" aria-label="Önceki hafta">‹</button>
+      <div><strong id="shiftRangeTxt"></strong><span id="shiftWeekTxt"></span></div>
+      <button type="button" class="sd-arr" onclick="shiftStepWeek(1)" aria-label="Sonraki hafta">›</button>
+    </div>
+    <div class="sd-tabs" role="group" aria-label="Görünüm">
+      <button type="button" id="shiftTab_day" aria-pressed="true" onclick="shiftSetView('day')">Gün gün yaz</button>
+      <button type="button" id="shiftTab_table" aria-pressed="false" onclick="shiftSetView('table')">Tablo</button>
+    </div>
+    <div class="sd-acts">
+      <button type="button" class="btn btn-primary" style="background:#d30303;border-color:#d30303;color:#fff;" onclick="ygtShareActiveShift()">Ekibe yayınla</button>
+      <button type="button" class="btn btn-secondary" id="shiftToolsBtn" aria-expanded="false" aria-controls="shiftTools" onclick="shiftToggleTools()">Diğer</button>
+    </div>
+    <div id="shiftTools" hidden>
+      <button type="button" class="btn btn-secondary" onclick="shiftCopyPrevWeek()">Önceki haftayı kopyala</button>
+      <button type="button" class="btn btn-secondary" onclick="shiftOpenSS()">Ekran görüntüsü ve PNG</button>
+      <button type="button" class="btn btn-secondary" onclick="shiftToggleSettings()">Şablonu düzenle</button>
+      <button type="button" class="btn btn-danger" onclick="shiftClearWeek()">Haftayı temizle</button>
     </div>
   </div>
 
-  <!-- Hafta seçimi ve aksiyonlar -->
-  <div class="card shift-hide-fs">
-    <div class="shift-toolbar">
-      <div class="shift-week-nav">
-        <button type="button" class="btn btn-secondary btn-sm" onclick="shiftStepWeek(-1)">‹ Önceki</button>
-        <input type="date" id="shiftWeekDate" class="input-field" style="width:auto;min-height:36px;padding:6px 10px;" onchange="shiftPickDate(this.value)">
-        <button type="button" class="btn btn-secondary btn-sm" onclick="shiftStepWeek(1)">Sonraki ›</button>
-        <span class="shift-week-badge" id="shiftWeekBadge">ARALIK 3. HAFTA</span>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-secondary btn-sm" onclick="shiftCopyPrevWeek()">Önceki Haftadan Kopyala</button>
-        <button type="button" class="btn btn-danger btn-sm" onclick="shiftClearWeek()">Haftayı Temizle</button>
-        <button type="button" class="btn btn-primary btn-sm" onclick="shiftExportPNG()">PNG İndir</button>
-      </div>
-    </div>
-  </div>
+  <div id="shiftDayView"></div>
 
   <!-- Şablon ayarları & Renk seçimleri -->
-  <div class="card shift-hide-fs">
+  <div class="card shift-hide-fs" id="shiftSettingsCard" hidden>
     <div class="card-header" style="margin-bottom:14px;padding-bottom:10px;">
-      <div class="card-title">Şablon &amp; Renk Ayarları</div>
-      <button type="button" class="btn btn-secondary btn-sm" id="shiftSettingsToggle" onclick="shiftToggleSettings()">Gizle / Göster</button>
+      <div class="card-title">Şablonu düzenle</div>
+      <button type="button" class="btn btn-secondary btn-sm" id="shiftSettingsToggle" onclick="shiftToggleSettings()">Kapat</button>
     </div>
     <div id="shiftSettingsBody">
       <div class="shift-settings-grid">
@@ -13993,42 +14083,25 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
   </div>
 </div>
 
-<!-- SHIFT Hücre Düzenleme Modalı -->
-<div class="modal-backdrop" id="shiftCellModal" style="display:none;align-items:center;justify-content:center;padding:16px;z-index:260;" onclick="if(event.target===this)shiftCloseCellModal()">
-  <div class="modal" style="width:100%;max-width:400px;padding:22px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <div>
-        <div class="card-title" id="shiftCellModalTitle">Vardiya Hücresi</div>
-        <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;" id="shiftCellModalSub"></div>
-      </div>
-      <button type="button" class="mini-btn" onclick="shiftCloseCellModal()" aria-label="Kapat">×</button>
+<!-- SHIFT kişi seçme -->
+<div class="ygt-sheet" id="shiftSheet" hidden onclick="if(event.target===this)shiftCloseCellModal()">
+  <div class="ygt-sheet-in" role="dialog" aria-modal="true" aria-labelledby="shiftSheetTitle">
+    <div class="ygt-sheet-h"><div><strong id="shiftSheetTitle"></strong><span id="shiftSheetSub"></span></div><button type="button" class="sd-arr" onclick="shiftCloseCellModal()" aria-label="Kapat">×</button></div>
+    <div id="shiftSheetNames" class="sd-chips"></div>
+    <div class="sd-line"><input type="text" class="input-field" id="shiftSheetOther" placeholder="Listede yoksa isim yaz" onkeydown="if(event.key==='Enter')shiftAssign(this.value)"><button type="button" class="btn btn-secondary" onclick="shiftAssign(document.getElementById('shiftSheetOther').value)">Ekle</button></div>
+    <div id="shiftSheetMore" hidden>
+      <div class="sd-line"><input type="text" class="input-field" id="shiftSheetNote" placeholder="Not veya özel saat (11.00 giriş)" aria-label="Not veya özel saat"></div>
+      <label class="sd-check"><input type="checkbox" id="shiftSheetPt"> Part-time olarak göster</label>
+      <button type="button" class="btn btn-primary" style="width:100%;" onclick="shiftSaveCell()">Kaydet</button>
     </div>
-
-    <div class="form-group">
-      <label class="form-label" for="shiftCellStaffSelect">Personel Listesinden Seç</label>
-      <select id="shiftCellStaffSelect" class="input-field" onchange="shiftOnSelectStaff(this.value)">
-        <option value="">— Seç veya aşağıya yaz —</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label class="form-label" for="shiftCellNameInput">Görünecek İsim (Örn: YİĞİT D.)</label>
-      <input type="text" id="shiftCellNameInput" class="input-field" placeholder="Ad S.">
-    </div>
-    <div class="form-group">
-      <label class="form-label" for="shiftCellNoteInput">Not / Özel Saat (opsiyonel)</label>
-      <input type="text" id="shiftCellNoteInput" class="input-field" placeholder="Örn: 11.00 GİRİŞ">
-    </div>
-    <div class="form-group">
-      <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;font-weight:600;cursor:pointer;">
-        <input type="checkbox" id="shiftCellPtCheck" style="width:17px;height:17px;cursor:pointer;">
-        <span>Part-Time rengiyle vurgula</span>
-      </label>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:16px;">
-      <button type="button" class="btn btn-danger btn-sm" onclick="shiftClearCell()">Temizle</button>
-      <button type="button" class="btn btn-secondary btn-sm" style="margin-left:auto;" onclick="shiftCloseCellModal()">Vazgeç</button>
-      <button type="button" class="btn btn-primary btn-sm" onclick="shiftSaveCell()">Kaydet</button>
-    </div>
+    <button type="button" class="btn btn-danger" id="shiftSheetClear" style="width:100%;margin-top:8px;" onclick="shiftClearCell()">Bu yeri boşalt</button>
+  </div>
+</div>
+<!-- MICROS ayrıntı ve ürün ekleme -->
+<div class="ygt-sheet" id="mxSheet" hidden onclick="if(event.target===this)ygtMx.close()">
+  <div class="ygt-sheet-in" role="dialog" aria-modal="true" aria-labelledby="mxSheetTitle">
+    <div class="ygt-sheet-h"><div><strong id="mxSheetTitle"></strong><span id="mxSheetSub"></span></div><button type="button" class="sd-arr" onclick="ygtMx.close()" aria-label="Kapat">×</button></div>
+    <div id="mxSheetBody"></div>
   </div>
 </div>
 <!-- /YGT SHIFT PANEL -->
@@ -18980,8 +19053,6 @@ renderActionReport();
 
   let shiftState = null;
   let activeWeekKey = null;
-  let editingCell = null; // { rowId, dayIdx }
-  let settingsOpen = true;
 
   function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
 
@@ -19053,8 +19124,12 @@ renderActionReport();
     };
   }
 
+  function saveShiftLocal() {
+    try { localStorage.setItem(SHIFT_KEY, JSON.stringify(shiftState)); return true; }
+    catch (e) { if (typeof showToast === "function") showToast("Bu cihazın depolama alanı dolu, shift kaydedilemedi."); return false; }
+  }
   function saveShiftState() {
-    try { localStorage.setItem(SHIFT_KEY, JSON.stringify(shiftState)); } catch (e) {}
+    if (saveShiftLocal() && typeof window.ygtPushMgrState === "function") window.ygtPushMgrState();
   }
 
   function getStaffNames() {
@@ -19111,10 +19186,7 @@ renderActionReport();
     }
 
     const weekTitle = (weekObj.title || "").trim() || autoWeekTitle(activeWeekKey);
-    const dateInput = document.getElementById("shiftWeekDate");
-    if (dateInput) dateInput.value = activeWeekKey;
-    const badge = document.getElementById("shiftWeekBadge");
-    if (badge) badge.textContent = weekTitle;
+    renderShiftDay();
     const cWeek = document.getElementById("shiftCardWeekPill");
     if (cWeek) cWeek.textContent = weekTitle;
     const cStore = document.getElementById("shiftCardStorePill");
@@ -19299,9 +19371,10 @@ renderActionReport();
   };
 
   window.shiftToggleSettings = function() {
-    settingsOpen = !settingsOpen;
-    const body = document.getElementById("shiftSettingsBody");
-    if (body) body.style.display = settingsOpen ? "block" : "none";
+    const card = document.getElementById("shiftSettingsCard");
+    card.hidden = !card.hidden;
+    document.getElementById("shiftPanel").classList.toggle("shift-editing", !card.hidden);
+    if (!card.hidden) { shiftSetView("table"); card.scrollIntoView({ block: "start" }); }
   };
 
   window.shiftAddRow = function() {
@@ -19371,72 +19444,132 @@ renderActionReport();
     }
   };
 
+  /* ---------- Telefon için gün gün yazma ---------- */
+  let shiftDay = null, shiftView = null, sheetCell = null;
+  const DAY_SHORT = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+  const isOffSec = s => s.id === "off" || (s.title || "").trim().toLocaleUpperCase("tr-TR") === "OFF";
+  const cap = s => String(s || "").toLocaleLowerCase("tr-TR").replace(/(^|[\s\/.(-])([a-zçğıöşü])/g, (m, a, b) => a + b.toLocaleUpperCase("tr-TR"));
+  const cellAt = (rowId, d) => getWeekObj(activeWeekKey).cells[`${rowId}_${d}`] || null;
+  const workRows = () => shiftState.sections.filter(s => !isOffSec(s)).flatMap(s => s.rows);
+
+  // Kısa adı aynı çıkan iki kişi (Ayşe Y. / Ayşe Y.) karışmasın diye tam adlarıyla gösterilir
+  function staffShorts() {
+    const full = getStaffNames(), sh = full.map(shortUpper);
+    return full.map((f, i) => sh.filter(x => x === sh[i]).length > 1 ? f.toLocaleUpperCase("tr-TR") : sh[i]);
+  }
+  function todayIdx() {
+    const t = toISO(new Date());
+    for (let i = 0; i < 7; i++) if (addDaysISO(activeWeekKey, i) === t) return i;
+    return 0;
+  }
+  function weekRange() {
+    const a = new Date(activeWeekKey + "T12:00:00"), b = new Date(addDaysISO(activeWeekKey, 6) + "T12:00:00");
+    const m = d => cap(MONTH_NAMES[d.getMonth()]);
+    return a.getMonth() === b.getMonth() ? `${a.getDate()} - ${b.getDate()} ${m(b)}` : `${a.getDate()} ${m(a)} - ${b.getDate()} ${m(b)}`;
+  }
+  // O gün kim nerede yazılı
+  function dayUse(d, exceptRow) {
+    const use = {};
+    shiftState.sections.forEach(s => s.rows.forEach(r => {
+      const c = cellAt(r.id, d);
+      if (c && c.name && r.id !== exceptRow) use[c.name.trim().toLocaleUpperCase("tr-TR")] = isOffSec(s) ? "izinli" : cap(s.title);
+    }));
+    return use;
+  }
+
+  function renderShiftDay() {
+    const host = document.getElementById("shiftDayView");
+    if (!host) return;
+    if (shiftDay === null) shiftDay = todayIdx();
+    if (!shiftView) shiftView = window.innerWidth >= 960 ? "table" : "day";
+    const wk = getWeekObj(activeWeekKey);
+    document.getElementById("shiftRangeTxt").textContent = weekRange();
+    document.getElementById("shiftWeekTxt").textContent = cap((wk.title || "").trim() || autoWeekTitle(activeWeekKey));
+    document.getElementById("shiftMainCard").style.display = shiftView === "table" ? "" : "none";
+    host.style.display = shiftView === "day" ? "" : "none";
+    ["day", "table"].forEach(v => document.getElementById("shiftTab_" + v).setAttribute("aria-pressed", v === shiftView));
+    if (shiftView !== "day") return;
+
+    const rows = workRows();
+    const strip = DAY_SHORT.map((n, i) => {
+      const filled = rows.filter(r => { const c = cellAt(r.id, i); return c && c.name; }).length;
+      const st = filled === 0 ? "" : (filled === rows.length ? "full" : "part");
+      return `<button type="button" class="sd-day" aria-pressed="${i === shiftDay}" onclick="shiftPickDay(${i})"><span>${n}</span><b>${Number(addDaysISO(activeWeekKey, i).slice(8))}</b><i class="${st}"></i></button>`;
+    }).join("");
+    const secHtml = shiftState.sections.map(s => `<div class="sd-sec"><h3>${isOffSec(s) ? "İzinli" : escHtml(cap(s.title))}</h3>${s.rows.map(r => {
+      const c = cellAt(r.id, shiftDay), parts = String(r.label).split("/").map(x => x.trim());
+      const pt = c && shiftState.ptEnabled && (c.pt === true || (c.pt !== false && isNamePartTime(c.name || "")));
+      return `<button type="button" class="sd-row${c && c.name ? " on" : ""}" data-row="${escHtml(r.id)}" onclick="shiftOpenCellModal(this.dataset.row, ${shiftDay})">
+        <span class="sd-role">${isOffSec(s) ? "" : escHtml(cap(parts[0]))}${parts[1] ? `<small>${escHtml(parts[1])}</small>` : ""}</span>
+        <span class="sd-name">${c && c.name ? escHtml(cap(c.name)) : (isOffSec(s) ? "İzinli ekle" : "Kişi seç")}${c && c.note ? `<small>${escHtml(cap(c.note))}</small>` : ""}${pt ? "<em>Part-time</em>" : ""}</span></button>`;
+    }).join("")}</div>`).join("");
+    const use = dayUse(shiftDay), free = staffShorts().filter(n => !use[n]);
+    host.innerHTML = `<div class="sd-days">${strip}</div>${secHtml}` +
+      (free.length ? `<p class="sd-free"><b>Bugün yazılmayan:</b> ${escHtml(free.map(cap).join(", "))}</p>` : "");
+  }
+  window.shiftPickDay = i => { shiftDay = i; renderShiftDay(); };
+  window.shiftSetView = v => { shiftView = v; renderShiftPanel(); };
+  window.shiftToggleTools = () => {
+    const el = document.getElementById("shiftTools"), open = el.hidden;
+    el.hidden = !open; document.getElementById("shiftToolsBtn").setAttribute("aria-expanded", open);
+  };
+
+  /* Kişi seçme penceresi: isme dokununca kaydeder ve sıradaki boş yere geçer */
   window.shiftOpenCellModal = function(rowId, dayIdx) {
     ensureShiftInit();
-    editingCell = { rowId, dayIdx };
-    const weekObj = getWeekObj(activeWeekKey);
-    const cell = weekObj.cells[`${rowId}_${dayIdx}`] || {};
-
-    let rowLabel = "";
-    shiftState.sections.forEach(s => s.rows.forEach(r => { if (r.id === rowId) rowLabel = `${s.title} · ${r.label}`; }));
-    const dateISO = addDaysISO(activeWeekKey, dayIdx);
-
-    document.getElementById("shiftCellModalTitle").textContent = `${DAY_NAMES[dayIdx]} (${fmtTRDate(dateISO)})`;
-    document.getElementById("shiftCellModalSub").textContent = rowLabel;
-
-    const sel = document.getElementById("shiftCellStaffSelect");
-    const staffNames = getStaffNames();
-    sel.innerHTML = `<option value="">— Seç veya aşağıya yaz —</option>` +
-      staffNames.map(n => {
-        const sn = shortUpper(n);
-        return `<option value="${escAttr(sn)}">${escHtml(sn)}</option>`;
-      }).join("");
-    sel.value = cell.name && staffNames.some(n => shortUpper(n) === cell.name) ? cell.name : "";
-
-    document.getElementById("shiftCellNameInput").value = cell.name || "";
-    document.getElementById("shiftCellNoteInput").value = cell.note || "";
-    document.getElementById("shiftCellPtCheck").checked = (cell.pt === true) || (cell.pt !== false && isNamePartTime(cell.name || ""));
-
-    document.getElementById("shiftCellModal").style.display = "flex";
-    setTimeout(() => document.getElementById("shiftCellNameInput").focus(), 40);
+    sheetCell = { rowId, dayIdx };
+    const c = cellAt(rowId, dayIdx) || {}, sec = shiftState.sections.find(s => s.rows.some(r => r.id === rowId)), row = sec.rows.find(r => r.id === rowId);
+    const use = dayUse(dayIdx, rowId), cur = (c.name || "").trim().toLocaleUpperCase("tr-TR");
+    const names = Array.from(new Set(staffShorts().concat(cur ? [cur] : [])));
+    names.sort((a, b) => (use[a] ? 1 : 0) - (use[b] ? 1 : 0));
+    document.getElementById("shiftSheetTitle").textContent = `${cap(DAY_NAMES[dayIdx])}, ${isOffSec(sec) ? "İzinli" : cap(sec.title)}`;
+    document.getElementById("shiftSheetSub").textContent = isOffSec(sec) ? "" : cap(row.label);
+    document.getElementById("shiftSheetNames").innerHTML = names.length ? names.map(n =>
+      `<button type="button" class="sd-chip" aria-pressed="${n === cur}" data-n="${escHtml(n)}" onclick="shiftAssign(this.dataset.n)">${escHtml(cap(n))}${use[n] ? `<small>${escHtml(use[n])}</small>` : ""}</button>`).join("")
+      : '<p class="sd-free">Personel panelinden ekip ekleyince isimler burada çıkar.</p>';
+    document.getElementById("shiftSheetOther").value = "";
+    document.getElementById("shiftSheetNote").value = c.note || "";
+    document.getElementById("shiftSheetPt").checked = c.pt === true || (c.pt !== false && isNamePartTime(c.name || ""));
+    document.getElementById("shiftSheetClear").hidden = !(c.name || c.note);
+    document.getElementById("shiftSheetMore").hidden = !c.name;
+    document.getElementById("shiftSheet").hidden = false;
   };
-
-  window.shiftOnSelectStaff = function(shortName) {
-    if (!shortName) return;
-    document.getElementById("shiftCellNameInput").value = shortName;
-    document.getElementById("shiftCellPtCheck").checked = isNamePartTime(shortName);
+  window.shiftCloseCellModal = function() { document.getElementById("shiftSheet").hidden = true; sheetCell = null; };
+  window.shiftAssign = function(name) {
+    if (!sheetCell) return;
+    const n = String(name || "").trim().toLocaleUpperCase("tr-TR");
+    if (!n) { if (typeof showToast === "function") showToast("İsim yaz veya listeden seç."); return; }
+    const { rowId, dayIdx } = sheetCell, old = cellAt(rowId, dayIdx), where = dayUse(dayIdx, rowId)[n];
+    getWeekObj(activeWeekKey).cells[`${rowId}_${dayIdx}`] = { name: n, note: (old && old.name === n && old.note) || "", pt: isNamePartTime(n) };
+    saveShiftState();
+    if (where && typeof showToast === "function") showToast(`${cap(n)} bu gün "${where}" bölümünde de yazılı.`);
+    const all = shiftState.sections.filter(s => !isOffSec(s)).flatMap(s => s.rows), at = all.findIndex(r => r.id === rowId);
+    const next = old && old.name ? null : all.slice(at + 1).find(r => { const c = cellAt(r.id, dayIdx); return !(c && c.name); });
+    renderShiftPanel();
+    if (next && at >= 0) shiftOpenCellModal(next.id, dayIdx); else shiftCloseCellModal();
   };
-
-  window.shiftCloseCellModal = function() {
-    document.getElementById("shiftCellModal").style.display = "none";
-    editingCell = null;
-  };
-
   window.shiftSaveCell = function() {
-    if (!editingCell) return;
-    ensureShiftInit();
-    const weekObj = getWeekObj(activeWeekKey);
-    const key = `${editingCell.rowId}_${editingCell.dayIdx}`;
-    const name = (document.getElementById("shiftCellNameInput").value || "").trim().toLocaleUpperCase("tr-TR");
-    const note = (document.getElementById("shiftCellNoteInput").value || "").trim().toLocaleUpperCase("tr-TR");
-    const pt = document.getElementById("shiftCellPtCheck").checked;
-    if (!name && !note) {
-      delete weekObj.cells[key];
-    } else {
-      weekObj.cells[key] = { name, note, pt };
+    if (!sheetCell) return;
+    const { rowId, dayIdx } = sheetCell, c = cellAt(rowId, dayIdx);
+    if (c) {
+      c.note = document.getElementById("shiftSheetNote").value.trim().toLocaleUpperCase("tr-TR");
+      c.pt = document.getElementById("shiftSheetPt").checked;
+      saveShiftState();
     }
-    saveShiftState();
-    shiftCloseCellModal();
-    renderShiftPanel();
+    shiftCloseCellModal(); renderShiftPanel();
+  };
+  window.shiftClearCell = function() {
+    if (!sheetCell) return;
+    delete getWeekObj(activeWeekKey).cells[`${sheetCell.rowId}_${sheetCell.dayIdx}`];
+    saveShiftState(); shiftCloseCellModal(); renderShiftPanel();
   };
 
-  window.shiftClearCell = function() {
-    if (!editingCell) return;
-    ensureShiftInit();
-    delete getWeekObj(activeWeekKey).cells[`${editingCell.rowId}_${editingCell.dayIdx}`];
-    saveShiftState();
-    shiftCloseCellModal();
-    renderShiftPanel();
+  /* Cihazlar arası senkron için */
+  window.ygtShiftGet = function() { ensureShiftInit(); return shiftState; };
+  window.ygtShiftSet = function(v) {
+    shiftState = v; saveShiftLocal();
+    const p = document.getElementById("shiftPanel");
+    if (p && p.style.display !== "none" && document.getElementById("shiftSheet").hidden) renderShiftPanel();
   };
 
   function tryLockLandscape() {
@@ -19906,8 +20039,17 @@ renderActionReport();
   }
 
   function saveStore() {
-    try { localStorage.setItem(CASH_KEY, JSON.stringify(cashStore)); } catch (e) {}
+    try { localStorage.setItem(CASH_KEY, JSON.stringify(cashStore)); }
+    catch (e) { if (typeof showToast === "function") showToast("Bu cihazın depolama alanı dolu, kasa kaydedilemedi."); return; }
+    if (typeof window.ygtPushMgrState === "function") window.ygtPushMgrState();
   }
+  window.ygtCashGet = function() { if (!cashStore) cashStore = loadStore(); return cashStore; };
+  window.ygtCashSet = function(v) {
+    cashStore = v;
+    try { localStorage.setItem(CASH_KEY, JSON.stringify(v)); } catch (e) {}
+    const p = document.getElementById("cashClosePanel");
+    if (p && p.style.display !== "none" && !(document.activeElement && p.contains(document.activeElement) && document.activeElement.tagName === "INPUT")) renderCashPanel();
+  };
 
   function getDayData(dateStr) {
     if (!cashStore[dateStr] || typeof cashStore[dateStr] !== "object") return {};
@@ -24347,6 +24489,57 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
     navigator.serviceWorker.register("sw.js").catch(function () {});
   }
 
+  /* Açılışta oturumu geri yükler. Bağlantı sorununda kullanıcıyı çıkarmaz, yeniden dener. */
+  var bootRun = 0, bootRetry = null;
+  function bootLimit(p, ms) {
+    return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error("zaman aşımı")); }, ms); })]);
+  }
+  function bootSession() {
+    var run = ++bootRun;
+    if (bootRetry) { clearTimeout(bootRetry); bootRetry = null; }
+    bootMessage("");
+    var current = function () { return run === bootRun && !currentProfile; };
+    bootLimit(sb.auth.getSession(), 14000).then(function (res) {
+      if (!current()) return;
+      if (res && res.error) {
+        var st = Number(res.error.status || 0);
+        if (res.error.name === "AuthRetryableFetchError" || st === 0 || st >= 500) throw res.error;
+        showLanding(); return;
+      }
+      var sess = res && res.data && res.data.session;
+      if (!sess || !sess.user) { showLanding(); return; }
+      return bootLimit(sb.from("profiles").select("*").eq("id", sess.user.id).maybeSingle(), 14000).then(function (pr) {
+        if (!current()) return;
+        if (pr && pr.error) throw pr.error;
+        if (pr && pr.data) enterByProfile(pr.data); else showLanding();
+      });
+    }).catch(function (e) {
+      if (!current()) return;
+      console.error("[giriş]", e);
+      bootMessage((e && e.message) || "bağlantı hatası");
+      bootRetry = setTimeout(bootSession, 6000);
+    });
+  }
+  function bootMessage(err) {
+    var box = document.getElementById("ygtBootMsg");
+    if (!err) { if (box) box.hidden = true; return; }
+    var sp = document.getElementById("ygtSplashOverlay");
+    if (!sp) return;
+    if (!box) {
+      box = document.createElement("div"); box.id = "ygtBootMsg"; box.setAttribute("role", "status");
+      box.innerHTML = '<strong>Sunucuya bağlanılamadı</strong><span></span><div><button type="button" data-a="retry">Tekrar dene</button><button type="button" data-a="login">Yeniden giriş yap</button></div>';
+      box.addEventListener("click", function (ev) {
+        var a = ev.target.getAttribute("data-a");
+        if (a === "retry") bootSession();
+        if (a === "login") { bootRun++; if (bootRetry) clearTimeout(bootRetry); ygtClearSbAuthStorage(); location.reload(); }
+      });
+      sp.appendChild(box);
+    }
+    box.querySelector("span").textContent = "Birazdan yeniden denenecek. (" + String(err).slice(0, 80) + ")";
+    box.hidden = false;
+  }
+  window.addEventListener("online", function () { if (bootRetry) bootSession(); });
+
   document.addEventListener("DOMContentLoaded", function () {
     hydrateGateLogos();
     updateInstallButtons();
@@ -24361,14 +24554,15 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
     if (bd) bd.addEventListener("click", function (ev) { if (ev.target === bd) ygtCloseLogin(); });
 
     if (sb) {
-      sb.auth.getSession().then(function (sres) {
-        var sess = sres && sres.data && sres.data.session;
-        if (!sess || !sess.user) { showLanding(); return; }
-        sb.from("profiles").select("*").eq("id", sess.user.id).single().then(function (pr) {
-          if (pr && pr.data) enterByProfile(pr.data);
-          else showLanding();
-        }).catch(function () { showLanding(); });
-      }).catch(function () { showLanding(); });
+      bootSession();
+      sb.auth.onAuthStateChange(function (event) {
+        if (event !== "SIGNED_OUT" || !currentProfile) return;
+        setTimeout(function () {
+          if (!currentProfile) return;
+          window.ygtLockApp();
+          if (typeof showToast === "function") showToast("Oturumun kapandı. Lütfen yeniden giriş yap.");
+        }, 0);
+      });
     } else {
       showLanding();
     }
@@ -24376,10 +24570,8 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
     var splashStart = Date.now();
     var splashTimer = setInterval(function () {
       var settled = document.body.classList.contains("ygt-logged-in") || document.body.classList.contains("ygt-gate-locked");
-      var waited = Date.now() - splashStart;
-      if (waited < 1400 || (!settled && waited < 12000)) return;
+      if (!settled || Date.now() - splashStart < 1400) return;
       clearInterval(splashTimer);
-      if (!settled) showLanding();
       var sp = document.getElementById("ygtSplashOverlay");
       if (sp) sp.classList.add("ygt-splash-hide");
       setTimeout(function () { if (sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 500);
@@ -24441,7 +24633,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.64 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.70 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -24547,7 +24739,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v9.64";
+  var YGT_VER = "v9.70";
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
@@ -24734,7 +24926,6 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
       client.from("break_logs").select("id,status").eq("entry_date", today),
       client.from("checklist_entries").select("id,done").eq("entry_date", today)
     ]).then(function (res) {
-      if (elDmg && res[0] && !res[0].error) elDmg.textContent = String((res[0].data || []).length);
       if (elDrk && res[1] && !res[1].error) elDrk.textContent = String((res[1].data || []).length);
       if (elBrk && res[2] && !res[2].error) {
         var active = (res[2].data || []).filter(function (x) { return x.status === "started" || x.status === "active"; });
@@ -26209,13 +26400,17 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
     if (typeof showNotifToast === "function") showNotifToast(title + (body ? " — " + body : ""));
     if (typeof playNotifChime === "function") playNotifChime();
     if (type === "break_end" && !window.ygtPushReady) window.ygtSendLocalOsNotif(title, body, "ygt_break_end");
+    var tell = type === "task" || type === "shift" || type === "training";
+    var say = function (m) { setTimeout(function () { if (typeof showToast === "function") showToast(m); }, 1600); };
     return callPush({ type: type, title: title, body: body, who: who || "" }).then(function (d) {
+      if (tell) say(d.sent ? ("Bildirim " + d.people + " kişiye gitti.") : d.error ? ("Bildirim gönderilemedi: " + d.error) : "Bildirim gitmedi: bu kişilerin telefonunda bildirim açık değil.");
       if (type === "test" && typeof showToast === "function") {
         showToast(d.sent ? "Deneme bildirimi gönderildi." : ("Bildirim gönderilemedi: " + (d.error || "bu cihaz kayıtlı değil")));
       }
       return d;
     }).catch(function (e) {
       console.error("[bildirim gönderimi]", e);
+      if (tell) say("Bildirim gönderilemedi: " + ((e && e.message) || "Hata"));
       if (type === "test" && typeof showToast === "function") showToast("Bildirim gönderilemedi: " + ((e && e.message) || "Hata"));
     });
   };
@@ -26408,6 +26603,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
   window.ygtPublishMgrChecklistDay = function () {
     var sb = getSb();
     if (!sb) { if (typeof showToast === "function") showToast("Sunucu bağlantısı hazır değil."); return; }
+    if (!window.currentProfile) { if (typeof showToast === "function") showToast("Oturum açık değil. Çıkış yapıp yeniden giriş yap."); return; }
     if (typeof ensureChecklistDate === "function") ensureChecklistDate();
     if (typeof getActiveChecklistTasks !== "function") return;
     var info = getActiveChecklistTasks();
@@ -26843,9 +27039,14 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
     staffList:       { key: KEYS.staff,      get: function () { return staffList; },       set: function (v) { staffList = v; },       arr: true },
     timesheets:      { key: KEYS.timesheets, get: function () { return timesheets; },      set: function (v) { timesheets = v; } },
     staffSales:      { key: KEYS.staffSales, get: function () { return staffSales; },      set: function (v) { staffSales = v; } },
-    checklistsData:  { key: KEYS.checklists, get: function () { return checklistsData; },  set: function (v) { checklistsData = v; } }
+    checklistsData:  { key: KEYS.checklists, get: function () { return checklistsData; },  set: function (v) { checklistsData = v; } },
+    shiftPlan:       { key: "ygt_ops_shifts_v1",     get: function () { return window.ygtShiftGet(); }, set: function (v) { window.ygtShiftSet(v); } },
+    cashDays:        { key: "ygt_ops_cash_close_v1", get: function () { return window.ygtCashGet(); },  set: function (v) { window.ygtCashSet(v); } },
+    microsLog:       { key: "ygt_micros_v1",         get: function () { return window.ygtMxGet(); },    set: function (v) { window.ygtMxSet(v); } }
   };
   var NAMES = Object.keys(SECTIONS);
+  // Eskiden yalnızca cihazda duran bölümler: ilk senkronda bu cihazdaki kayıtlar silinmez, buluttakiyle birleşir
+  var LOCAL_FIRST = { shiftPlan: true, cashDays: true, microsLog: true };
   function validFor(name, v) { return SECTIONS[name].arr ? Array.isArray(v) : (!!v && typeof v === "object" && !Array.isArray(v)); }
   function collect() { var o = {}; NAMES.forEach(function (n) { o[n] = clone(SECTIONS[n].get()); }); return o; }
 
@@ -26937,7 +27138,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
   var idbKeys = function () { return idb("readonly", function (s) { return s.getAllKeys(); }); };
 
   /* ---------- 4. Yedek ---------- */
-  var EXTRA_KEYS = ["ygt_ops_shifts_v1", "ygt_shift_shared_weeks_v1", "ygt_ops_cash_close_v1", "ygt_standards_local_v1",
+  var EXTRA_KEYS = ["ygt_ops_shifts_v1", "ygt_shift_shared_weeks_v1", "ygt_ops_cash_close_v1", "ygt_micros_v1", "ygt_standards_local_v1",
     "ygt_store_name_v1", "ygt_approved_drks_v934", "ygt_incoming_damages_v1", "ygt_audit_log_v1", "ygt_repair_log_v1"];
   function buildBackup() {
     var s = collect(), extra = {};
@@ -27132,7 +27333,8 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
         var r = has ? remote.data[n] : undefined;
         if (has) known[n] = r;
         if (!has || force) merged[n] = local[n];
-        else if (!base) merged[n] = r;                       // cihazın ilk senkronu: bulut esas
+        else if (!base) merged[n] = LOCAL_FIRST[n] ? pick(undefined, r, local[n]) : r;                       // cihazın ilk senkronu: bulut esas
+        else if (base.data[n] === undefined) merged[n] = pick(undefined, r, local[n]);  // bölüm bu cihazda ilk kez senkronlanıyor: bulut öncelikli birleşir
         else merged[n] = pick(base.data[n], local[n], r);
         if (merged[n] === undefined) merged[n] = local[n];
       });
@@ -27182,6 +27384,7 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
     return running;
   }
   window.ygtFetchMgrState = sync;
+  window.ygtMgrSyncBusy = function () { return !!(running || saveTimer || failed); };
   window.ygtPushMgrState = function () {
     if (!isMgr()) return;
     if (saveTimer) clearTimeout(saveTimer);
@@ -27216,6 +27419,222 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
   setInterval(function () { if (document.visibilityState === "visible") sync(); }, 60000);
 })();
 </script>
+
+<script id="ygtMicrosScript">
+/* v9.70: Personel içeceği ve zayii tek listede toplanır, Micros'a girildikçe işaretlenir. */
+(function () {
+  var KEY = "ygt_micros_v1", BACK_DAYS = 14;
+  var day = null, rows = [], loaded = false, seq = 0, timer = null, openKey = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var toast = function (m) { if (typeof showToast === "function") showToast(m); };
+  var h = function (s) { return String(s === undefined || s === null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var num = function (n) { return Number(n).toLocaleString("tr-TR", { maximumFractionDigits: 3 }); };
+  var parse = function (v) { var n = parseFloat(String(v).trim().replace(",", ".")); return isFinite(n) && n > 0 ? Math.round(n * 1000) / 1000 : 0; };
+  var iso = function (d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  function today() { var d = new Date(); if (d.getHours() < 5) d.setDate(d.getDate() - 1); return iso(d); }
+  function add(s, n) { var d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return iso(d); }
+  function label(s) {
+    var t = new Date(s + "T12:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
+    return s === today() ? "Bugün, " + t : s === add(today(), -1) ? "Dün, " + t : t;
+  }
+
+  /* Girilenler: { start, days: { "2026-12-27": { anahtar: girilenMiktar } } } */
+  var state = null;
+  function st() {
+    if (!state) {
+      try { state = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+      if (!state || typeof state !== "object" || !state.days) state = { start: today(), days: {} };
+      if (!state.start) state.start = today();
+    }
+    return state;
+  }
+  function save(push) {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { toast("Bu cihazın depolama alanı dolu, işaret kaydedilemedi."); return; }
+    if (push && window.ygtPushMgrState) window.ygtPushMgrState();
+  }
+  window.ygtMxGet = st;
+  window.ygtMxSet = function (v) { state = v && v.days ? v : { start: today(), days: {} }; save(false); draw(); };
+
+  var unit = function (u) { u = String(u || "adet").trim().toLocaleLowerCase("tr-TR"); return u === "l" || u === "litre" ? "lt" : u === "gram" ? "gr" : u || "adet"; };
+  var clean = function (s) { return String(s || "").replace(/\s+/g, " ").trim(); };
+  function group(d) {
+    var m = {};
+    rows.forEach(function (r) {
+      if (r.day !== d) return;
+      var k = [r.kind, clean(r.name).toLocaleUpperCase("tr-TR"), r.kind === "h" ? clean(r.reason).toLocaleUpperCase("tr-TR") : "", r.unit].join("|");
+      var g = m[k] || (m[k] = { key: k, kind: r.kind, name: clean(r.name), reason: r.reason, unit: r.unit, qty: 0, rows: [] });
+      g.qty = Math.round((g.qty + r.qty) * 1000) / 1000; g.rows.push(r);
+    });
+    var done = st().days[d] || {};
+    return Object.keys(m).map(function (k) {
+      var g = m[k], was = done[k];
+      g.done = was !== undefined && Math.abs(was - g.qty) < 0.0005; g.was = was; return g;
+    }).sort(function (a, b) { return a.name.localeCompare(b.name, "tr") || String(a.reason).localeCompare(String(b.reason), "tr"); });
+  }
+
+  /* ---------- Veri ---------- */
+  function load() {
+    var sb = window.ygtGetSb && window.ygtGetSb();
+    if (!sb || !window.currentProfile || window.currentProfile.role !== "mudur") return Promise.resolve();
+    var my = ++seq, from = [st().start, add(today(), -BACK_DAYS), day || today()];
+    var low = from[0] > from[1] ? from[0] : from[1]; if (from[2] < low) low = from[2];
+    return Promise.all([
+      sb.from("damage_logs").select("id,entry_date,name,unit,qty,reason,note,reported_by,photo_url,created_at").gte("entry_date", low).order("created_at", { ascending: false }).limit(1000),
+      sb.from("staff_drinks").select("id,entry_date,name,qty,note,staff_name,created_at").gte("entry_date", low).order("created_at", { ascending: false }).limit(1000)
+    ]).then(function (r) {
+      if (my !== seq) return;
+      if (r[0].error || r[1].error) throw (r[0].error || r[1].error);
+      rows = (r[0].data || []).map(function (x) {
+        return { t: "damage_logs", kind: "h", id: x.id, day: String(x.entry_date).slice(0, 10), name: x.name || "Ürün", unit: unit(x.unit), qty: Number(x.qty) || 0, reason: x.reason || "Diğer", note: x.note || "", who: x.reported_by || "Personel", photo: x.photo_url, at: x.created_at };
+      }).concat((r[1].data || []).map(function (x) {
+        return { t: "staff_drinks", kind: "i", id: x.id, day: String(x.entry_date).slice(0, 10), name: x.name || "İçecek", unit: "adet", qty: Number(x.qty) || 1, reason: "", note: x.note || "", who: x.staff_name || "Personel", photo: null, at: x.created_at };
+      }));
+      loaded = true; error(""); draw();
+    }).catch(function (e) {
+      if (my !== seq) return;
+      console.error("[micros]", e); error((e && e.message) || "Bağlantı hatası"); draw();
+    });
+  }
+  function error(m) {
+    var el = $("mxErr"); if (!el) return;
+    el.hidden = !m;
+    el.innerHTML = m ? '<strong>Liste alınamadı, eksik olabilir.</strong> ' + h(m) + ' <button type="button" class="btn btn-secondary btn-sm" onclick="ygtMx.load()">Tekrar dene</button>' : "";
+  }
+  function pending() {
+    var out = [], s = st().start;
+    for (var i = 0; i <= BACK_DAYS; i++) {
+      var d = add(today(), -i); if (d < s) break;
+      var n = group(d).filter(function (g) { return !g.done; }).length;
+      if (n) out.push([d, n]);
+    }
+    return out;
+  }
+
+  /* ---------- Çizim ---------- */
+  function people(g) {
+    var m = {}; g.rows.forEach(function (r) { m[r.who] = Math.round(((m[r.who] || 0) + r.qty) * 1000) / 1000; });
+    return Object.keys(m).map(function (k) { return k + " " + num(m[k]); }).join(", ");
+  }
+  function draw() {
+    var kpi = $("ygtKpiDmg"), p = loaded ? pending() : [];
+    if (kpi && loaded) kpi.textContent = String(p.reduce(function (a, x) { return a + x[1]; }, 0));
+    if (!$("mxList") || !day) return;
+    var g = group(day), done = g.filter(function (x) { return x.done; }).length;
+    $("mxDay").textContent = label(day);
+    $("mxNext").disabled = day >= today();
+    $("mxProg").textContent = !loaded ? "Yükleniyor..." : !g.length ? "Kayıt yok" : done === g.length ? "Hepsi Micros'a girildi" : "Micros'a girilen: " + done + " / " + g.length;
+    $("mxBar").style.width = (g.length ? Math.round(done / g.length * 100) : 0) + "%";
+    var back = p.filter(function (x) { return x[0] !== day; });
+    $("mxBack").innerHTML = back.length ? "<span>Girilmemiş kayıt var:</span>" + back.map(function (x) { return '<button type="button" onclick="ygtMx.go(\'' + x[0] + '\')">' + h(label(x[0])) + " (" + x[1] + ")</button>"; }).join("") : "";
+    if (!loaded) { $("mxList").innerHTML = ""; return; }
+    var sec = function (kind, title) {
+      var a = g.filter(function (x) { return x.kind === kind; });
+      if (!a.length) return "";
+      return '<h3 class="mx-h">' + title + '</h3><div class="card mx-card">' + a.map(function (x) {
+        var diff = x.was !== undefined && !x.done ? Math.round((x.qty - x.was) * 1000) / 1000 : 0;
+        var note = diff > 0 ? num(diff) + " yeni kayıt, önce " + num(x.was) + " girilmişti" : diff < 0 ? "Miktar azaldı, önce " + num(x.was) + " girilmişti" : "";
+        return '<div class="mx-row' + (x.done ? " done" : "") + '"><label class="mx-box"><input type="checkbox" data-k="' + h(x.key) + '" ' + (x.done ? "checked " : "") + 'onchange="ygtMx.mark(this.dataset.k,this.checked)" aria-label="' + h(x.name) + ' Micros\'a girildi"></label>' +
+          '<button type="button" class="mx-main" data-k="' + h(x.key) + '" onclick="ygtMx.open(this.dataset.k)"><span class="mx-t"><b>' + h(x.name) + "</b><small>" + (x.kind === "h" ? h(x.reason) + ": " : "") + h(people(x)) + "</small>" + (note ? '<em>' + h(note) + "</em>" : "") + '</span><span class="mx-q">' + num(x.qty) + " " + h(x.unit) + "</span></button></div>";
+      }).join("") + "</div>";
+    };
+    $("mxList").innerHTML = sec("i", "Personel içecek") + sec("h", "Hasar, kırık ve SKT") ||
+      '<div class="card"><div class="empty-state">Bu güne ait içecek veya zayii kaydı yok. Personel kaydettikçe burada görünür.</div></div>';
+    if (openKey && !$("mxSheet").hidden) detail();
+  }
+  function detail() {
+    var g = group(day).find(function (x) { return x.key === openKey; });
+    if (!g) { close(); return; }
+    if ($("mxSheet").contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
+    $("mxSheetTitle").textContent = g.name;
+    $("mxSheetSub").textContent = (g.kind === "h" ? g.reason + ", " : "Personel içecek, ") + "toplam " + num(g.qty) + " " + g.unit;
+    $("mxSheetBody").innerHTML = g.rows.map(function (r) {
+      var t = r.at ? new Date(r.at) : null, tm = t && !isNaN(t) ? String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0") : "";
+      var ph = window.parsePhotoUrls ? window.parsePhotoUrls(r.photo) : [];
+      return '<div class="mx-ent"><div><b>' + h(r.who) + "</b><small>" + h([tm, r.note].filter(Boolean).join(", ")) + "</small></div>" +
+        '<div class="sd-line"><input type="text" inputmode="decimal" class="input-field" value="' + num(r.qty) + '" id="mxq_' + h(r.id) + '" aria-label="Miktar (' + h(r.unit) + ')"><button type="button" class="btn btn-secondary" data-id="' + h(r.id) + '" onclick="ygtMx.setQty(this.dataset.id)">Düzelt</button><button type="button" class="btn btn-danger" data-id="' + h(r.id) + '" onclick="ygtMx.del(this.dataset.id)">Sil</button></div>' +
+        (ph.length ? '<div class="mx-ph">' + ph.map(function (u) { return '<img src="' + h(u) + '" alt="Kanıt fotoğrafı" loading="lazy" onclick="ygtShowPhoto(this.src)">'; }).join("") + "</div>" : "") + "</div>";
+    }).join("");
+  }
+  function close() { openKey = null; $("mxSheet").hidden = true; }
+
+  function change(id, fn, okMsg) {
+    var r = rows.find(function (x) { return String(x.id) === String(id); });
+    if (!r) return;
+    var sb = window.ygtGetSb();
+    fn(sb.from(r.t), r).eq("id", r.id).select("id").then(function (res) {
+      if (res.error) throw res.error;
+      if (!res.data || !res.data.length) throw new Error("kayıt bulunamadı veya yetki yok");
+      if (document.activeElement) document.activeElement.blur();
+      toast(okMsg); return load();
+    }).catch(function (e) { toast("Kaydedilemedi: " + ((e && e.message) || "bağlantı hatası")); });
+  }
+
+  var picked = null;
+  window.ygtMx = {
+    load: load,
+    enter: function () { day = today(); $("mxView").style.display = ""; $("mxOld").style.display = "none"; draw(); load(); if (timer) clearInterval(timer); timer = setInterval(function () { if ($("damagePanel").style.display === "none") { clearInterval(timer); timer = null; return; } if (document.visibilityState === "visible") load(); }, 20000); },
+    step: function (n) { var d = add(day, n); if (d > today()) return; day = d; draw(); load(); },
+    go: function (d) { day = d; draw(); load(); },
+    mark: function (k, on) {
+      var g = group(day).find(function (x) { return x.key === k; }); if (!g) return;
+      var s = st(), d = s.days[day] || (s.days[day] = {});
+      if (on) d[k] = g.qty; else delete d[k];
+      var old = add(today(), -90); Object.keys(s.days).forEach(function (x) { if (x < old) delete s.days[x]; });
+      save(true); draw();
+    },
+    open: function (k) { openKey = k; $("mxSheet").hidden = false; detail(); },
+    close: close,
+    setQty: function (id) {
+      var v = parse($("mxq_" + id).value); if (!v) { toast("Geçerli bir miktar yaz."); return; }
+      change(id, function (q) { return q.update({ qty: v }); }, "Miktar düzeltildi.");
+    },
+    del: function (id) { requireConfirm("mx_del_" + id, "Kaydı silmek için tekrar dokun", function () { change(id, function (q) { return q.delete(); }, "Kayıt silindi."); }); },
+    old: function (on) { $("mxView").style.display = on ? "none" : ""; $("mxOld").style.display = on ? "" : "none"; },
+    copy: function () {
+      var g = group(day); if (!g.length) { toast("Bu gün için kayıt yok."); return; }
+      var part = function (k, t) { var a = g.filter(function (x) { return x.kind === k; }); return a.length ? t + "\n" + a.map(function (x) { return "- " + x.name + (x.kind === "h" ? " (" + x.reason + ")" : "") + ": " + num(x.qty) + " " + x.unit; }).join("\n") : ""; };
+      var text = [label(day), part("i", "Personel içecek"), part("h", "Hasar, kırık ve SKT")].filter(Boolean).join("\n\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast("Liste kopyalandı."); }, function () { toast("Kopyalanamadı."); });
+      else toast("Bu tarayıcı kopyalamayı desteklemiyor.");
+    },
+    openAdd: function () {
+      openKey = null; picked = null;
+      $("mxSheetTitle").textContent = "Ürün ekle"; $("mxSheetSub").textContent = label(day);
+      $("mxSheetBody").innerHTML = '<label class="form-label" for="mxS">Ürün</label><input type="text" id="mxS" class="input-field" placeholder="Ürün ara" autocomplete="off" oninput="ygtMx.find(this.value)"><div id="mxR" class="mx-res"></div>' +
+        '<div class="sd-two"><div><label class="form-label" for="mxA">Miktar</label><input type="text" inputmode="decimal" id="mxA" class="input-field" value="1"></div><div><label class="form-label" for="mxU">Birim</label><select id="mxU" class="input-field"><option>adet</option><option>gr</option><option>kg</option><option>lt</option></select></div></div>' +
+        '<label class="form-label" for="mxN">Neden</label><select id="mxN" class="input-field"><option>Kırık</option><option>Hasarlı</option><option>Dökülme / Fire</option><option>SKT</option><option>Diğer</option></select>' +
+        '<button type="button" class="btn btn-primary" id="mxSave" style="width:100%;margin-top:14px;" onclick="ygtMx.saveAdd()">Listeye ekle</button>';
+      $("mxSheet").hidden = false; setTimeout(function () { $("mxS").focus(); }, 50);
+    },
+    find: function (q) {
+      picked = null;
+      var list = String(q).trim().length < 2 ? [] : products.filter(function (p) { return matchesSearch(q, p.name, p.group); }).slice(0, 8);
+      $("mxR").innerHTML = list.map(function (p) { return '<button type="button" data-id="' + h(p.id) + '" onclick="ygtMx.pick(this.dataset.id)">' + h(p.name) + "<small>" + h(p.group) + "</small></button>"; }).join("");
+    },
+    pick: function (id) {
+      picked = products.find(function (p) { return String(p.id) === String(id); }); if (!picked) return;
+      $("mxS").value = picked.name; $("mxR").innerHTML = "";
+      var u = unit(typeof getProductCountUnit === "function" ? getProductCountUnit(picked) : "adet"); $("mxU").value = ["adet", "gr", "kg", "lt"].indexOf(u) >= 0 ? u : "adet";
+    },
+    saveAdd: function () {
+      if (!picked) { toast("Listeden bir ürün seç."); return; }
+      var v = parse($("mxA").value); if (!v) { toast("Geçerli bir miktar yaz."); return; }
+      var btn = $("mxSave"); btn.disabled = true;
+      var me = window.currentProfile || {};
+      window.ygtGetSb().from("damage_logs").insert({
+        id: "dmg_mgr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), entry_date: day, prod_id: Number(picked.id) || 0, name: picked.name, unit: $("mxU").value, qty: v,
+        reason: $("mxN").value, note: "", reported_by: me.full_name || "Müdür", photo_url: null, approved: true, created_by: me.id || null
+      }).then(function (r) { if (r.error) throw r.error; toast("Listeye eklendi."); close(); return load(); })
+        .catch(function (e) { toast("Eklenemedi: " + ((e && e.message) || "bağlantı hatası")); }).then(function () { btn.disabled = false; });
+    }
+  };
+  var openPanel0 = window.openPanel;
+  window.openPanel = function (n) { var r = openPanel0.apply(this, arguments); if (n === "damage") window.ygtMx.enter(); return r; };
+  var kpis0 = window.ygtRefreshMgrKpis;
+  window.ygtRefreshMgrKpis = function () { var r = kpis0 && kpis0.apply(this, arguments); load(); return r; };
+})();
+</script>
+
 
 <div id="ygtRecipesModal" style="display:none;position:fixed;inset:0;z-index:9640;background:var(--bg,#f6f7f9);color:var(--text,#0f172a);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 40px;box-sizing:border-box;">
   <div style="width:100%;max-width:860px;margin:0 auto;">
@@ -28657,15 +29076,38 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
   var reloading = false;
   var ETAG_KEY = "ygt_live_etag_v1";
 
+  var LAST_KEY = "ygt_last_auto_reload";
+  var wanted = null;
+
+  // Yeni sürümü yalnızca güvenli bir anda uygular: giriş tamamlanmış, kimse yazı yazmıyor
+  // ve son 10 dakikada kendiliğinden yenilenmemiş olmalı. Yoksa oturum tazelenirken kesilebilir.
+  function canReload() {
+    var b = document.body;
+    if (!b || document.visibilityState !== "visible") return false;
+    if (!b.classList.contains("ygt-logged-in") || !b.classList.contains("ygt-on-home")) return false;
+    if (Date.now() - startedAt < 8000) return false;
+    var a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
+    if (window.ygtMgrSyncBusy && window.ygtMgrSyncBusy()) return false;
+    try { if (Date.now() - Number(localStorage.getItem(LAST_KEY) || 0) < 600000) return false; } catch (e) { return false; }
+    return true;
+  }
+  var startedAt = Date.now();
   function safeReload() {
-    if (reloading) return;
-    reloading = true;
-    try { location.reload(); } catch (e) {}
+    if (reloading || wanted) return;
+    wanted = setInterval(function () {
+      if (!canReload()) return;
+      clearInterval(wanted);
+      reloading = true;
+      try { localStorage.setItem(LAST_KEY, String(Date.now())); location.reload(); } catch (e) {}
+    }, 3000);
   }
 
   /* 1. Service Worker auto-check & seamless activation */
   if ("serviceWorker" in navigator) {
+    var hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!hadController) { hadController = true; return; }  // ilk kurulum güncelleme değildir, yenileme gerekmez
       if (sessionStorage.getItem("ygt_sw_reloaded") === "1") return;
       sessionStorage.setItem("ygt_sw_reloaded", "1");
       safeReload();
@@ -28701,8 +29143,8 @@ let YGT_SB_CATALOG = [{"id":2001,"name":"BARDAK SIMIDI MAT KARPUZ","group":"HEDI
     try {
       fetch("index.html?chk=" + Date.now(), { method: "HEAD", cache: "no-store" }).then(function (res) {
         if (!res || !res.ok) return;
-        var sig = (res.headers.get("etag") || "") + "|" + (res.headers.get("last-modified") || "");
-        if (!sig || sig === "|") return;
+        var sig = String(res.headers.get("etag") || res.headers.get("last-modified") || "").replace(/^W\//, "").replace(/-gzip|-br|"/g, "");
+        if (!sig) return;
         var prev = localStorage.getItem(ETAG_KEY) || "";
         if (!prev) {
           localStorage.setItem(ETAG_KEY, sig);
