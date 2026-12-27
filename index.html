@@ -3562,6 +3562,18 @@ window.ygtGetSb = function () {
 };
 </script>
 
+<style id="ygtMyTasksStyles">
+#ygtMyTasksCard { display:flex; align-items:center; gap:12px; width:calc(100% - 32px); box-sizing:border-box; min-height:56px; margin:0 auto 12px; padding:12px 16px; border:1px solid var(--border,rgba(15,23,42,.12)); border-radius:16px; background:var(--surface,#fff); color:var(--text,#111); font:inherit; text-align:left; cursor:pointer; }
+#ygtMyTasksCard[hidden] { display:none; }
+#ygtMyTasksCard b { flex:1; font-size:.95rem; }
+#ygtMyTasksCard span { font-size:.85rem; font-weight:800; color:#d30303; }
+#ygtMyTasksCard.done span { color:#15803d; }
+.ygt-mt { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; margin:0 0 8px; padding:10px 12px; border:1px solid var(--border,rgba(15,23,42,.12)); border-radius:12px; background:none; color:var(--text,#111); font:inherit; text-align:left; cursor:pointer; }
+.ygt-mt i { flex:none; display:grid; place-items:center; width:28px; height:28px; border:2px solid #94a3b8; border-radius:9px; font-style:normal; font-weight:900; color:#fff; }
+.ygt-mt.done i { background:#16a34a; border-color:#16a34a; }
+.ygt-mt.done b { text-decoration:line-through; opacity:.65; }
+.ygt-mt b { display:block; font-size:.9rem; } .ygt-mt small { font-size:.76rem; color:var(--muted); } .ygt-mt:disabled { opacity:.5; }
+</style>
 <style id="ygtRolePortalStyles">
   #ygtRolePortal {
     position: fixed; inset: 0; z-index: 8800; overflow-y: auto;
@@ -6150,7 +6162,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.97 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.98 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -6188,6 +6200,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     </div>
   </div>
   <div id="ygtBackupCard" role="status" hidden><span></span><div><button type="button" class="rp-btn sm" onclick="ygtSet.later()">Yarın</button><button type="button" class="rp-btn primary sm" onclick="exportFullBackup()">Yedek al</button></div></div>
+  <button type="button" id="ygtMyTasksCard" onclick="rpOpenMyTasks()" hidden><b>Görevlerim</b><span></span></button>
   <div class="home-mode-tabs" role="tablist" aria-label="Ana Bölümler">
     <button type="button" class="home-mode-tab active" id="homeTabInventory" role="tab" aria-selected="true" onclick="switchHomeTab('inventory')" aria-label="Envanter" title="Envanter"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8.500L12 3.500L3 8.500V15.500L12 20.500L21 15.500V8.500Z"/><path d="M3 8.500L12 13.500L21 8.500"/><path d="M12 13.500V20.500"/></svg></button>
     <button type="button" class="home-mode-tab" id="homeTabAction" role="tab" aria-selected="false" onclick="switchHomeTab('action')" aria-label="Aksiyon" title="Aksiyon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.200" cy="8.200" r="3.200"/><path d="M3.500 19.200C3.500 16 6.100 13.800 9.200 13.800S14.900 16 14.900 19.200"/><path d="M15.500 5.300a3.200 3.200 0 0 1 0 5.900M17.600 14.200c1.900.7 3 2.600 3 5"/></svg></button>
@@ -8167,7 +8180,7 @@ function renderChecklists() {
             <select class="input-field chk-staff-select" style="max-width:150px;" onchange="setChecklistTaskStaffPair('${esc(t.id)}', 2, this.value)">
               ${opts2.join("")}
             </select>
-            <button type="button" class="mini-btn" onclick="setChecklistTaskStaff('${esc(t.id)}', '')" title="Tek kişiye dön">1 Kişi</button>`;
+            <button type="button" class="mini-btn" onclick="setChecklistTaskStaff('${esc(t.id)}', '${esc(entry.by && entry.by !== '__TWO__' ? entry.by : '')}')" title="Tek kişiye dön">1 Kişi</button>`;
     } else {
       const options = [
         `<option value="">Yapan kişi seç...</option>`,
@@ -14302,45 +14315,43 @@ let YGT_SB_CATALOG = [];
       badge.textContent = String(mine.length);
     }, function () {});
   };
+  function myTasks() {
+    return sb.from("checklist_entries").select("*").eq("entry_date", todayStr()).then(function (res) {
+      if (!res || res.error) throw (res && res.error) || new Error("bağlantı hatası");
+      var fn = normPerson(currentProfile.full_name), un = normPerson(currentProfile.username);
+      return (res.data || []).filter(function (r) { return r && r.done_by && String(r.task_id || "").indexOf("extra_") !== 0 && matchesPersonName(normPerson(r.done_by), fn, un); });
+    });
+  }
+  // Müdürün ana ekranında, yalnızca kendine atanmış görev varken görünür
+  window.ygtDrawMyTasks = function () {
+    var c = document.getElementById("ygtMyTasksCard"); if (!c) return;
+    if (!sb || !currentProfile || currentProfile.role !== "mudur") { c.hidden = true; return; }
+    myTasks().then(function (m) {
+      var left = m.filter(function (r) { return !r.done; }).length;
+      c.hidden = !m.length; c.classList.toggle("done", !left); c.querySelector("span").textContent = left ? left + " bekliyor" : "Hepsi tamam";
+    }, function () {});
+  };
   window.rpOpenMyTasks = function () {
-    var modal = document.getElementById("rpMyTasksModal");
-    var listEl = document.getElementById("rpMyTasksList");
+    var modal = document.getElementById("rpMyTasksModal"), listEl = document.getElementById("rpMyTasksList");
     if (!modal || !listEl) return;
     modal.style.display = "flex";
-    listEl.innerHTML = (typeof ygtSkelHtml === "function" ? ygtSkelHtml(3) : 'Yükleniyor...');
-    if (!sb || !currentProfile) {
-      listEl.innerHTML = '<div style="color:var(--muted);">Bugün sana atanmış görev görünmüyor.</div>';
-      return;
-    }
-    var dt = todayStr();
-    sb.from("checklist_entries").select("*").eq("entry_date", dt).then(function (res) {
-      var rows = (res && !res.error && Array.isArray(res.data)) ? res.data : [];
-      var mine = rows.filter(function (r) {
-        if (!r || !r.done_by) return false;
-        var who = normPerson(r.done_by);
-        var fn = normPerson(currentProfile.full_name);
-        var un = normPerson(currentProfile.username);
-        return matchesPersonName(who, fn, un);
+    var say = function (t) { listEl.innerHTML = '<div style="color:var(--muted);">' + t + "</div>"; };
+    if (!sb || !currentProfile) { say("Bugün sana atanmış görev görünmüyor."); return; }
+    if (!listEl.querySelector(".ygt-mt")) listEl.innerHTML = typeof ygtSkelHtml === "function" ? ygtSkelHtml(3) : "Yükleniyor...";
+    return myTasks().then(function (mine) {
+      if (!mine.length) { say("Bugün sana atanmış görev yok."); return; }
+      listEl.textContent = "";
+      mine.forEach(function (r) {
+        var ti = getTaskInfo(r.task_id), b = document.createElement("button"); b.type = "button"; b.className = "ygt-mt" + (r.done ? " done" : ""); b.setAttribute("aria-pressed", String(!!r.done));
+        b.innerHTML = "<i>" + (r.done ? "✓" : "") + "</i><span><b>" + esc(ti.text) + "</b>" + (ti.meta ? "<small>" + esc(ti.meta) + "</small>" : "") + "</span>";
+        b.onclick = function () {
+          listEl.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+          document.getElementById("rpClDate").value = todayStr();
+          rpToggleTask(r.task_id, !r.done).then(function () { return window.rpOpenMyTasks(); }).then(function () { window.ygtDrawMyTasks(); if (currentProfile.role === "mudur" && window.ygtRefreshMgrKpis) window.ygtRefreshMgrKpis(); });
+        };
+        listEl.appendChild(b);
       });
-      if (!mine.length) {
-        listEl.innerHTML = '<div style="color:var(--muted);">Bugün sana atanmış görev yok.</div>';
-        return;
-      }
-      listEl.innerHTML = mine.map(function (r) {
-        var ti = typeof getTaskInfo === "function" ? getTaskInfo(r.task_id) : { text: r.task_id || "Görev", meta: "" };
-        var stBadge = r.done
-          ? '<span style="font-size:0.66rem;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(22,163,74,0.14);color:#16a34a;">Tamamlandı</span>'
-          : '<span style="font-size:0.66rem;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(211,3,3,0.12);color:#d30303;">Bekliyor</span>';
-        return '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px;margin-bottom:8px;border:1px solid var(--border,rgba(15,23,42,0.12));border-radius:12px;">' +
-          '<div style="min-width:0;flex:1;">' +
-            '<div style="font-weight:700;color:var(--text);">' + esc(ti.text) + '</div>' +
-            (ti.meta ? '<div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">' + esc(ti.meta) + '</div>' : '') +
-          '</div>' + stBadge +
-        '</div>';
-      }).join("");
-    }, function () {
-      listEl.innerHTML = '<div style="color:var(--muted);">Bağlantı hatası: görevler alınamadı.</div>';
-    });
+    }).then(null, function () { say("Bağlantı hatası: görevler alınamadı."); });
   };
   window.rpOpenDrawer = function () {
     var bd = document.getElementById("rpDrawerBackdrop");
@@ -14489,7 +14500,7 @@ let YGT_SB_CATALOG = [];
   window.rpToggleTask = function (taskId, nextDone) {
     var dt = document.getElementById("rpClDate").value || todayStr();
     var id = dt + "_" + taskId;
-    sb.from("checklist_entries").select("done_by,photo_url").eq("id", id).maybeSingle().then(function (curRes) {
+    return sb.from("checklist_entries").select("done_by,photo_url").eq("id", id).maybeSingle().then(function (curRes) {
       if (curRes && curRes.error) throw curRes.error;
       var cur = (curRes && curRes.data) || {};
       var baseName = (cur.done_by || "").replace(/^Atanan:\s*|^✓\s*/i, "").trim() || (currentProfile ? currentProfile.full_name : "");
@@ -16359,7 +16370,7 @@ let YGT_SB_CATALOG = [];
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.97 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v9.98 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -16370,7 +16381,7 @@ let YGT_SB_CATALOG = [];
     </div>
     <div id="rpMyTasksList" style="font-size:0.86rem;">Yükleniyor...</div>
     <div style="margin-top:12px;display:flex;justify-content:flex-end;">
-      <button type="button" class="rp-btn primary sm" onclick="document.getElementById('rpMyTasksModal').style.display='none'; rpOpen('checklist');">Görev Çizelgelerine Git →</button>
+      <button type="button" class="rp-btn primary sm" onclick="document.getElementById('rpMyTasksModal').style.display='none'; if (window.currentProfile &amp;&amp; currentProfile.role === 'mudur') openPanel('checklists'); else rpOpen('checklist');">Çizelgeye git</button>
     </div>
   </div>
 </div>
@@ -16465,7 +16476,7 @@ let YGT_SB_CATALOG = [];
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v9.97"; window.YGT_VER = YGT_VER;
+  var YGT_VER = "v9.98"; window.YGT_VER = YGT_VER;
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
@@ -16644,8 +16655,8 @@ let YGT_SB_CATALOG = [];
     var elTsk = document.getElementById("ygtKpiTsk");
     if (!elDmg && !elDrk && !elBrk && !elTsk) return;
     if (!client || typeof client.from !== "function") return;
-    var d = new Date();
-    var today = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    var today = ssTodayISO();
+    if (window.ygtDrawMyTasks) window.ygtDrawMyTasks();
     Promise.all([
       client.from("damage_logs").select("id,approved").eq("approved", false),
       client.from("staff_drinks").select("id").eq("entry_date", today),
@@ -18064,6 +18075,51 @@ let YGT_SB_CATALOG = [];
     });
   };
 
+  // Yayınlanmış görevde değişiklik hemen sunucuya gider; yayınlanmamışsa taslak kalır.
+  // Sunucudan eski hâl gelirse bekleyen seçim ezilmez.
+  var pend = {};
+  window.ygtChkPending = function (dt, id, remote) {
+    var k = dt + "|" + id; if (!pend[k]) return false;
+    if (pend[k].sent && pend[k].label === remote) { delete pend[k]; return false; }
+    return true;
+  };
+  function label(e) {
+    if (e.by === "__ALL_TEAM__") return "Tüm Ekip";
+    return [e.by, e.by2].filter(function (x) { return x && x !== "__TWO__"; }).join(" & ");
+  }
+  function names(t) { return String(t || "").replace(/^Atanan:\s*|^✓\s*/i, "").split(/\s*&\s*/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function pull(dt) { if (dt === chkSelectedDate && typeof window.ygtPullClEntriesIntoManager === "function") window.ygtPullClEntriesIntoManager(); }
+  function live(id, how) {
+    var sb = getSb(), dt = chkSelectedDate; if (!sb || !window.currentProfile) return;
+    var e = getChecklistEntry(getActiveChecklistTasks().tplKey, chkShift, id), k = dt + "|" + id, me = pend[k] = { label: label(e), sent: false };
+    if (how === "who" && e.multiMode && (!e.by || !e.by2)) return;  // ikinci kişi daha seçilmedi
+    sb.from("checklist_entries").select("*").eq("id", dt + "_" + id).maybeSingle().then(function (r) {
+      if (r && r.error) throw r.error;
+      var row = r && r.data; if (!row) { if (how === "done") delete pend[k]; return; }
+      if (pend[k] !== me) return;
+      var done = how === "done" ? !!e.done : !!row.done, was = names(row.done_by), now = me.label;
+      return sb.from("checklist_entries").upsert({ id: row.id, entry_date: dt, task_id: String(id), done: !!now && done, done_by: now ? (done ? "✓ " : "Atanan: ") + now : "", photo_url: row.photo_url || null, updated_by: window.currentProfile.id, updated_at: new Date().toISOString() }).then(function (u) {
+        if (u && u.error) throw u.error;
+        me.sent = true; pull(dt);
+        if (how === "done") return;
+        var short = names(now).map(function (n) { return n === "Tüm Ekip" ? n : formatStaffShortName(n); }).join(" ve ");
+        showToast(now ? "Görev " + short + " adına geçti." : "Görevin ataması kaldırıldı.");
+        if (done || dt < ssTodayISO()) return;
+        var t = (getActiveChecklistTasks().tasks.find(function (x) { return String(x.id) === String(id); }) || {}).text || "Görev", N = window.ygtNormPerson || String;
+        var has = function (list, n) { return list.some(function (x) { return x === "Tüm Ekip" || N(x) === N(n); }); };
+        var add = names(now).filter(function (n) { return !has(was, n); }), cut = now === "Tüm Ekip" || was[0] === "Tüm Ekip" ? [] : was.filter(function (n) { return !has(names(now), n); });
+        if (add.length) window.ygtCallPush({ type: "task", title: "Yeni görevin var", body: t.slice(0, 120), who: add.join(" & ") }).then(null, function (x) { console.warn("[görev bildirimi]", x); });
+        if (cut.length) window.ygtCallPush({ type: "task", title: "Bu görev artık sende değil", body: t.slice(0, 120), who: cut.join(" & ") }).then(null, function () {});
+      });
+    }).then(null, function (x) { delete pend[k]; showToast("Değişiklik kaydedilemedi: " + ((x && x.message) || "bağlantı hatası")); pull(dt); });
+  }
+  [["setChecklistTaskStaff", "who"], ["setChecklistTaskStaffPair", "who"], ["toggleChecklistTask", "done"]].forEach(function (f) {
+    var old = window[f[0]];
+    window[f[0]] = function (id) {
+      pend[chkSelectedDate + "|" + id] = { label: null, sent: false };  // çizim sırasında gelen eski veri seçimi silmesin
+      old.apply(this, arguments); live(id, f[1]);
+    };
+  });
   window.ygtPublishMgrChecklistDay = function () {
     var sb = getSb();
     if (!sb) { if (typeof showToast === "function") showToast("Sunucu bağlantısı hazır değil."); return; }
@@ -18118,6 +18174,7 @@ let YGT_SB_CATALOG = [];
         ygtDispatchPushEvent("task", "Görev Çizelgesi Yayınlandı", "Size atanan görevler var. Çizelgeyi açıp kontrol edin.", "all",
           upserts.map(function (x) { return x.done_by.replace(/^Atanan:\s*/, ""); }).join(" & "));
       }
+      upserts.forEach(function (u) { delete pend[dt + "|" + u.task_id]; }); pull(dt);
       if (typeof showToast === "function") showToast(upserts.length + " görev canlı yayınlandı!");
     }).catch(function () {
       if (typeof showToast === "function") showToast("Bağlantı hatası: görevler yayınlanamadı.");
@@ -21141,6 +21198,7 @@ notify pgrst, 'reload schema';
             by = parts[0];
           }
         }
+        if (window.ygtChkPending && window.ygtChkPending(dt, r.task_id, clean)) return;
         var cur = checklistsData.logs[dt][bucket][r.task_id] || {};
         var hasPh = !!(r.photo_url && String(r.photo_url).trim());
         var effDone = Boolean(r.done || hasPh);
