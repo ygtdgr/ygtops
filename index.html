@@ -5868,7 +5868,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
   .modal-backdrop, #ygtPoolModal, #ygtPhotoView, #ygtLoginBackdrop { padding-top: calc(16px + var(--sat)) !important; }
   #ygtLiveCamModal { padding-top: var(--sat); }
   #ygtStandardsModal > div:first-child { padding-top: calc(12px + var(--sat)) !important; }
-  #ygtEditDmgModal, #ygtAssignModal, #ygtInstallModal, #rpMyTasksModal, #ygtTutorialModal, #ygtTermsModal, #ygtAuditModal, #ygtBadgesModal, #ygtEditTrnModal, #ygtStoreModal, #ygtAutoRepairModal, #ygtActiveBreaksModal, #ygtExtraTaskPickerModal, #ygtStaffDayPhotosModal { padding-top: calc(16px + var(--sat)) !important; }
+  #ygtEditDmgModal, #ygtAssignModal, #ygtInstallModal, #rpMyTasksModal, #ygtTutorialModal, #ygtTermsModal, #ygtAuditModal, #ygtBadgesModal, #ygtEditTrnModal, #ygtStoreModal, #ygtAutoRepairModal, #ygtActiveBreaksModal, #ygtStaffDayPhotosModal { padding-top: calc(16px + var(--sat)) !important; }
   .ygt-sheet-in { max-height: min(86dvh, calc(100dvh - 24px - var(--sat))); }
   @media (min-width: 960px) { body.ygt-logged-in.ygt-on-home #ygtNotifBtn { top: calc(14px + var(--sat)) !important; } }
   /* Yeni logo */
@@ -6191,7 +6191,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v10.9 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.0 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -12847,13 +12847,8 @@ renderActionReport();
           <strong style="font-size:0.88rem;">Temizlik Paylaş</strong>
           <span id="rpExtraStats" style="font-size:0.74rem;font-weight:700;color:var(--muted);">0 kayıt</span>
         </div>
-        <div style="font-size:0.74rem;color:var(--muted);margin-bottom:10px;">Size atanan görevi seçip canlı fotoğrafla paylaşın; çizelge dışı işler için <strong>Diğer Temizlik</strong> seçin.</div>
-        <input type="hidden" id="rpExtraTaskSelect" value="" />
-        <button type="button" id="rpExtraTaskPickBtn" class="rp-inp" onclick="window.rpOpenExtraTaskPicker && window.rpOpenExtraTaskPicker()" style="display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer;margin-bottom:8px;font-weight:700;">
-          <span id="rpExtraTaskPickLbl" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">İlgili Görevi Seç</span>
-          <span style="opacity:0.6;font-size:0.9rem;flex-shrink:0;">▾</span>
-        </button>
-        <input type="text" id="rpExtraTitle" class="rp-inp" placeholder="Temizlik başlığı (Örn: Bar altı temizliği)" style="margin-bottom:8px;display:none;" />
+        <div style="font-size:0.74rem;color:var(--muted);margin-bottom:10px;">Çizelgede olmayan temizlikler için. Görevlerin fotoğrafını görev kartından çek.</div>
+        <input type="text" id="rpExtraTitle" class="rp-inp" aria-label="Temizlik başlığı" placeholder="Temizlik başlığı (Örn: Bar altı temizliği)" style="margin-bottom:8px;" />
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
           <button type="button" class="rp-btn sm" id="rpExtraCamBtn" onclick="ygtOpenCam({type:'extra'})">Kamerayla Çek</button>
           <button type="button" class="rp-btn primary sm" id="rpExtraSubmitBtn" onclick="rpSubmitExtraWork()">Temizlik Paylaş</button>
@@ -14547,7 +14542,7 @@ let YGT_SB_CATALOG = [];
           '<span style="font-size:0.73rem;color:var(--muted);display:inline-flex;align-items:center;gap:6px;">'+ygtAvNames(e.done_by, 24)+(isDoneTask ? esc(e.done_by||"Tamamlandı") : esc(e.done_by||"Atama bekliyor"))+'</span>' +
           '<div style="display:flex;gap:6px;align-items:center;margin-left:auto;">' +
           (currentProfile && currentProfile.role === "head_barista" ? '<button type="button" class="rp-btn sm" onclick="rpAssignTask(\''+ygtJs(t.id)+'\','+esc(JSON.stringify((e.done_by||"").replace(/^Atanan:\s*|^✓\s*/,"")))+')">Ata</button>' : '') +
-          (canAct ? '' : '<span style="font-size:0.7rem;color:var(--muted);">'+(cleanAssignee(e.done_by) ? 'Başka personele atandı' : 'Size atanmadı')+'</span>') +
+          (canAct ? '<button type="button" class="rp-btn sm ygt-mtcam" aria-label="' + esc(t.text) + ' için fotoğraf çek" onclick="ygtTaskPhoto(\'' + ygtJs(t.id) + '\')">' + (photos.length ? "+ Foto" : "Fotoğraf") + '</button>' : '<span style="font-size:0.7rem;color:var(--muted);">'+(cleanAssignee(e.done_by) ? 'Başka personele atandı' : 'Size atanmadı')+'</span>') +
           '</div></div>' +
           (photos.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;margin-top:8px;padding-left:34px;">' +
             photos.map(function(u){ return '<img class="rp-thumb" src="'+esc(u)+'" onclick="ygtShowPhoto(this.src)" style="width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer;flex-shrink:0;" />'; }).join("") +
@@ -14556,9 +14551,6 @@ let YGT_SB_CATALOG = [];
           '</div>';
       }).join("") : '<div class="rp-card" style="text-align:center;color:var(--muted);font-size:0.84rem;">Bu sekmede sana atanmış görev yok.</div>';
       document.getElementById("rpClStats").textContent = done + "/" + visibleTasks.length + " tamamlandı • " + ph + " fotoğraflı";
-      if (typeof window.rpPopulateExtraTaskSelect === "function") {
-        window.rpPopulateExtraTaskSelect(tasks, map);
-      }
     });
   };
 
@@ -14573,6 +14565,7 @@ let YGT_SB_CATALOG = [];
       lsSet(key, dt); window.ygtCallPush({ type: "cleaning", title: "Görevler tamamlandı", body: me.full_name + ", " + mine.length + " görevin hepsini bitirdi." }).then(null, function (e) { console.warn("[görev bildirimi]", e); });
     }, function () {});
   }
+  window.ygtTaskPhoto = function (id) { ygtOpenCam({ type: "mine", taskId: id, dt: document.getElementById("rpClDate").value || todayStr() }); };
   window.rpToggleTask = function (taskId, nextDone) {
     var dt = document.getElementById("rpClDate").value || todayStr();
     var id = dt + "_" + taskId;
@@ -15950,7 +15943,7 @@ let YGT_SB_CATALOG = [];
           rpLoadWc();
         });
       } else if (camTarget && camTarget.type === "mine") {
-        var mDt = todayStr(), mTid = camTarget.taskId, mId = mDt + "_" + mTid;
+        var mDt = camTarget.dt || todayStr(), mTid = camTarget.taskId, mCl = !!camTarget.dt, mId = mDt + "_" + mTid;
         showToast("Fotoğraf yükleniyor...");
         uploadProofBlob(blob, "checklist").then(function (url) {
           return sb.from("checklist_entries").select("done_by,photo_url").eq("id", mId).maybeSingle().then(function (res) {
@@ -15959,28 +15952,9 @@ let YGT_SB_CATALOG = [];
             return sb.from("checklist_entries").upsert({ id: mId, entry_date: mDt, task_id: mTid, done: true, done_by: "✓ " + names, photo_url: packPhotoUrls(list), updated_by: currentProfile.id, updated_at: new Date().toISOString() });
           });
         }).then(function (res) { if (res && res.error) throw res.error; tellDone(mDt); showToast("Fotoğraf eklendi, görev tamamlandı."); window.ygtCallPush({ type: "cleaning", title: "Temizlik Paylaşıldı", body: (currentProfile.full_name || "") + " • " + getTaskInfo(mTid).text.slice(0, 120) }).then(null, function (e) { console.warn("[görev bildirimi]", e); }); }).then(null, function (e) { showToast("Fotoğraf kaydedilemedi: " + ((e && e.message) || "bağlantı hatası")); }).then(function () {
+          if (mCl) window.rpLoadChecklist();
           if (document.getElementById("rpMyTasksModal").style.display === "flex") window.rpOpenMyTasks(); window.ygtDrawMyTasks(); if (currentProfile && currentProfile.role === "mudur") { if (window.ygtRefreshMgrKpis) window.ygtRefreshMgrKpis(); if (window.ygtPullClEntriesIntoManager) window.ygtPullClEntriesIntoManager(); }
         });
-      } else if (camTarget && camTarget.type === "task") {
-        var dt = document.getElementById("rpClDate").value || todayStr();
-        var tid = camTarget.taskId;
-        var rowId = dt + "_" + tid;
-        Promise.all([
-          uploadProofBlob(blob, "checklist"),
-          sb.from("checklist_entries").select("photo_url").eq("id", rowId).maybeSingle()
-        ]).then(function (res) {
-          if (res[1] && res[1].error) throw res[1].error;
-          var newUrl = res[0];
-          var existing = (res[1] && res[1].data) ? parsePhotoUrls(res[1].data.photo_url) : [];
-          existing.push(newUrl);
-          return sb.from("checklist_entries").upsert({
-            id: rowId, entry_date: dt, task_id: tid,
-            done: true, done_by: currentProfile ? currentProfile.full_name : "", photo_url: packPhotoUrls(existing),
-            updated_by: currentProfile ? currentProfile.id : null, updated_at: new Date().toISOString()
-          });
-        }).then(function (res) { if (res && res.error) throw res.error; tellDone(dt); }).catch(function (e) {
-          if (typeof showToast === "function") showToast("Fotoğraf kaydedilemedi: " + ((e && e.message) || "Bağlantı hatası"));
-        }).then(function () { rpLoadChecklist(); });
       }
     }, "image/jpeg", 0.72);
   };
@@ -16476,7 +16450,7 @@ let YGT_SB_CATALOG = [];
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v10.9 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.0 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -16582,7 +16556,7 @@ let YGT_SB_CATALOG = [];
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v10.9"; window.YGT_VER = YGT_VER;
+  var YGT_VER = "v11.0"; window.YGT_VER = YGT_VER;
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
@@ -18393,156 +18367,10 @@ let YGT_SB_CATALOG = [];
         }).join("");
       });
   };
-  window.rpOnExtraTaskSelectChange = function () {
-    var sel = document.getElementById("rpExtraTaskSelect");
-    var lbl = document.getElementById("rpExtraTaskPickLbl");
-    var inp = document.getElementById("rpExtraTitle");
-    if (!sel || !inp) return;
-    var v = String(sel.value || "");
-    if (v === "__OTHER__") {
-      if (lbl) lbl.textContent = "Diğer Temizlik (Liste dışı)";
-      inp.style.display = "block";
-    } else if (v) {
-      var tName = (window._rpExtraTaskLabels && window._rpExtraTaskLabels[v]) || "Görev seçildi";
-      if (lbl) lbl.textContent = "Seçili: " + tName;
-      inp.style.display = "none";
-      inp.value = "";
-    } else {
-      if (lbl) lbl.textContent = "İlgili Görevi Seç";
-      inp.style.display = "none";
-      inp.value = "";
-    }
-  };
-
-  window.rpPopulateExtraTaskSelect = function (tasks, entryMap) {
-    window._rpExtraLastEntryMap = entryMap || {};
-    if (!window._rpExtraTaskLabels) window._rpExtraTaskLabels = {};
-    (tasks || []).forEach(function (t) {
-      window._rpExtraTaskLabels[String(t.id)] = String(t.text || "") + (t.highlight ? (" " + t.highlight) : "");
-    });
-    window.rpOnExtraTaskSelectChange();
-  };
-
-  window.rpPickExtraTask = function (val, titleText, catKey) {
-    var sel = document.getElementById("rpExtraTaskSelect");
-    if (!window._rpExtraTaskLabels) window._rpExtraTaskLabels = {};
-    if (!window._rpExtraTaskCats) window._rpExtraTaskCats = {};
-    if (val && val !== "__OTHER__" && titleText) {
-      window._rpExtraTaskLabels[String(val)] = titleText;
-      if (catKey) window._rpExtraTaskCats[String(val)] = catKey;
-    }
-    if (sel) sel.value = val || "";
-    window.rpOnExtraTaskSelectChange();
-    var m = document.getElementById("ygtExtraTaskPickerModal");
-    if (m) m.style.display = "none";
-    if (val === "__OTHER__") {
-      var inp = document.getElementById("rpExtraTitle");
-      if (inp) setTimeout(function () { inp.focus(); }, 60);
-    }
-  };
-
-  window.rpOpenExtraTaskPicker = function () {
-    var m = document.getElementById("ygtExtraTaskPickerModal");
-    var body = document.getElementById("ygtExtraTaskPickerList");
-    if (!m || !body) return;
-    m.style.display = "flex";
-    body.innerHTML = '<div style="text-align:center;padding:18px;color:var(--muted);">Görevler yükleniyor...</div>';
-    var dt = (document.getElementById("rpClDate") && document.getElementById("rpClDate").value) || (typeof todayStr === "function" ? todayStr() : new Date().toISOString().slice(0, 10));
-    var renderFromMap = function (entryMap) {
-      var wdKeys = ["sun","mon","tue","wed","thu","fri","sat"];
-      var dObj = new Date(dt + "T12:00:00");
-      var dayKey = isNaN(dObj.getTime()) ? wdKeys[new Date().getDay()] : wdKeys[dObj.getDay()];
-      var buckets = [
-        { dk: dayKey, sh: "acilis", badge: "Bugün • Açılış" },
-        { dk: dayKey, sh: "kapanis", badge: "Bugün • Kapanış" },
-        { dk: "lobby", sh: "acilis", badge: "Lobi • Açılış" },
-        { dk: "lobby", sh: "kapanis", badge: "Lobi • Kapanış" },
-        { dk: "proc", sh: "acilis", badge: "Prosedür • Açılış" },
-        { dk: "proc", sh: "kapanis", badge: "Prosedür • Kapanış" }
-      ];
-      var tplRoot = (typeof YGT_SB_CL_TEMPLATES !== "undefined") ? YGT_SB_CL_TEMPLATES : {};
-      var mine = [];
-      var seen = {};
-      buckets.forEach(function (b) {
-        var list = (tplRoot[b.dk] && tplRoot[b.dk][b.sh]) || [];
-        list.forEach(function (t) {
-          if (!t || !t.id || seen[t.id]) return;
-          var e = entryMap[t.id] || {};
-          var assigned = false;
-          try {
-            if (typeof window.ygtIsAssignedToMe === "function") assigned = window.ygtIsAssignedToMe(e);
-            else if (typeof isAssignedToMe === "function") assigned = isAssignedToMe(e);
-          } catch (err) {}
-          if (assigned) {
-            seen[t.id] = true;
-            var hasPh = !!(e.photo_url && String(e.photo_url).trim());
-            mine.push({
-              id: t.id,
-              text: String(t.text || ""),
-              hl: String(t.highlight || ""),
-              badge: b.badge,
-              cat: (b.dk === "lobby") ? "lobby" : ((b.dk === "proc") ? "proc" : "daily"),
-              done: Boolean(e.done || hasPh),
-              rawTitle: String(t.text || "") + (t.highlight ? (" " + t.highlight) : "")
-            });
-          }
-        });
-      });
-      var sel = document.getElementById("rpExtraTaskSelect");
-      var curVal = sel ? String(sel.value || "") : "";
-      var html = "";
-      if (!mine.length) {
-        html += '<div style="text-align:center;padding:14px 8px;color:var(--muted);font-size:0.84rem;">Bugün size atanmış görev bulunamadı.<br>Aşağıdan <strong>Diğer Temizlik</strong> seçebilirsiniz.</div>';
-      } else {
-        html += mine.map(function (it) {
-          var isSel = (curVal === String(it.id));
-          var safeId = ygtJs(it.id);
-          var safeRaw = ygtJs(it.rawTitle);
-          return '<button type="button" onclick="window.rpPickExtraTask(\'' + safeId + '\',\'' + safeRaw + '\',\''+ygtJs(it.cat)+'\')" ' +
-            'style="width:100%;text-align:left;display:flex;align-items:flex-start;gap:10px;padding:11px 12px;margin-bottom:8px;border-radius:12px;cursor:pointer;' +
-            'border:1px solid ' + (isSel ? 'rgba(16,185,129,0.55)' : 'var(--border)') + ';background:' + (isSel ? 'rgba(16,185,129,0.1)' : 'var(--bg)') + ';color:var(--text);">' +
-            '<span style="width:22px;height:22px;border-radius:7px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:900;' +
-              (it.done ? 'background:#10b981;color:#fff;' : 'border:1px solid var(--border);color:var(--muted);') + '">' + (it.done ? '✓' : '') + '</span>' +
-            '<span style="flex:1;min-width:0;">' +
-              '<span style="display:block;font-weight:700;font-size:0.85rem;line-height:1.3;">' + escHtml(it.text) + (it.hl ? ' <span style="color:#d30303;font-weight:800;">' + escHtml(it.hl) + '</span>' : '') + '</span>' +
-              '<span style="display:inline-block;margin-top:4px;font-size:0.68rem;font-weight:700;color:var(--muted);padding:2px 7px;border-radius:999px;border:1px solid var(--border);">' + escHtml(it.badge) + '</span>' +
-            '</span>' +
-          '</button>';
-        }).join("");
-      }
-      html += '<button type="button" onclick="window.rpPickExtraTask(\'__OTHER__\',\'\')" ' +
-        'style="width:100%;text-align:center;padding:11px 12px;margin-top:4px;border-radius:12px;cursor:pointer;font-weight:800;font-size:0.86rem;' +
-        'border:1px dashed var(--accent,#d30303);background:rgba(211,3,3,0.06);color:var(--text);">+ Diğer Temizlik (Liste dışı)</button>';
-      body.innerHTML = html;
-    };
-
-    var sb = getSb();
-    if (!sb) {
-      renderFromMap(window._rpExtraLastEntryMap || {});
-      return;
-    }
-    sb.from("checklist_entries").select("*").eq("entry_date", dt).then(function (res) {
-      var emap = {};
-      ((res && res.data) || []).forEach(function (r) { if (r && r.task_id) emap[r.task_id] = r; });
-      window._rpExtraLastEntryMap = emap;
-      renderFromMap(emap);
-    }).catch(function () {
-      renderFromMap(window._rpExtraLastEntryMap || {});
-    });
-  };
-
   window.rpSubmitExtraWork = function () {
-    var sel = document.getElementById("rpExtraTaskSelect");
     var inp = document.getElementById("rpExtraTitle");
     var btn = document.getElementById("rpExtraSubmitBtn");
-    var selVal = sel ? String(sel.value || "").trim() : "";
-    if (!selVal) {
-      if (typeof showToast === "function") showToast("Lütfen ilgili görevi veya 'Diğer Temizlik' seçeneğini seçin.");
-      return;
-    }
-    var isOther = (selVal === "__OTHER__");
-    var taskLabel = (!isOther && window._rpExtraTaskLabels && window._rpExtraTaskLabels[selVal]) || "";
-    var title = isOther ? String((inp && inp.value) || "").trim() : (taskLabel || selVal);
+    var title = String((inp && inp.value) || "").trim();
     if (!title) {
       if (typeof showToast === "function") showToast("Lütfen temizlik başlığı yazın.");
       return;
@@ -18559,14 +18387,14 @@ let YGT_SB_CATALOG = [];
     var who = (prof && (prof.full_name || prof.username)) || "Personel";
     var _activeDay = (typeof window.ygtGetRpDay === "function") ? window.ygtGetRpDay() : "daily";
     var _fallbackCat = (_activeDay === "lobby") ? "lobby" : ((_activeDay === "proc") ? "proc" : "daily");
-    var _cat = isOther ? _fallbackCat : ((window._rpExtraTaskCats && window._rpExtraTaskCats[selVal]) || _fallbackCat);
+    var _cat = _fallbackCat;
     var extraTid = "extra_" + _cat + "_" + Date.now();
     var extraRowId = dt + "_" + extraTid;
     var nowIso = new Date().toISOString();
     if (btn) { btn.disabled = true; btn.textContent = "Kaydediliyor..."; }
 
     var uploads = photos.map(function (p, idx) {
-      var path = (isOther ? "extra/" : "checklist/") + dt + "_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 8) + ".jpg";
+      var path = "extra/" + dt + "_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 8) + ".jpg";
       return sb.storage.from("ygt-proofs").upload(path, p.blob, { contentType: "image/jpeg", upsert: false }).then(function (up) {
         if (up && up.error) throw up.error;
         var pub = sb.storage.from("ygt-proofs").getPublicUrl(path);
@@ -18576,7 +18404,7 @@ let YGT_SB_CATALOG = [];
 
     Promise.all(uploads).then(function (urls) {
       var clean = urls.filter(Boolean);
-      var extraUpsert = sb.from("checklist_entries").upsert({
+      return sb.from("checklist_entries").upsert({
         id: extraRowId,
         entry_date: dt,
         task_id: extraTid,
@@ -18586,54 +18414,20 @@ let YGT_SB_CATALOG = [];
         updated_by: prof ? prof.id : null,
         updated_at: nowIso
       });
-      if (isOther) return extraUpsert;
-
-      // Also attach proof photo & tick the assigned task in the checklist above
-      var taskRowId = dt + "_" + selVal;
-      var taskUpdate = sb.from("checklist_entries").select("done_by,photo_url").eq("id", taskRowId).maybeSingle().then(function (curRes) {
-        if (curRes && curRes.error) throw curRes.error;
-        var cur = (curRes && curRes.data) || {};
-        var existing = [];
-        try {
-          var raw = cur.photo_url || "";
-          if (raw.charAt(0) === "[") existing = JSON.parse(raw);
-          else if (raw) existing = [raw];
-        } catch (e) { if (cur.photo_url) existing = [cur.photo_url]; }
-        var merged = existing.concat(clean);
-        var baseName = String(cur.done_by || "").replace(/^Atanan:\s*|^✓\s*/i, "").trim() || who;
-        return sb.from("checklist_entries").upsert({
-          id: taskRowId,
-          entry_date: dt,
-          task_id: selVal,
-          done: true,
-          done_by: "✓ " + baseName,
-          photo_url: merged.length > 1 ? JSON.stringify(merged) : (merged[0] || null),
-          updated_by: prof ? prof.id : null,
-          updated_at: nowIso
-        });
-      });
-      return Promise.all([extraUpsert, taskUpdate]).then(function (arr) {
-        if (arr[0] && arr[0].error) return arr[0];
-        if (arr[1] && arr[1].error) return arr[1];
-        return { error: null };
-      });
     }).then(function (res) {
       if (btn) { btn.disabled = false; btn.textContent = "Temizlik Paylaş"; }
       if (res && res.error) {
         if (typeof showToast === "function") showToast("Kaydedilemedi: " + (res.error.message || "Hata"));
         return;
       }
-      if (sel) sel.value = "";
-      if (inp) { inp.value = ""; inp.style.display = "none"; }
-      if (typeof window.rpOnExtraTaskSelectChange === "function") window.rpOnExtraTaskSelectChange();
+      if (inp) inp.value = "";
       window._rpExtraPhotos = [];
       rpRenderExtraPreview();
       rpLoadExtraWork();
-      if (!isOther && typeof window.rpLoadChecklist === "function") window.rpLoadChecklist();
       if (typeof ygtDispatchPushEvent === "function") {
         ygtDispatchPushEvent("cleaning", "Temizlik Paylaşıldı", who + " • " + title, "all");
       }
-      if (typeof showToast === "function") showToast(isOther ? "Temizlik paylaşıldı!" : "Görev fotoğrafı çizelgeye ve akışa eklendi!");
+      if (typeof showToast === "function") showToast("Temizlik paylaşıldı!");
     }).catch(function (err) {
       if (btn) { btn.disabled = false; btn.textContent = "Temizlik Paylaş"; }
       if (typeof showToast === "function") showToast("Yükleme hatası: " + (err && err.message ? err.message : "Hata"));
@@ -22300,17 +22094,6 @@ notify pgrst, 'reload schema';
 
 })();
 </script>
-
-<!-- v9.41: İLGİLİ GÖREVİ SEÇ MODALI -->
-<div id="ygtExtraTaskPickerModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9550;display:none;background:rgba(0,0,0,0.56);align-items:center;justify-content:center;padding:16px;">
-  <div style="width:min(440px,100%);max-height:82vh;overflow-y:auto;background:var(--surface,#111827);color:var(--text,#f8fafc);border:1px solid var(--border,rgba(148,163,184,0.22));border-radius:18px;padding:16px;box-shadow:0 24px 56px rgba(0,0,0,0.42);">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-      <strong style="font-size:0.98rem;">Size Atanan Görevler</strong>
-      <button type="button" class="rp-btn sm" onclick="document.getElementById('ygtExtraTaskPickerModal').style.display='none'">Kapat</button>
-    </div>
-    <div id="ygtExtraTaskPickerList"></div>
-  </div>
-</div>
 
 <!-- v9.44: PERSONELİN GÜNLÜK FOTOĞRAFLARI (KATEGORİLERE GÖRE) -->
 <div id="ygtStaffDayPhotosModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9560;display:none;background:rgba(0,0,0,0.58);align-items:center;justify-content:center;padding:16px;">
