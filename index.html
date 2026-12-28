@@ -3521,8 +3521,18 @@
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>window.supabase || document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"><\/script>');</script>
+<script>window.supabase || addEventListener("DOMContentLoaded", function () { document.body.innerHTML = '<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:16px/1.5 system-ui;background:#121116;color:#fff"><b style="font-size:20px">Uygulama yüklenemedi</b><span>İnternet bağlantını kontrol edip yeniden dene. Kayıtların duruyor.</span><button onclick="location.reload()" style="min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#d80a0a;color:#fff;font:700 16px system-ui">Yeniden dene</button></div>'; });</script>
 <script id="ygtConfigScript">
 /* Sunucu ayarları tek yerde. Uygulama tek bir Supabase bağlantısı kullanır. */
+// Düğme içine yazılan metin: harf, rakam ve birkaç işaret dışındaki her şey \\uXXXX olur, tırnak kaçıramaz
+window.ygtJs = function (v) { return String(v === undefined || v === null ? "" : v).replace(/[^A-Za-z0-9_ .:@-]/g, function (c) { return "\\u" + ("000" + c.charCodeAt(0).toString(16)).slice(-4); }); };
+// Türkçe sayı: 1.250 = bin iki yüz elli, 1,25 ve 0.25 ondalık. Okunamayan metinde NaN
+window.ygtNum = function (v) {
+  var t = String(v === undefined || v === null ? "" : v).replace(/\s+/g, ""); if (!t) return NaN;
+  if (t.indexOf(",") >= 0) t = t.replace(/\./g, "").replace(",", "."); else if (/^[+-]?[1-9]\d{0,2}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+  return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN;
+};
 window.YGT_CONFIG = {
   sbUrl: "https://gvoaygzcpxxsmbokvgxu.supabase.co",
   sbKey: "sb_publishable_JOyJH3JUsYNZvIQQ77oOgw_mrOhFtBR"
@@ -6181,7 +6191,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v10.8 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v10.9 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -6603,7 +6613,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
         </div>
         <div class="form-group">
           <label class="form-label">Birim Fiyatı (₺ - İsteğe bağlı)</label>
-          <input type="number" class="input-field" id="prodUnitPrice" placeholder="Örn: 125.50" step="0.01" min="0" inputmode="decimal">
+          <input type="text" class="input-field" id="prodUnitPrice" placeholder="Örn: 125.50" inputmode="decimal">
         </div>
         <button class="btn btn-primary btn-full" onclick="addPoolProduct()">Havuza Ekle</button>
       </div>
@@ -6670,7 +6680,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
             <option value="gr">gr</option>
             <option value="kg">kg</option>
           </select>
-          <input type="number" class="input-field" id="poolGroupNewProdPrice" placeholder="₺ (ops.)" step="0.01" min="0" inputmode="decimal" style="width:92px; flex:0 0 92px; padding:8px 10px; font-size:0.82rem;">
+          <input type="text" class="input-field" id="poolGroupNewProdPrice" placeholder="₺ (ops.)" inputmode="decimal" style="width:92px; flex:0 0 92px; padding:8px 10px; font-size:0.82rem;">
           <button type="button" class="btn btn-primary btn-sm" onclick="addProductToActivePoolGroup()">+ Ekle</button>
         </div>
 
@@ -7073,7 +7083,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     </div>
     <div class="form-group">
       <label class="form-label">Birim Fiyatı (₺ - İsteğe bağlı)</label>
-      <input type="number" class="input-field" id="editUnitPrice" placeholder="İsteğe bağlı (ör: 125.50)" step="0.01" min="0" inputmode="decimal">
+      <input type="text" class="input-field" id="editUnitPrice" placeholder="İsteğe bağlı (ör: 125.50)" inputmode="decimal">
     </div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;">
       <button class="btn btn-primary" onclick="saveEditProduct()">Kaydet</button>
@@ -7665,9 +7675,8 @@ function getCountUnitBadge(unit) {
 
 function parseOptionalPrice(val) {
   if (val === null || val === undefined) return null;
-  const cleaned = String(val).trim().replace(",", ".");
-  if (!cleaned) return null;
-  const num = parseFloat(cleaned);
+  if (!String(val).trim()) return null;
+  const num = ygtNum(val);
   return Number.isFinite(num) && num >= 0 ? Math.round(num * 100) / 100 : null;
 }
 
@@ -8111,15 +8120,21 @@ function deleteChecklistTask(taskId) {
 
 function resetCurrentChecklist() {
   ensureChecklistDate();
-  const { tplKey } = getActiveChecklistTasks();
-  const bucket = getChecklistLogBucketKey(tplKey, chkShift);
-  requireConfirm("reset-chk-" + chkSelectedDate + "-" + bucket, "Bu çizelgedeki işaretleri sıfırlamak için tekrar dokunun.", () => {
-    if (checklistsData.logs[chkSelectedDate]) {
-      delete checklistsData.logs[chkSelectedDate][bucket];
-    }
-    saveAll();
-    renderChecklists();
-    showToast("Çizelge işaretleri sıfırlandı.");
+  const { tplKey, tasks } = getActiveChecklistTasks(), dt = chkSelectedDate;
+  const bucket = getChecklistLogBucketKey(tplKey, chkShift), ids = (tasks || []).map(t => dt + "_" + t.id);
+  requireConfirm("reset-chk-" + dt + "-" + bucket, "Bu çizelgedeki işaretleri sıfırlamak için tekrar dokunun.", () => {
+    const sb = window.ygtGetSb && window.ygtGetSb(), local = () => { if (checklistsData.logs[dt]) delete checklistsData.logs[dt][bucket]; saveAll(); renderChecklists(); };
+    if (!sb || !ids.length) { local(); showToast("Çizelge işaretleri sıfırlandı."); return; }
+    // Yayınlanmışsa işaret sunucudan da kalkar; atama ve fotoğraflı görevler durur
+    sb.from("checklist_entries").select("id,done,done_by,photo_url").eq("entry_date", dt).in("id", ids).then(r => {
+      if (r.error) throw r.error;
+      if (!r.data.length) { local(); showToast("Çizelge işaretleri sıfırlandı."); return; }
+      const ph = r.data.filter(x => x.done && x.photo_url).length;
+      return Promise.all(r.data.filter(x => x.done && !x.photo_url).map(x => sb.from("checklist_entries").update({ done: false, done_by: "Atanan: " + String(x.done_by || "").replace(/^✓\s*|^Atanan:\s*/i, ""), updated_at: new Date().toISOString() }).eq("id", x.id).then(u => { if (u.error) throw u.error; }))).then(() => {
+        local(); if (typeof window.ygtPullClEntriesIntoManager === "function") window.ygtPullClEntriesIntoManager();
+        showToast("İşaretler sıfırlandı, atamalar duruyor." + (ph ? " Fotoğraflı " + ph + " görev tamamlanmış kaldı." : ""));
+      });
+    }).then(null, e => showToast("Sıfırlanamadı: " + ((e && e.message) || "bağlantı hatası")));
   });
 }
 
@@ -8204,7 +8219,7 @@ function renderChecklists() {
             <select class="input-field chk-staff-select" style="max-width:150px;" onchange="setChecklistTaskStaffPair('${esc(t.id)}', 2, this.value)">
               ${opts2.join("")}
             </select>
-            <button type="button" class="mini-btn" onclick="setChecklistTaskStaff('${esc(t.id)}', '${esc(entry.by && entry.by !== '__TWO__' ? entry.by : '')}')" title="Tek kişiye dön">1 Kişi</button>`;
+            <button type="button" class="mini-btn" onclick="setChecklistTaskStaff('${ygtJs(t.id)}', '${ygtJs(entry.by && entry.by !== '__TWO__' ? entry.by : '')}')" title="Tek kişiye dön">1 Kişi</button>`;
     } else {
       const options = [
         `<option value="">Yapan kişi seç...</option>`,
@@ -8226,11 +8241,11 @@ function renderChecklists() {
       : "";
     return secHeader + `
       <div class="chk-item ${_isDoneMgr ? "done" : ""}">
-        <button type="button" class="chk-toggle" onclick="toggleChecklistTask('${esc(t.id)}')" aria-label="Görev durumu">${_isDoneMgr ? "✓" : ""}</button>
+        <button type="button" class="chk-toggle" onclick="toggleChecklistTask('${ygtJs(t.id)}')" aria-label="Görev durumu">${_isDoneMgr ? "✓" : ""}</button>
         <div class="chk-body">
           <div class="chk-text">${esc(t.text)}${hlHtml}</div>
           <div class="chk-meta-row">${selectHtml}
-            <button type="button" class="mini-btn del" style="margin-left:auto;" onclick="deleteChecklistTask('${esc(t.id)}')" title="Görevi sil">×</button>
+            <button type="button" class="mini-btn del" style="margin-left:auto;" onclick="deleteChecklistTask('${ygtJs(t.id)}')" title="Görevi sil">×</button>
           </div>
           ${_thumbHtml}
         </div>
@@ -8459,8 +8474,8 @@ function adjustStaffSale(staffId, metricId, direction) {
   const key = String(metricId);
   const input = document.getElementById(`ssIn-${staffId}-${key}`);
   if (!input) return;
-  const raw = String(input.value || "").trim().replace(",", ".");
-  const delta = Number(raw);
+  const raw = String(input.value || "").trim();
+  const delta = ygtNum(raw);
   if (!raw || !Number.isFinite(delta) || delta <= 0) {
     showToast("Lütfen 0'dan büyük bir sayı girin.");
     input.focus();
@@ -8496,16 +8511,16 @@ function adjustStaffSale(staffId, metricId, direction) {
 
 function resetStaffSale(staffId, metricId) {
   ensureStaffSalesDate();
-  const range = ssGetPeriodRange(ssSelectedDate, ssPeriod);
-  const key = String(metricId);
-  Object.keys(staffSales.entries).forEach(dateKey => {
-    if (dateKey >= range.startISO && dateKey <= range.endISO) {
-      setDailyStaffMetricVal(dateKey, staffId, key, 0);
-    }
-  });
-  saveAll();
-  renderStaffSales();
-  showToast("Dönem değeri sıfırlandı.");
+  const range = ssGetPeriodRange(ssSelectedDate, ssPeriod), key = String(metricId);
+  const total = getRangeStaffMetricVal(range, staffId, key), who = (staffList.find(x => String(x.id) === String(staffId)) || {}).name || "Bu kişi";
+  const doReset = () => {
+    Object.keys(staffSales.entries).forEach(dateKey => { if (dateKey >= range.startISO && dateKey <= range.endISO) setDailyStaffMetricVal(dateKey, staffId, key, 0); });
+    saveAll();
+    renderStaffSales();
+    showToast("Sıfırlandı.");
+  };
+  if (ssPeriod === "daily") return requireConfirm("ss-reset-" + staffId + key + range.startISO, "Sıfırlamak için tekrar dokun", doReset);
+  if (confirm(who + " için " + range.label + " döneminin tamamı silinecek (" + total.toLocaleString("tr-TR") + "). Emin misin?")) doReset();
 }
 
 function ssFormatRate(value, receipts) {
@@ -8542,7 +8557,10 @@ function computeStaffSalesSummary(range, filterMetricId) {
   activeMetrics.forEach(m => { metricTotals[m.id] = 0; });
   let totalReceipts = 0;
 
-  const rows = getSalesStaffList().map(st => {
+  const known = new Set(staffList.map(s => String(s.id))), former = {};
+  Object.keys(staffSales.entries).forEach(d => { if (d >= range.startISO && d <= range.endISO) Object.keys(staffSales.entries[d] || {}).forEach(k => { if (!known.has(k) && /^\d+$/.test(k)) former[k] = 1; }); });
+  const left = Object.keys(former).map(k => ({ id: Number(k), name: ((staffSales.former || {})[k] || "Eski personel") + " (ayrıldı)", role: "" }));
+  const rows = getSalesStaffList().concat(left).map(st => {
     const byMetric = {};
     let receipts = 0;
     activeMetrics.forEach(m => { byMetric[m.id] = 0; });
@@ -8664,7 +8682,7 @@ function renderStaffSales() {
               <div class="item-meta">${periodTitleCap}: <strong>${receiptsVal.toLocaleString("tr-TR", { maximumFractionDigits: 2 })}</strong></div>
             </div>
             <div class="mini-actions">
-              <input type="number" min="0" step="any" inputmode="decimal" class="count-input" id="ssIn-${st.id}-${SS_RECEIPT_KEY}" placeholder="+ fiş" onkeydown="if(event.key==='Enter') adjustStaffSale(${st.id}, '${SS_RECEIPT_KEY}', 1)">
+              <input type="text" inputmode="decimal" class="count-input" id="ssIn-${st.id}-${SS_RECEIPT_KEY}" placeholder="+ fiş" onkeydown="if(event.key==='Enter') adjustStaffSale(${st.id}, '${SS_RECEIPT_KEY}', 1)">
               <button type="button" class="mini-btn info" onclick="adjustStaffSale(${st.id}, '${SS_RECEIPT_KEY}', 1)">+ Ekle</button>
               <button type="button" class="mini-btn" onclick="adjustStaffSale(${st.id}, '${SS_RECEIPT_KEY}', -1)">− Çıkar</button>
               ${receiptsVal > 0 ? `<button type="button" class="mini-btn del" onclick="resetStaffSale(${st.id}, '${SS_RECEIPT_KEY}')">Sıfırla</button>` : ""}
@@ -8681,7 +8699,7 @@ function renderStaffSales() {
                 <div class="item-meta">${periodTitleCap}: <strong>${val.toLocaleString("tr-TR", { maximumFractionDigits: 2 })}</strong> <span class="badge ${receiptsVal > 0 && val > 0 ? 'badge-info' : 'badge-cat'}" style="margin-left:4px;">${rate}</span></div>
               </div>
               <div class="mini-actions">
-                <input type="number" min="0" step="any" inputmode="decimal" class="count-input" id="ssIn-${st.id}-${m.id}" placeholder="+ adet" onkeydown="if(event.key==='Enter') adjustStaffSale(${st.id}, ${m.id}, 1)">
+                <input type="text" inputmode="decimal" class="count-input" id="ssIn-${st.id}-${m.id}" placeholder="+ adet" onkeydown="if(event.key==='Enter') adjustStaffSale(${st.id}, ${m.id}, 1)">
                 <button type="button" class="mini-btn info" onclick="adjustStaffSale(${st.id}, ${m.id}, 1)">+ Ekle</button>
                 <button type="button" class="mini-btn" onclick="adjustStaffSale(${st.id}, ${m.id}, -1)">− Çıkar</button>
                 ${val > 0 ? `<button type="button" class="mini-btn del" onclick="resetStaffSale(${st.id}, ${m.id})">Sıfırla</button>` : ""}
@@ -8811,21 +8829,11 @@ function printStaffSalesReport() {
 
 /* ---- DRAG & DROP SORTING ENGINE (MOUSE + TOUCH) ---- */
 function reorderSubset(fullArray, visibleKeys, newOrderedKeys, getKey) {
-  const visibleSet = new Set(visibleKeys);
-  const byKey = new Map();
-  fullArray.forEach(item => byKey.set(String(getKey(item)), item));
-
-  const next = fullArray.slice();
+  // Sürüklerken liste değişmiş olabilir: yalnızca hâlâ duran ürünler yer değiştirir, hiçbiri silinmez veya çoğalmaz
+  const byKey = new Map(fullArray.map(item => [String(getKey(item)), item]));
+  const order = [...new Set(newOrderedKeys.map(String))].filter(k => byKey.has(k)), moving = new Set(order);
   let ptr = 0;
-  for (let i = 0; i < next.length; i++) {
-    const k = String(getKey(next[i]));
-    if (visibleSet.has(k) && ptr < newOrderedKeys.length) {
-      const replacement = byKey.get(String(newOrderedKeys[ptr]));
-      if (replacement !== undefined) next[i] = replacement;
-      ptr++;
-    }
-  }
-  return next;
+  return fullArray.map(item => moving.has(String(getKey(item))) ? byKey.get(order[ptr++]) : item);
 }
 
 function keysEqual(a, b) {
@@ -9555,16 +9563,20 @@ function updateOrderQty(productId, delta) {
   renderActiveOrderItems();
 }
 
-function setOrderQtyDirect(productId, val) {
+function setOrderQtyDirect(productId, val, el) {
   const s = orderSessions.find(x => x.id === activeOrderId);
   if (!s) return;
   const item = s.items.find(i => i.productId === productId);
   if (!item) return;
-  const num = Math.max(0, Number(val) || 0);
+  const num = Math.max(0, ygtNum(val) || 0);
   const key = item.mode === "order" ? "qtyOrder" : "qtyHave";
   item[key] = num;
   saveAll();
-  renderActiveOrderItems();
+  const card = el && el.closest(".item-card");
+  if (!card) return renderActiveOrderItems();
+  el.value = num;
+  card.querySelector(".badge-ok").textContent = "Elimizde: " + (Number(item.qtyHave) || 0);
+  card.querySelector(".badge-warn").textContent = "Sipariş: " + (Number(item.qtyOrder) || 0);
 }
 
 function removeOrderItem(productId) {
@@ -9639,7 +9651,7 @@ function renderActiveOrderItems() {
                 <button class="mode-btn ${mode === 'order' ? 'active' : ''}" onclick="setOrderItemMode(${item.productId}, 'order')">Sipariş</button>
               </div>
               <button class="mini-btn" onclick="updateOrderQty(${item.productId}, -1)">−1</button>
-              <input type="number" min="0" class="count-input" value="${currentVal}" onchange="setOrderQtyDirect(${item.productId}, this.value)">
+              <input type="text" inputmode="decimal" class="count-input" value="${currentVal}" onchange="setOrderQtyDirect(${item.productId}, this.value, this)">
               <button class="mini-btn info" onclick="updateOrderQty(${item.productId}, 1)">+1</button>
               <button class="mini-btn del" onclick="removeOrderItem(${item.productId})">×</button>
             </div>
@@ -9729,11 +9741,12 @@ function renderMonthlyGroups() {
 
   const countedTotal = products.filter(p => s.counts[p.id] !== undefined).length;
   const prodTotal = products.length;
-  const qtySum = Object.values(s.counts).reduce((acc, v) => acc + (Number(v) || 0), 0);
+  const byUnit = {};
+  Object.keys(s.counts).forEach(k => { const p = products.find(x => String(x.id) === k), u = p ? getProductCountUnit(p) : "adet"; byUnit[u] = (byUnit[u] || 0) + (Number(s.counts[k]) || 0); });
   const pct = prodTotal ? Math.round((countedTotal / prodTotal) * 100) : 0;
 
   document.getElementById("mKpiProgress").textContent = `${countedTotal} / ${prodTotal}`;
-  document.getElementById("mKpiTotalQty").textContent = Number(qtySum.toFixed(3)).toLocaleString("tr-TR", { maximumFractionDigits: 3 });
+  document.getElementById("mKpiTotalQty").textContent = Object.keys(byUnit).filter(u => byUnit[u]).map(u => byUnit[u].toLocaleString("tr-TR", { maximumFractionDigits: 3 }) + " " + u).join(", ") || "0";
   document.getElementById("mKpiPercent").textContent = `%${pct}`;
 
   const rawQ = document.getElementById("monthlyGroupSearch").value;
@@ -9810,10 +9823,10 @@ function addMonthlyCount(productId) {
   const p = products.find(x => x.id === productId);
   const input = document.getElementById("mInput-" + productId);
   if (!s || !input) return;
-  const raw = String(input.value || "").trim().replace(",", ".");
-  const qty = Number(raw);
-  if (!raw || !Number.isFinite(qty) || qty <= 0) {
-    showToast("Lütfen 0'dan büyük bir sayı girin.");
+  const raw = String(input.value || "").trim();
+  const qty = ygtNum(raw);
+  if (!raw || !Number.isFinite(qty) || qty < 0) {  // 0 yazılırsa "sayıldı, yok" olur
+    showToast("Bir sayı yaz. Hiç yoksa 0 yazabilirsin.");
     input.focus();
     return;
   }
@@ -9833,8 +9846,8 @@ function subtractMonthlyCount(productId) {
   const s = monthlySessions.find(x => x.id === activeMonthlyId);
   const input = document.getElementById("mInput-" + productId);
   if (!s || !input) return;
-  const raw = String(input.value || "").trim().replace(",", ".");
-  const qty = Number(raw);
+  const raw = String(input.value || "").trim();
+  const qty = ygtNum(raw);
   if (!raw || !Number.isFinite(qty) || qty <= 0) {
     showToast("Lütfen 0'dan büyük bir sayı girin.");
     input.focus();
@@ -9896,7 +9909,7 @@ function renderMonthlyItems() {
             </div>
           </div>
           <div class="mini-actions">
-            <input type="number" min="0" step="any" inputmode="decimal" class="count-input" id="mInput-${p.id}" placeholder="+ ${unit}" onkeydown="if(event.key==='Enter') addMonthlyCount(${p.id})">
+            <input type="text" inputmode="decimal" class="count-input" id="mInput-${p.id}" placeholder="+ ${unit}" onkeydown="if(event.key==='Enter') addMonthlyCount(${p.id})">
             <button class="mini-btn info" onclick="addMonthlyCount(${p.id})">+ Ekle</button>
             <button class="mini-btn" onclick="subtractMonthlyCount(${p.id})">− Çıkar</button>
             ${hasCount ? `<button class="mini-btn del" onclick="clearMonthlySingle(${p.id})">Sıfırla</button>` : ""}
@@ -10231,8 +10244,8 @@ function addDamageQty(productId) {
   if (!item) return;
   const input = document.getElementById(`dInput-${productId}`);
   if (!input) return;
-  const raw = String(input.value || "").trim().replace(",", ".");
-  const addVal = Number(raw);
+  const raw = String(input.value || "").trim();
+  const addVal = ygtNum(raw);
   if (!raw || !Number.isFinite(addVal) || addVal <= 0) {
     showToast("Lütfen 0'dan büyük bir sayı girin.");
     input.focus();
@@ -10257,8 +10270,8 @@ function subtractDamageQty(productId) {
   if (!item) return;
   const input = document.getElementById(`dInput-${productId}`);
   if (!input) return;
-  const raw = String(input.value || "").trim().replace(",", ".");
-  const subVal = Number(raw);
+  const raw = String(input.value || "").trim();
+  const subVal = ygtNum(raw);
   if (!raw || !Number.isFinite(subVal) || subVal <= 0) {
     showToast("Lütfen 0'dan büyük bir sayı girin.");
     input.focus();
@@ -10292,8 +10305,7 @@ function setDamageQtyDirect(productId, val) {
   if (!s) return;
   const item = s.items.find(i => i.productId === productId);
   if (!item) return;
-  const normalized = String(val || "0").replace(",", ".");
-  item.qty = Math.max(0, Number(normalized) || 0);
+  item.qty = Math.max(0, ygtNum(val) || 0);
   saveAll();
   renderActiveDamageItems();
 }
@@ -10353,7 +10365,7 @@ function renderActiveDamageItems() {
             <button class="mode-btn ${unit === 'kg' ? 'active' : ''}" onclick="setDamageUnit(${item.productId}, 'kg')">kg</button>
             <button class="mode-btn ${unit === 'lt' ? 'active' : ''}" onclick="setDamageUnit(${item.productId}, 'lt')">lt</button>
           </div>
-          <input type="number" min="0" step="any" inputmode="decimal" class="count-input" id="dInput-${item.productId}" placeholder="+ ${unit}" onkeydown="if(event.key==='Enter') addDamageQty(${item.productId})">
+          <input type="text" inputmode="decimal" class="count-input" id="dInput-${item.productId}" placeholder="+ ${unit}" onkeydown="if(event.key==='Enter') addDamageQty(${item.productId})">
           <button class="mini-btn info" onclick="addDamageQty(${item.productId})">+ Ekle</button>
           <button class="mini-btn" onclick="subtractDamageQty(${item.productId})">− Çıkar</button>
           ${qtyVal > 0 ? `<button class="mini-btn del" onclick="resetDamageQty(${item.productId})">Sıfırla</button>` : ""}
@@ -10641,7 +10653,7 @@ function renderActions() {
     `).join("");
 
     return `
-      <div class="item-card ts-day-card" style="cursor:pointer;" onclick="toggleActionDay('${esc(dateKey)}')">
+      <div class="item-card ts-day-card" style="cursor:pointer;" onclick="toggleActionDay('${ygtJs(dateKey)}')">
         <div class="item-top">
           <div>
             <div class="item-title">${esc(formatActionDayHeading(dateKey))}</div>
@@ -10658,7 +10670,7 @@ function renderActions() {
           <div class="ts-history-list" onclick="event.stopPropagation()">
             ${itemsHtml}
             <div class="mini-actions" style="margin-top:4px; justify-content:flex-end;">
-              <button type="button" class="mini-btn del" onclick="event.stopPropagation(); deleteActionDay('${esc(dateKey)}')">Bu Günü Sil</button>
+              <button type="button" class="mini-btn del" onclick="event.stopPropagation(); deleteActionDay('${ygtJs(dateKey)}')">Bu Günü Sil</button>
             </div>
           </div>
         ` : ""}
@@ -10772,6 +10784,8 @@ function syncStaffFromSupabase() {
 
 function deleteStaff(id) {
   requireConfirm("del-staff-" + id, "Personeli silmek için tekrar basın.", () => {
+    const gone = staffList.find(s => s.id === id);
+    if (gone && Object.keys(staffSales.entries).some(d => staffSales.entries[d] && staffSales.entries[d][id])) { if (!staffSales.former) staffSales.former = {}; staffSales.former[id] = gone.name; }  // geçmiş satışları raporda kalır
     staffList = staffList.filter(s => s.id !== id);
     saveAll();
     renderStaff();
@@ -11126,7 +11140,7 @@ function renderTimesheetHistory() {
     const isExpanded = expandedTimesheetDays.has(dateKey);
     const weekday = formatDayWeekday(dateKey);
     return `
-      <div class="item-card ts-day-card ${dateKey === activeDate ? "active-day" : ""}" style="cursor:pointer;" onclick="toggleTimesheetDay('${esc(dateKey)}')">
+      <div class="item-card ts-day-card ${dateKey === activeDate ? "active-day" : ""}" style="cursor:pointer;" onclick="toggleTimesheetDay('${ygtJs(dateKey)}')">
         <div class="item-top">
           <div>
             <div class="item-title">${esc(formatDayHeading(dateKey))}</div>
@@ -11143,8 +11157,8 @@ function renderTimesheetHistory() {
           <div class="ts-history-list" onclick="event.stopPropagation()">
             ${rowsHtml}
             <div class="mini-actions" style="margin-top:8px; justify-content:flex-end;">
-              <button type="button" class="mini-btn" onclick="event.stopPropagation(); selectTimesheetDate('${esc(dateKey)}')">Düzenle</button>
-              <button type="button" class="mini-btn del" onclick="event.stopPropagation(); deleteTimesheetDay('${esc(dateKey)}')">Sil</button>
+              <button type="button" class="mini-btn" onclick="event.stopPropagation(); selectTimesheetDate('${ygtJs(dateKey)}')">Düzenle</button>
+              <button type="button" class="mini-btn del" onclick="event.stopPropagation(); deleteTimesheetDay('${ygtJs(dateKey)}')">Sil</button>
             </div>
           </div>
         ` : ""}
@@ -11600,7 +11614,8 @@ renderActionReport();
     catch (e) { if (typeof showToast === "function") showToast("Bu cihazın depolama alanı dolu, shift kaydedilemedi."); return false; }
   }
   function saveShiftState() {
-    if (saveShiftLocal() && typeof window.ygtPushMgrState === "function") window.ygtPushMgrState();
+    saveShiftLocal();  // cihaz doluysa bile buluta gider
+    if (typeof window.ygtPushMgrState === "function") window.ygtPushMgrState();
   }
 
   function getStaffNames() {
@@ -11710,7 +11725,7 @@ renderActionReport();
       } else {
         ptChipsEl.innerHTML = allNames.map(n => {
           const isPt = shiftState.partTimeNames.includes(n);
-          return `<button type="button" class="shift-pt-chip${isPt ? " active" : ""}" onclick="shiftTogglePartTimeName('${escAttr(n)}')">${isPt ? "● " : ""}${escHtml(n)}</button>`;
+          return `<button type="button" class="shift-pt-chip${isPt ? " active" : ""}" onclick="shiftTogglePartTimeName('${ygtJs(n)}')">${isPt ? "● " : ""}${escHtml(n)}</button>`;
         }).join("");
       }
     }
@@ -11719,8 +11734,8 @@ renderActionReport();
     const secSel = document.getElementById("shiftNewRowSection");
     if (secSel) {
       const prev = secSel.value;
-      secSel.innerHTML = shiftState.sections.map(s => `<option value="${escAttr(s.id)}">${escHtml(s.title)}</option>`).join("");
-      if (prev && shiftState.sections.some(s => s.id === prev)) secSel.value = prev;
+      secSel.innerHTML = secs().map(s => `<option value="${escAttr(s.id)}">${escHtml(s.title)}</option>`).join("");
+      if (prev && secs().some(s => s.id === prev)) secSel.value = prev;
     }
 
     // Build table
@@ -11742,7 +11757,7 @@ renderActionReport();
       let out = "";
       sec.rows.forEach((row) => {
         out += `<tr>`;
-        out += `<td class="shift-role-cell"><div class="shift-role-inner"><span class="shift-role-label-wrap"><span class="shift-role-dot"></span><span>${escHtml(row.label)}</span></span>${sec.rows.length > 1 ? `<button type="button" class="shift-row-del" title="Satırı sil" onclick="shiftDeleteRow('${escAttr(sec.id)}','${escAttr(row.id)}')">×</button>` : ""}</div></td>`;
+        out += `<td class="shift-role-cell"><div class="shift-role-inner"><span class="shift-role-label-wrap"><span class="shift-role-dot"></span><span>${escHtml(row.label)}</span></span>${sec.rows.length > 1 ? `<button type="button" class="shift-row-del" title="Satırı sil" onclick="shiftDeleteRow('${ygtJs(sec.id)}','${ygtJs(row.id)}')">×</button>` : ""}</div></td>`;
         for (let d = 0; d < 7; d++) {
           const cellKey = `${row.id}_${d}`;
           const cell = weekObj.cells[cellKey] || null;
@@ -11753,20 +11768,20 @@ renderActionReport();
           const cls = ["shift-cell"];
           if (cellIsPt) cls.push("is-pt");
           if (note) cls.push("has-note");
-          out += `<td class="${cls.join(" ")}" onclick="shiftOpenCellModal('${escAttr(row.id)}', ${d})">${escHtml(displayText)}</td>`;
+          out += `<td class="${cls.join(" ")}" onclick="shiftOpenCellModal('${ygtJs(row.id)}', ${d})">${escHtml(displayText)}</td>`;
         }
         out += `</tr>`;
       });
       return out;
     }
 
-    const workSections = shiftState.sections.filter(s => s.id !== "off" && (s.title || "").trim().toLocaleUpperCase("tr-TR") !== "OFF");
-    const offSections = shiftState.sections.filter(s => s.id === "off" || (s.title || "").trim().toLocaleUpperCase("tr-TR") === "OFF");
+    const workSections = secs().filter(s => s.id !== "off" && (s.title || "").trim().toLocaleUpperCase("tr-TR") !== "OFF");
+    const offSections = secs().filter(s => s.id === "off" || (s.title || "").trim().toLocaleUpperCase("tr-TR") === "OFF");
 
     let tbody = `<tbody>`;
     workSections.forEach((sec) => {
       if (sec.showHeader) {
-        tbody += `<tr class="shift-sec-row"><td colspan="8"><div class="shift-sec-inner"><span>${escHtml(sec.title)}</span>${workSections.length > 1 ? `<button type="button" class="shift-sec-del" title="Vardiyayı sil" onclick="shiftDeleteSection('${escAttr(sec.id)}')">Vardiyayı Sil</button>` : ""}</div></td></tr>`;
+        tbody += `<tr class="shift-sec-row"><td colspan="8"><div class="shift-sec-inner"><span>${escHtml(sec.title)}</span>${workSections.length > 1 ? `<button type="button" class="shift-sec-del" title="Vardiyayı sil" onclick="shiftDeleteSection('${ygtJs(sec.id)}')">Vardiyayı Sil</button>` : ""}</div></td></tr>`;
       }
       tbody += buildSectionRowsHtml(sec);
     });
@@ -11854,7 +11869,7 @@ renderActionReport();
     const inp = document.getElementById("shiftNewRowLabel");
     const label = (inp.value || "").trim().toLocaleUpperCase("tr-TR");
     if (!label) { if (typeof showToast === "function") showToast("Satır adı yazın."); return; }
-    const sec = shiftState.sections.find(s => s.id === secId);
+    const sec = secs().find(s => s.id === secId);
     if (!sec) return;
     sec.rows.push({ id: "r_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), label });
     inp.value = "";
@@ -11866,9 +11881,9 @@ renderActionReport();
   window.shiftDeleteRow = function(secId, rowId) {
     const doDel = () => {
       ensureShiftInit();
-      const sec = shiftState.sections.find(s => s.id === secId);
+      const sec = secs().find(s => s.id === secId);
       if (!sec || sec.rows.length <= 1) return;
-      sec.rows = sec.rows.filter(r => r.id !== rowId);
+      keepPast(); sec.rows = sec.rows.filter(r => r.id !== rowId);
       saveShiftState();
       renderShiftPanel();
     };
@@ -11878,6 +11893,11 @@ renderActionReport();
       doDel();
     }
   };
+
+  // Geçmiş hafta kendi satır düzenini saklar; ekrandaki hafta ve sonrası ortak düzeni kullanır
+  function secs() { const w = shiftState.weeks[activeWeekKey]; return w && Array.isArray(w.sections) && w.sections.length ? w.sections : shiftState.sections; }
+  function setSecs(v) { const w = shiftState.weeks[activeWeekKey]; if (w && Array.isArray(w.sections) && w.sections.length) w.sections = v; else shiftState.sections = v; }
+  function keepPast() { Object.keys(shiftState.weeks).forEach(k => { const w = shiftState.weeks[k]; if (k < activeWeekKey && w && !w.sections && w.cells && Object.keys(w.cells).length) w.sections = deepClone(shiftState.sections); }); }
 
   window.shiftCopyPrevWeek = function() {
     ensureShiftInit();
@@ -11921,7 +11941,7 @@ renderActionReport();
   const isOffSec = s => s.id === "off" || (s.title || "").trim().toLocaleUpperCase("tr-TR") === "OFF";
   const cap = s => String(s || "").toLocaleLowerCase("tr-TR").replace(/(^|[\s\/.(-])([a-zçğıöşü])/g, (m, a, b) => a + b.toLocaleUpperCase("tr-TR"));
   const cellAt = (rowId, d) => getWeekObj(activeWeekKey).cells[`${rowId}_${d}`] || null;
-  const workRows = () => shiftState.sections.filter(s => !isOffSec(s)).flatMap(s => s.rows);
+  const workRows = () => secs().filter(s => !isOffSec(s)).flatMap(s => s.rows);
 
   // Kısa adı aynı çıkan iki kişi (Ayşe Y. / Ayşe Y.) karışmasın diye tam adlarıyla gösterilir
   function staffShorts() {
@@ -11941,7 +11961,7 @@ renderActionReport();
   // O gün kim nerede yazılı
   function dayUse(d, exceptRow) {
     const use = {};
-    shiftState.sections.forEach(s => s.rows.forEach(r => {
+    secs().forEach(s => s.rows.forEach(r => {
       const c = cellAt(r.id, d);
       if (c && c.name && r.id !== exceptRow) use[c.name.trim().toLocaleUpperCase("tr-TR")] = isOffSec(s) ? "izinli" : cap(s.title);
     }));
@@ -11967,7 +11987,7 @@ renderActionReport();
       const st = filled === 0 ? "" : (filled === rows.length ? "full" : "part");
       return `<button type="button" class="sd-day" aria-pressed="${i === shiftDay}" onclick="shiftPickDay(${i})"><span>${n}</span><b>${Number(addDaysISO(activeWeekKey, i).slice(8))}</b><i class="${st}"></i></button>`;
     }).join("");
-    const secHtml = shiftState.sections.map(s => `<div class="sd-sec"><h3>${isOffSec(s) ? "İzinli" : escHtml(cap(s.title))}</h3>${s.rows.map(r => {
+    const secHtml = secs().map(s => `<div class="sd-sec"><h3>${isOffSec(s) ? "İzinli" : escHtml(cap(s.title))}</h3>${s.rows.map(r => {
       const c = cellAt(r.id, shiftDay), parts = String(r.label).split("/").map(x => x.trim());
       const pt = c && shiftState.ptEnabled && (c.pt === true || (c.pt !== false && isNamePartTime(c.name || "")));
       return `<button type="button" class="sd-row${c && c.name ? " on" : ""}" data-row="${escHtml(r.id)}" onclick="shiftOpenCellModal(this.dataset.row, ${shiftDay})">
@@ -11989,7 +12009,7 @@ renderActionReport();
   window.shiftOpenCellModal = function(rowId, dayIdx) {
     ensureShiftInit();
     sheetCell = { rowId, dayIdx };
-    const c = cellAt(rowId, dayIdx) || {}, sec = shiftState.sections.find(s => s.rows.some(r => r.id === rowId)), row = sec.rows.find(r => r.id === rowId);
+    const c = cellAt(rowId, dayIdx) || {}, sec = secs().find(s => s.rows.some(r => r.id === rowId)), row = sec.rows.find(r => r.id === rowId);
     const use = dayUse(dayIdx, rowId), cur = (c.name || "").trim().toLocaleUpperCase("tr-TR");
     const names = Array.from(new Set(staffShorts().concat(cur ? [cur] : [])));
     names.sort((a, b) => (use[a] ? 1 : 0) - (use[b] ? 1 : 0));
@@ -12014,7 +12034,7 @@ renderActionReport();
     getWeekObj(activeWeekKey).cells[`${rowId}_${dayIdx}`] = { name: n, note: (old && old.name === n && old.note) || "", pt: isNamePartTime(n) };
     saveShiftState();
     if (where && typeof showToast === "function") showToast(`${cap(n)} bu gün "${where}" bölümünde de yazılı.`);
-    const all = shiftState.sections.filter(s => !isOffSec(s)).flatMap(s => s.rows), at = all.findIndex(r => r.id === rowId);
+    const all = secs().filter(s => !isOffSec(s)).flatMap(s => s.rows), at = all.findIndex(r => r.id === rowId);
     const next = old && old.name ? null : all.slice(at + 1).find(r => { const c = cellAt(r.id, dayIdx); return !(c && c.name); });
     renderShiftPanel();
     if (next && at >= 0) shiftOpenCellModal(next.id, dayIdx); else shiftCloseCellModal();
@@ -12101,9 +12121,9 @@ renderActionReport();
     const rowId = "r_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     const newSec = { id: secId, title, showHeader: true, rows: [{ id: rowId, label: firstRowLabel }] };
     // Insert right before OFF section if present so OFF stays at the bottom
-    const offIdx = shiftState.sections.findIndex(s => s.id === "off");
-    if (offIdx >= 0) shiftState.sections.splice(offIdx, 0, newSec);
-    else shiftState.sections.push(newSec);
+    const offIdx = secs().findIndex(s => s.id === "off");
+    if (offIdx >= 0) secs().splice(offIdx, 0, newSec);
+    else secs().push(newSec);
     titleInp.value = "";
     rowInp.value = "";
     saveShiftState();
@@ -12114,8 +12134,8 @@ renderActionReport();
   window.shiftDeleteSection = function(secId) {
     const doDel = () => {
       ensureShiftInit();
-      if (shiftState.sections.length <= 1) return;
-      shiftState.sections = shiftState.sections.filter(s => s.id !== secId);
+      if (secs().length <= 1) return;
+      keepPast(); setSecs(secs().filter(s => s.id !== secId));
       saveShiftState();
       renderShiftPanel();
       if (typeof showToast === "function") showToast("Vardiya silindi.");
@@ -12159,7 +12179,7 @@ renderActionReport();
   window.ygtShiftPlan = function() {
     ensureShiftInit();
     const cells = getWeekObj(activeWeekKey).cells;
-    return { week_key: activeWeekKey, store: shiftState.store || "", sections: shiftState.sections.map(s => ({
+    return { week_key: activeWeekKey, store: shiftState.store || "", sections: secs().map(s => ({
       name: s.title || "", off: isOffSec(s),
       rows: s.rows.map(r => ({ label: r.label || "", cells: [0, 1, 2, 3, 4, 5, 6].map(d => {
         const c = cells[`${r.id}_${d}`]; if (!c || !c.name) return null;
@@ -12869,7 +12889,7 @@ renderActionReport();
         <div class="rp-row">
           <div class="rp-field" style="max-width:96px;">
             <label class="rp-lbl" for="rpDmgQty">Miktar</label>
-            <input type="number" class="rp-inp" id="rpDmgQty" step="any" min="0.01" value="1" />
+            <input type="text" inputmode="decimal" class="rp-inp" id="rpDmgQty" value="1" />
           </div>
           <div class="rp-field" style="max-width:112px;">
             <label class="rp-lbl" for="rpDmgUnit">Birim</label>
@@ -12988,7 +13008,7 @@ renderActionReport();
           <select id="rpDrkProd" style="display:none;" aria-hidden="true"></select>
         </div>
         <div style="display:grid;grid-template-columns:100px 1fr;gap:8px;">
-          <div class="rp-field"><label class="rp-lbl">Adet</label><input type="number" step="1" min="1" value="1" class="rp-inp" id="rpDrkQty" /></div>
+          <div class="rp-field"><label class="rp-lbl">Adet</label><input type="text" inputmode="decimal" value="1" class="rp-inp" id="rpDrkQty" /></div>
           <div class="rp-field"><label class="rp-lbl">Not (opsiyonel)</label><input type="text" class="rp-inp" id="rpDrkNote" placeholder="Badem sütlü, buzlu..." /></div>
         </div>
         <button type="button" class="rp-btn primary" style="width:100%;" onclick="rpAddDrink()">İçecek Kaydet</button>
@@ -13158,7 +13178,7 @@ renderActionReport();
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
       <div class="form-group" style="margin-bottom:0;">
         <label class="form-label">Miktar</label>
-        <input type="number" step="any" min="0" class="input-field" id="ygtEditDmgQty" placeholder="1" />
+        <input type="text" inputmode="decimal" class="input-field" id="ygtEditDmgQty" placeholder="1" />
       </div>
       <div class="form-group" style="margin-bottom:0;">
         <label class="form-label">Birim</label>
@@ -13368,13 +13388,12 @@ let YGT_SB_CATALOG = [];
       var p = parts[i];
       if (!p) continue;
       if (p === "tum ekip" || p === "herkes") return true;
-      if (fnNorm && (p === fnNorm || p.indexOf(fnNorm) !== -1 || fnNorm.indexOf(p) !== -1)) return true;
-      if (unNorm && (p === unNorm || p.indexOf(unNorm) !== -1)) return true;
-      if (fnNorm) {
-        var fTok = fnNorm.split(" ").filter(Boolean);
-        var pTok = p.replace(/\./g, "").split(" ").filter(Boolean);
-        if (fTok.length >= 2 && pTok.length >= 2 && pTok[0] === fTok[0] && fTok[1].indexOf(pTok[1]) === 0) return true;
-      }
+      if (p === fnNorm || (unNorm && p === unNorm)) return true;
+      var f = String(fnNorm || "").split(" ").filter(Boolean), q = p.replace(/\./g, "").split(" ").filter(Boolean);
+      if (!f.length || !q.length || f[0] !== q[0]) continue;
+      if (f.length === 1 || q.length === 1) return true;                       // yalnız ad yazılmış
+      var ql = q[q.length - 1], fl = f[f.length - 1];
+      if (ql === fl || (ql.length === 1 && (fl.charAt(0) === ql || f[1].charAt(0) === ql))) return true;  // "Ali K." veya ikinci ad farkı
     }
     return false;
   }
@@ -13562,8 +13581,7 @@ let YGT_SB_CATALOG = [];
 
   /* === v9.19: GERÇEK WYSIWYG (contenteditable) DUYURU & BİLGİLENDİRME EDİTÖRÜ === */
   function ygtSanitizeTrnHtml(html) {
-    var box = document.createElement("div");
-    box.innerHTML = String(html || "");
+    var box = new DOMParser().parseFromString(String(html || ""), "text/html").body;  // ayrıştırırken içindeki kod çalışmaz, resim yüklenmez
     var allowedTags = { STRONG: 1, B: 1, EM: 1, I: 1, U: 1, BR: 1, DIV: 1, P: 1, SPAN: 1, FONT: 1 };
     var allowedColors = {
       "#dc2626": 1, "rgb(220, 38, 38)": 1,
@@ -14523,12 +14541,12 @@ let YGT_SB_CATALOG = [];
         if (isDoneTask) done++;
         if (photos.length) ph++;
         return '<div class="rp-task '+(isDoneTask?"done":"")+'"><div style="display:flex;gap:10px;align-items:flex-start;">' +
-          '<button type="button" class="rp-check" '+(canAct ? '' : 'disabled style="opacity:0.4;cursor:not-allowed;"')+' onclick="'+(canAct ? 'rpToggleTask(\''+t.id+'\','+(!isDoneTask)+')' : '')+'">'+(isDoneTask?"✓":"")+'</button>' +
+          '<button type="button" class="rp-check" '+(canAct ? '' : 'disabled style="opacity:0.4;cursor:not-allowed;"')+' onclick="'+(canAct ? 'rpToggleTask(\''+ygtJs(t.id)+'\','+(!isDoneTask)+')' : '')+'">'+(isDoneTask?"✓":"")+'</button>' +
           '<div style="flex:1;font-size:0.86rem;font-weight:600;">'+esc(t.text)+(t.highlight ? ' <span style="color:#d30303;font-weight:800;">'+esc(t.highlight)+'</span>' : '')+'</div></div>' +
           '<div class="rp-row" style="justify-content:space-between;align-items:center;margin-top:8px;padding-left:34px;gap:8px;">' +
           '<span style="font-size:0.73rem;color:var(--muted);display:inline-flex;align-items:center;gap:6px;">'+ygtAvNames(e.done_by, 24)+(isDoneTask ? esc(e.done_by||"Tamamlandı") : esc(e.done_by||"Atama bekliyor"))+'</span>' +
           '<div style="display:flex;gap:6px;align-items:center;margin-left:auto;">' +
-          (currentProfile && currentProfile.role === "head_barista" ? '<button type="button" class="rp-btn sm" onclick="rpAssignTask(\''+t.id+'\','+esc(JSON.stringify((e.done_by||"").replace(/^Atanan:\s*|^✓\s*/,"")))+')">Ata</button>' : '') +
+          (currentProfile && currentProfile.role === "head_barista" ? '<button type="button" class="rp-btn sm" onclick="rpAssignTask(\''+ygtJs(t.id)+'\','+esc(JSON.stringify((e.done_by||"").replace(/^Atanan:\s*|^✓\s*/,"")))+')">Ata</button>' : '') +
           (canAct ? '' : '<span style="font-size:0.7rem;color:var(--muted);">'+(cleanAssignee(e.done_by) ? 'Başka personele atandı' : 'Size atanmadı')+'</span>') +
           '</div></div>' +
           (photos.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;margin-top:8px;padding-left:34px;">' +
@@ -14602,7 +14620,7 @@ let YGT_SB_CATALOG = [];
 
   window.rpSubmitDamage = function () {
     var prod = window.ygtPicked("dmg");
-    var qty = parseFloat(String((document.getElementById("rpDmgQty") && document.getElementById("rpDmgQty").value) || "").replace(",", "."));
+    var qty = ygtNum((document.getElementById("rpDmgQty") || {}).value);
     if (!prod) {
       if (typeof showToast === "function") showToast("Önce ürünü seç. Listede yoksa adını yaz.");
       return;
@@ -14657,7 +14675,7 @@ let YGT_SB_CATALOG = [];
   function undoBtn(table, r) {
     if (!currentProfile || currentProfile.role !== "barista" || String(r.created_by) !== String(currentProfile.id)) return "";
     if (Date.now() - new Date(r.created_at).getTime() > 9.5 * 60000) return "";
-    return '<button type="button" class="rp-btn sm" onclick="ygtUndoMine(\'' + table + "','" + esc(r.id) + '\')">Geri al</button>';
+    return '<button type="button" class="rp-btn sm" onclick="ygtUndoMine(\'' + table + "','" + ygtJs(r.id) + '\')">Geri al</button>';
   }
   window.ygtUndoMine = function (table, id) {
     requireConfirm("undo_" + id, "Kaydı geri almak için tekrar dokun", function () {
@@ -14683,7 +14701,7 @@ let YGT_SB_CATALOG = [];
           (parsePhotoUrls(r.photo_url).length ? '<div style="display:flex;gap:4px;flex-wrap:wrap;max-width:110px;">' + parsePhotoUrls(r.photo_url).map(function(u){ return '<img class="rp-thumb" src="'+esc(u)+'" onclick="ygtShowPhoto(this.src)" />'; }).join("") + '</div>' : '') +
           '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:0.85rem;">'+esc(r.name)+' — '+r.qty+' '+esc(r.unit)+'</div>' +
           '<div style="font-size:0.74rem;color:var(--muted);">'+esc(r.reason)+' • '+esc(r.reported_by||"")+(r.approved?" • Onaylı":" • Bekliyor")+'</div></div>' +
-          (canApprove ? '<button type="button" class="rp-btn ok sm" onclick="rpApproveDmg(\''+r.id+'\','+(!r.approved)+')">'+(r.approved?"Onayı kaldır":"Onayla")+'</button>' : '') + undoBtn("damage_logs", r) + ygtRxTag("dmg:" + r.id, parsePhotoUrls(r.photo_url)) +
+          (canApprove ? '<button type="button" class="rp-btn ok sm" onclick="rpApproveDmg(\''+ygtJs(r.id)+'\','+(!r.approved)+')">'+(r.approved?"Onayı kaldır":"Onayla")+'</button>' : '') + undoBtn("damage_logs", r) + ygtRxTag("dmg:" + r.id, parsePhotoUrls(r.photo_url)) +
           '</div>';
       }).join("") : '<p style="font-size:0.83rem;color:var(--muted);text-align:center;padding:10px 0;">Bugün kayıt yok.</p>';
     }).catch(function (err) {
@@ -14821,6 +14839,20 @@ let YGT_SB_CATALOG = [];
     if (typeof playNotifChime === "function") playNotifChime();
     if (typeof ygtDispatchPushEvent === "function") ygtDispatchPushEvent("break_end", "Mola Süresi Doldu", ((currentProfile && currentProfile.full_name) || "Personel") + " — " + ab.mins + " dk mola bitti.", "all");
   }
+  // Gönderilemeyen mola kaydı telefonda bekler, bağlantı gelince gider
+  function brkBox() { return "ygt_break_wait_" + (currentProfile ? currentProfile.id : ""); }
+  function sendBreak(rec) {
+    return sb.from("break_logs").select("status,actual_min").eq("id", rec.id).maybeSingle().then(function (r) {
+      if (r && r.error) throw r.error;
+      if (r && r.data && r.data.status !== "active" && Number(r.data.actual_min) > 0) return;  // müdür bu arada elle düzeltmiş
+      return sb.from("break_logs").upsert(rec).then(function (u) { if (u && u.error) throw u.error; });
+    });
+  }
+  window.ygtFlushBreaks = function () {
+    if (!sb || !currentProfile) return; var key = brkBox(), l = lsGet(key, []); if (!l.length) return;
+    l.reduce(function (p, rec) { return p.then(function () { return sendBreak(rec).then(function () { lsSet(key, lsGet(key, []).filter(function (x) { return x.id !== rec.id; })); }); }); }, Promise.resolve()).then(null, function () {});
+  };
+  window.addEventListener("online", window.ygtFlushBreaks); setInterval(window.ygtFlushBreaks, 30000);
   window.rpEndBreak = function (endAt) {
     var ab = getActiveBreak();
     if (ab) {
@@ -14830,11 +14862,12 @@ let YGT_SB_CATALOG = [];
       logs.unshift({ mins: ab.mins, actualMin: actualMin, startTs: ab.startTs, endTs: now, over: now > ab.endTs });
       saveBreakLogs(logs);
       if (sb && ab.id) {
-        sb.from("break_logs").upsert({
+        var rec = {
           id: ab.id, entry_date: ab.day || todayStr(), staff_name: currentProfile.full_name || currentProfile.username || "Personel",
           planned_min: ab.mins, actual_min: actualMin, status: (now > ab.endTs ? "over" : "done"),
           started_at: new Date(ab.startTs).toISOString(), ended_at: new Date(now).toISOString(), created_by: currentProfile.id
-        }).then(function (r) { if (r && r.error) showToast("Mola kaydı gönderilemedi: " + r.error.message); }, function () { showToast("Mola kaydı gönderilemedi: bağlantı hatası"); });
+        }, key = brkBox(); lsSet(key, lsGet(key, []).concat(rec));
+        sendBreak(rec).then(function () { lsSet(key, lsGet(key, []).filter(function (x) { return x.id !== rec.id; })); }, function () { showToast("İnternet yok. Mola kaydın bağlantı gelince gönderilecek."); });
       }
       setActiveBreak(null);
       if (typeof showToast === "function") showToast("Mola tamamlandı (" + actualMin + " dk)");
@@ -15201,7 +15234,7 @@ let YGT_SB_CATALOG = [];
     if (!isLead || !trnTeam) return '<span style="font-size:0.8rem;color:var(--muted);">' + (reads.length ? reads.length + " kişi okudu" : "Henüz okuyan yok") + "</span>";
     var u = unread(r, reads);
     if (!u.length) return '<span style="font-size:0.8rem;font-weight:700;color:#15803d;">Herkes okudu</span>';
-    return '<div style="flex:1 1 100%;font-size:0.8rem;line-height:1.5;"><b>Okumayan ' + u.length + ' kişi:</b> ' + esc(u.join(", ")) + ' <button type="button" class="rp-btn sm" style="margin-top:6px;" onclick="ygtRemindTraining(this,\'' + esc(r.id) + '\')">Hatırlat</button></div>';
+    return '<div style="flex:1 1 100%;font-size:0.8rem;line-height:1.5;"><b>Okumayan ' + u.length + ' kişi:</b> ' + esc(u.join(", ")) + ' <button type="button" class="rp-btn sm" style="margin-top:6px;" onclick="ygtRemindTraining(this,\''+ygtJs(r.id)+'\')">Hatırlat</button></div>';
   }
   window.ygtRemindTraining = function (btn, id) {
     var r = (window._ygtTrnRows || []).find(function (x) { return String(x.id) === String(id); }); if (!r) return;
@@ -15238,8 +15271,8 @@ let YGT_SB_CATALOG = [];
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
           readLine(r, reads, isLead) +
           '<div style="display:flex;align-items:center;gap:6px;">' +
-          (isLead ? '<button type="button" class="rp-btn sm" onclick="rpOpenEditTraining(\'' + esc(r.id) + '\')">Düzenle</button><button type="button" class="rp-btn sm" style="color:#b91c1c;border-color:rgba(185,28,28,0.35);" onclick="rpDeleteTraining(\'' + esc(r.id) + '\')">Sil</button>' : '') +
-          (iRead ? '<span style="font-size:0.74rem;font-weight:700;color:#16a34a;">✓ Okundu</span>' : '<button type="button" class="rp-btn ok sm" onclick="rpMarkTrainingRead(\'' + esc(r.id) + '\')">Okudum ✓</button>') +
+          (isLead ? '<button type="button" class="rp-btn sm" onclick="rpOpenEditTraining(\''+ygtJs(r.id)+'\')">Düzenle</button><button type="button" class="rp-btn sm" style="color:#b91c1c;border-color:rgba(185,28,28,0.35);" onclick="rpDeleteTraining(\''+ygtJs(r.id)+'\')">Sil</button>' : '') +
+          (iRead ? '<span style="font-size:0.74rem;font-weight:700;color:#16a34a;">✓ Okundu</span>' : '<button type="button" class="rp-btn ok sm" onclick="rpMarkTrainingRead(\''+ygtJs(r.id)+'\')">Okudum ✓</button>') +
           '</div></div>' + ygtRxTag("trn:" + r.id, parsePhotoUrls(r.photo_url)) + '</div>';
       }).join("") : '<div class="rp-card"><p style="font-size:0.84rem;color:var(--muted);text-align:center;margin:0;">Henüz eğitim veya bilgilendirme paylaşılmadı.</p></div>';
     };
@@ -15298,6 +15331,8 @@ let YGT_SB_CATALOG = [];
       if (typeof showToast === "function") showToast("Başlık ve açıklama girin.");
       return;
     }
+    if (window._trnBusy) { showToast("Yayınlanıyor, lütfen bekle."); return; }
+    window._trnBusy = true; var _tb = document.querySelector('[onclick="rpAddTraining()"]'); if (_tb) _tb.disabled = true;
     var upJob = trnPhotos.length
       ? Promise.all(trnPhotos.map(function (ph) {
           return sb ? uploadProofBlob(ph.blob, "training") : Promise.resolve(ph.preview);
@@ -15314,7 +15349,7 @@ let YGT_SB_CATALOG = [];
         showToast("Eğitim/bilgilendirme yayınlandı");
         rpLoadTraining(); rpLoadTrainingStrip();
       });
-    }).then(null, function (e) { showToast("Yayınlanamadı, yazdıkların duruyor: " + ((e && e.message) || "bağlantı hatası")); });
+    }).then(null, function (e) { showToast("Yayınlanamadı, yazdıkların duruyor: " + ((e && e.message) || "bağlantı hatası")); }).then(function () { window._trnBusy = false; if (_tb) _tb.disabled = false; });
   };
   var editTrnExisting = [];
   var editTrnNew = [];
@@ -15624,8 +15659,8 @@ let YGT_SB_CATALOG = [];
             (r.note ? '<div style="font-size:0.74rem;color:var(--text);margin-top:2px;">Not: ' + esc(r.note) + '</div>' : '') +
           '</div>' +
           '<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">' +
-            '<button type="button" class="rp-btn sm" onclick="ygtOpenEditDmg(\'' + r.id + '\')">Düzenle</button>' +
-            '<button type="button" class="rp-btn ok sm" onclick="ygtWasteApprove(\'' + r.id + '\',' + (!r.approved) + ')">' + (r.approved ? "Geri Al" : "Onayla") + '</button>' +
+            '<button type="button" class="rp-btn sm" onclick="ygtOpenEditDmg(\''+ygtJs(r.id)+'\')">Düzenle</button>' +
+            '<button type="button" class="rp-btn ok sm" onclick="ygtWasteApprove(\''+ygtJs(r.id)+'\',' + (!r.approved) + ')">' + (r.approved ? "Geri Al" : "Onayla") + '</button>' +
           '</div>' +
         '</div>';
       }).join("");
@@ -15745,10 +15780,10 @@ let YGT_SB_CATALOG = [];
   window.ygtRefreshManagerPool = function () {
     var body = document.getElementById("ygtPoolBody");
     body.innerHTML = "Yükleniyor...";
-    Promise.all([
-      sb.from("damage_logs").select("*").order("created_at", { ascending: false }).limit(40),
-      sb.from("checklist_entries").select("*").order("updated_at", { ascending: false }).limit(40)
-    ]).then(function (all) {
+    var _pv = function (i) { return (document.getElementById(i) || {}).value || ""; }, _pf = _pv("ygtPoolFrom"), _pt = _pv("ygtPoolTo");
+    var _pq = function (t, c) { var q = sb.from(t).select("*"); if (_pf) q = q.gte("entry_date", _pf); if (_pt) q = q.lte("entry_date", _pt); return q.order(c, { ascending: false }).limit(_pf || _pt ? 1000 : 40); };
+    Promise.all([_pq("damage_logs", "created_at"), _pq("checklist_entries", "updated_at")]).then(function (all) {
+      if ((_pf || _pt) && ((all[0].data || []).length === 1000 || (all[1].data || []).length === 1000)) showToast("Çok kayıt var, son 1000'i gösteriliyor. Tarih aralığını daralt.");
       var fFrom = (document.getElementById("ygtPoolFrom") && document.getElementById("ygtPoolFrom").value) || "";
       var fTo = (document.getElementById("ygtPoolTo") && document.getElementById("ygtPoolTo").value) || "";
       var fAppr = !!(document.getElementById("ygtPoolApprOnly") && document.getElementById("ygtPoolApprOnly").checked);
@@ -15797,8 +15832,8 @@ let YGT_SB_CATALOG = [];
           (r.note ? '<div style="font-size:0.74rem;color:var(--text);margin-top:2px;">Not: ' + esc(r.note) + '</div>' : '') +
           '</div>' +
           '<div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">' +
-            '<button type="button" class="rp-btn sm" onclick="ygtOpenEditDmg(\'' + r.id + '\')">Düzenle</button>' +
-            '<button type="button" class="rp-btn ok sm" onclick="ygtMgrApprove(\'' + r.id + '\',' + (!r.approved) + ')">' + (r.approved ? "Onayı kaldır" : "Onayla") + '</button>' +
+            '<button type="button" class="rp-btn sm" onclick="ygtOpenEditDmg(\''+ygtJs(r.id)+'\')">Düzenle</button>' +
+            '<button type="button" class="rp-btn ok sm" onclick="ygtMgrApprove(\''+ygtJs(r.id)+'\',' + (!r.approved) + ')">' + (r.approved ? "Onayı kaldır" : "Onayla") + '</button>' +
           '</div>' + ygtRxTag("dmg:" + r.id, photos) + '</div>';
       };
 
@@ -16441,7 +16476,7 @@ let YGT_SB_CATALOG = [];
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v10.8 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v10.9 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -16547,7 +16582,7 @@ let YGT_SB_CATALOG = [];
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v10.8"; window.YGT_VER = YGT_VER;
+  var YGT_VER = "v10.9"; window.YGT_VER = YGT_VER;
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
@@ -16989,12 +17024,10 @@ let YGT_SB_CATALOG = [];
         base.hideForStaff = !!rp.hideForStaff;
         return base;
       });
+      // Müdürün fiyatlı listesi ayrı durur; aynı telefonda müdür girince geri gelir. Fiyatsız liste cihaza yazılmaz
+      if (!window._ygtOwnPool) window._ygtOwnPool = JSON.stringify({ g: groups, p: products });
       groups.splice.apply(groups, [0, groups.length].concat(nextGroups));
       products.splice.apply(products, [0, products.length].concat(nextProds));
-      if (typeof KEYS !== "undefined") {
-        localStorage.setItem(KEYS.groups, JSON.stringify(groups));
-        localStorage.setItem(KEYS.products, JSON.stringify(products));
-      }
       if (typeof renderPool === "function") renderPool();
       if (typeof renderGroupManager === "function") renderGroupManager();
       if (typeof renderPoolGroupItems === "function") renderPoolGroupItems();
@@ -17567,7 +17600,7 @@ let YGT_SB_CATALOG = [];
       return '<div class="ygt-std-card" style="padding:16px;margin-bottom:14px;">' +
         '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;">' +
         '<h3 style="margin:0;font-size:1.06rem;font-weight:800;line-height:1.3;">' + escHtml(it.title || "") + '</h3>' +
-        (isMgr ? '<div style="display:flex;gap:6px;flex-shrink:0;"><button type="button" class="rp-btn sm" onclick="ygtOpenStdForm(\'' + escHtml(it.id) + '\')">Düzenle</button><button type="button" class="rp-btn sm" style="color:#d30303;" onclick="ygtDeleteStandard(\'' + escHtml(it.id) + '\')">Sil</button></div>' : '') +
+        (isMgr ? '<div style="display:flex;gap:6px;flex-shrink:0;"><button type="button" class="rp-btn sm" onclick="ygtOpenStdForm(\''+ygtJs(it.id)+'\')">Düzenle</button><button type="button" class="rp-btn sm" style="color:#d30303;" onclick="ygtDeleteStandard(\''+ygtJs(it.id)+'\')">Sil</button></div>' : '') +
         '</div>' +
         (it.body ? '<div style="font-size:0.9rem;line-height:1.6;white-space:pre-line;color:var(--text-secondary,var(--text));">' + escHtml(it.body) + '</div>' : '') +
         phHtml + '</div>';
@@ -18215,8 +18248,8 @@ let YGT_SB_CATALOG = [];
         id: dt + "_" + t.id,
         entry_date: dt,
         task_id: String(t.id),
-        done: false,
-        done_by: "Atanan: " + who,
+        done: !!cur.done,  // yayınlamadan önce konan tik korunur
+        done_by: (cur.done ? "✓ " : "Atanan: ") + who,
         updated_at: new Date().toISOString()
       });
     });
@@ -18243,7 +18276,7 @@ let YGT_SB_CATALOG = [];
       }
       if (typeof ygtDispatchPushEvent === "function") {
         ygtDispatchPushEvent("task", "Görev Çizelgesi Yayınlandı", "Size atanan görevler var. Çizelgeyi açıp kontrol edin.", "all",
-          upserts.map(function (x) { return x.done_by.replace(/^Atanan:\s*/, ""); }).join(" & "));
+          upserts.map(function (x) { return x.done_by.replace(/^Atanan:\s*|^✓\s*/, ""); }).join(" & "));
       }
       upserts.forEach(function (u) { delete pend[dt + "|" + u.task_id]; }); pull(dt);
       if (typeof showToast === "function") showToast(upserts.length + " görev canlı yayınlandı!");
@@ -18463,9 +18496,9 @@ let YGT_SB_CATALOG = [];
       } else {
         html += mine.map(function (it) {
           var isSel = (curVal === String(it.id));
-          var safeId = escHtml(String(it.id)).replace(/'/g, "&#39;");
-          var safeRaw = escHtml(it.rawTitle).replace(/'/g, "&#39;");
-          return '<button type="button" onclick="window.rpPickExtraTask(\'' + safeId + '\',\'' + safeRaw + '\',\'' + escHtml(it.cat) + '\')" ' +
+          var safeId = ygtJs(it.id);
+          var safeRaw = ygtJs(it.rawTitle);
+          return '<button type="button" onclick="window.rpPickExtraTask(\'' + safeId + '\',\'' + safeRaw + '\',\''+ygtJs(it.cat)+'\')" ' +
             'style="width:100%;text-align:left;display:flex;align-items:flex-start;gap:10px;padding:11px 12px;margin-bottom:8px;border-radius:12px;cursor:pointer;' +
             'border:1px solid ' + (isSel ? 'rgba(16,185,129,0.55)' : 'var(--border)') + ';background:' + (isSel ? 'rgba(16,185,129,0.1)' : 'var(--bg)') + ';color:var(--text);">' +
             '<span style="width:22px;height:22px;border-radius:7px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:900;' +
@@ -18670,29 +18703,32 @@ let YGT_SB_CATALOG = [];
     }
     return m;
   }
-  function pick(base, local, remote) {
+  // Yalnızca "ekle" ile girilen sayılar: iki cihazın eklediği toplanır
+  var ADD = { staffSales: "entries", monthlySessions: "counts" };
+  function pick(base, local, remote, add) {
     if (same(local, remote)) return local;
     if (same(local, base)) return remote;
     if (same(remote, base)) return local;
     if (local === undefined) return remote;   // biri sildi, diğeri düzenledi: düzenleneni koru
     if (remote === undefined) return local;
-    if (Array.isArray(local) && Array.isArray(remote)) return mergeArr(Array.isArray(base) ? base : [], local, remote);
+    if (Array.isArray(local) && Array.isArray(remote)) return mergeArr(Array.isArray(base) ? base : [], local, remote, add);
+    if (add === true && typeof local === "number" && typeof remote === "number") return Math.max(0, Math.round((local + remote - (Number(base) || 0)) * 1000) / 1000);
     if (local && remote && typeof local === "object" && typeof remote === "object" && !Array.isArray(local) && !Array.isArray(remote)) {
       var b = (base && typeof base === "object" && !Array.isArray(base)) ? base : {};
       var out = {};
       Object.keys(Object.assign({}, local, remote)).forEach(function (k) {
-        var v = pick(b[k], local[k], remote[k]);
+        var v = pick(b[k], local[k], remote[k], add === true || k === add ? true : typeof add === "string" ? add : undefined);
         if (v !== undefined) out[k] = v;
       });
       return out;
     }
     return local;
   }
-  function mergeArr(base, local, remote) {
+  function mergeArr(base, local, remote, add) {
     var B = indexOfItems(base), L = indexOfItems(local), R = indexOfItems(remote);
     if (!B || !L || !R) return local;
     var out = [];
-    L.forEach(function (v, k) { var r = pick(B.get(k), v, R.get(k)); if (r !== undefined) out.push([k, r]); });
+    L.forEach(function (v, k) { var r = pick(B.get(k), v, R.get(k), add); if (r !== undefined) out.push([k, r]); });
     var prev = null;
     R.forEach(function (v, k) {
       if (!L.has(k)) {
@@ -18705,7 +18741,7 @@ let YGT_SB_CATALOG = [];
     });
     return out.map(function (e) { return e[1]; });
   }
-  window.ygtMerge3 = function (b, l, r) { return clone(pick(b, l, r)); };
+  window.ygtMerge3 = function (b, l, r, a) { return clone(pick(b, l, r, a)); };
 
   /* ---------- 3. Cihaz içi kalıcı depo (IndexedDB) ---------- */
   var dbP = null;
@@ -18769,7 +18805,7 @@ let YGT_SB_CATALOG = [];
 
   var CLOUD_ROWS = ["active_recipes", "active_standards", "active_settings", "active_store_info"];
   window.exportFullBackup = function () {
-    var b = buildBackup(), sb = window.ygtGetSb(), miss = "";
+    var b = buildBackup(), sb = window.ygtGetSb(), miss = ""; b.storeUrl = window.YGT_CONFIG.sbUrl;
     return Promise.resolve(sb.from("shift_plans").select("id,title,data").in("id", CLOUD_ROWS)).then(function (r) { if (!r || r.error) throw new Error("okunamadı"); b.cloud = r.data || []; }).catch(function () { miss = " Reçeteler ve standartlar alınamadı, internet varken yeniden al."; }).then(function () {
       var blob = new Blob([JSON.stringify(b, null, 2)], { type: "application/json;charset=utf-8" });
       var url = URL.createObjectURL(blob), a = document.createElement("a");
@@ -18785,6 +18821,15 @@ let YGT_SB_CATALOG = [];
   function restoreBackup(parsed) {
     var data = parsed && parsed.data && typeof parsed.data === "object" ? parsed.data : parsed;
     if (!data || typeof data !== "object") throw new Error("format");
+    var obj = function (x) { return !!x && typeof x === "object" && !Array.isArray(x); };
+    Object.keys(BACKUP_MAP).forEach(function (k) {  // bozuk bir bölüm varsa hiçbiri yüklenmez
+      var v = data[k], n = BACKUP_MAP[k]; if (v === undefined) return;
+      if (!validFor(n, v)) throw new Error("format");
+      if (n === "groups" ? !v.every(function (g) { return typeof g === "string"; }) : SECTIONS[n].arr && !v.every(function (x) { return obj(x) && x.id !== undefined && x.id !== null; })) throw new Error("format");
+      if (n === "products" && !v.every(function (p) { return typeof p.name === "string"; })) throw new Error("format");
+      if (n === "staffSales" && (!Array.isArray(v.metrics) || !obj(v.entries))) throw new Error("format");
+      if (n === "checklistsData" && !obj(v.templates)) throw new Error("format");
+    });
     var writes = {};
     Object.keys(BACKUP_MAP).forEach(function (k) {
       if (data[k] !== undefined && validFor(BACKUP_MAP[k], data[k])) writes[SECTIONS[BACKUP_MAP[k]].key] = JSON.stringify(data[k]);
@@ -18822,7 +18867,9 @@ let YGT_SB_CATALOG = [];
     file.text().then(function (t) {
       input.value = "";
       var parsed; try { parsed = JSON.parse(t); } catch (e) { throw new Error("format"); }
-      if (!confirm("Bu yedekteki veriler şu anki verilerin yerine geçecek ve diğer müdür cihazlarına da yansıyacak. Devam edilsin mi?")) return;
+      var here = window.YGT_CONFIG.sbUrl, d = (parsed && parsed.data) || {};
+      if (parsed && parsed.storeUrl && parsed.storeUrl !== here && !confirm("DİKKAT: Bu yedek BAŞKA BİR MAĞAZAYA ait. Yüklersen bu mağazanın verileri silinip onlarınki gelir. Yine de devam edilsin mi?")) return;
+      if (!confirm("Yedekte " + ((d.products || []).length) + " ürün, " + ((d.staff || []).length) + " personel var" + ((d.staff || [])[0] ? " (" + d.staff.slice(0, 2).map(function (x) { return x && x.name; }).join(", ") + "...)" : "") + ".\n\nBu yedekteki veriler şu anki verilerin yerine geçecek ve diğer müdür cihazlarına da yansıyacak. Devam edilsin mi?")) return;
       return restoreBackup(parsed);
     }).catch(restoreError);
   };
@@ -18915,9 +18962,23 @@ let YGT_SB_CATALOG = [];
     try { if (activeMonthlyId && activeMonthlyGroup) renderMonthlyItems(); else if (activeMonthlyId) renderMonthlyGroups(); } catch (e) {}
   }
 
+  // Bütün bölümler cihaza yazılabildi mi? Yazılamadıysa ortak hâl de saklanmaz; yoksa sonraki açılışta eski veri yeni sanılır
+  // Aynı cihazda açık başka bir sekmenin yazdığı kayıt ezilmez
+  var foreign = {};
+  window.addEventListener("storage", function (e) { if (e.key) foreign[e.key] = true; });
+  function persisted() {
+    var ok = true;
+    NAMES.forEach(function (n) { var v = JSON.stringify(SECTIONS[n].get()), k = SECTIONS[n].key; if (localStorage.getItem(k) === v) { delete foreign[k]; return; } if (foreign[k]) return; try { localStorage.setItem(k, v); } catch (e) { ok = false; } });
+    storageOk = ok; return ok;
+  }
+  // Personel oturumunda değişen ürün listesini müdürün kendi listesiyle geri değiştirir
+  function ownPool() {
+    if (window._ygtOwnPool) { try { var o = JSON.parse(window._ygtOwnPool); groups = o.g; products = o.p; } catch (e) {} window._ygtOwnPool = null; }
+  }
+  var pending = null, start = null;
   function remember(rev, data, uid) {
-    base = { rev: rev, data: data, uid: uid };
-    var p = storageOk ? idbSet(BASE_KEY, base) : idbDel(BASE_KEY);
+    base = { rev: rev, data: data, uid: uid }; pending = null;
+    var p = persisted() ? idbSet(BASE_KEY, base) : idbDel(BASE_KEY);
     return p.catch(function (e) { console.warn("[senkron] yerel kayıt", e); });
   }
 
@@ -18927,10 +18988,19 @@ let YGT_SB_CATALOG = [];
       try { base = (await idbGet(BASE_KEY)) || null; } catch (e) { base = null; }
       if (base && base.uid !== uid) base = null;
       baseLoaded = true;
+      // Eski sürümde sıfırlanmış fiyatlar bir kez onarılır
+      if (base && localStorage.getItem("ygt_price_fix") !== "1") {
+        var bp = {}; ((base.data && base.data.products) || []).forEach(function (p) { bp[p.id] = p.unitPrice; });
+        products.forEach(function (p) { if (!p.unitPrice && bp[p.id] > 0) p.unitPrice = bp[p.id]; });
+        try { localStorage.setItem("ygt_price_fix", "1"); } catch (e) {}
+      }
     }
     for (var attempt = 0; attempt < 6; attempt++) {
       var remote = await fetchRemote();
       if (!stillMe()) return;
+      // Yanıtı kaybolmuş ama ulaşmış kayıt: ortak hâl odur
+      if (pending && remote.rev && Date.parse(remote.rev) === Date.parse(pending.rev)) base = { rev: remote.rev, data: pending.data, uid: uid };
+      pending = null;
       var force = localStorage.getItem(FORCE_KEY) === "1";
       if (!base && !force) { try { await takeSnapshot("senkron-oncesi"); } catch (e) {} if (!stillMe()) return; }
       var local = collect(), merged = {}, known = {};
@@ -18939,9 +19009,9 @@ let YGT_SB_CATALOG = [];
         var r = has ? remote.data[n] : undefined;
         if (has) known[n] = r;
         if (!has || force) merged[n] = local[n];
-        else if (!base) merged[n] = LOCAL_FIRST[n] ? pick(undefined, r, local[n]) : r;                       // cihazın ilk senkronu: bulut esas
+        else if (!base) merged[n] = LOCAL_FIRST[n] ? pick(undefined, r, local[n]) : start && start.uid === uid ? pick(start.data[n], local[n], r, ADD[n]) : r;  // cihazın ilk senkronu: bulut esas, girişten sonra eklenenler korunur
         else if (base.data[n] === undefined) merged[n] = pick(undefined, r, local[n]);  // bölüm bu cihazda ilk kez senkronlanıyor: bulut öncelikli birleşir
-        else merged[n] = pick(base.data[n], local[n], r);
+        else merged[n] = pick(base.data[n], local[n], r, ADD[n]);
         if (merged[n] === undefined) merged[n] = local[n];
       });
       merged = clone(merged);
@@ -18953,6 +19023,7 @@ let YGT_SB_CATALOG = [];
       }
       var row = { id: STATE_ID, data: merged, updated_at: new Date().toISOString() };
       if (table === "shift_plans") row.title = "YGT OPS Tam Senkron";
+      pending = { rev: row.updated_at, data: merged };
       var q = window.ygtGetSb().from(table), w;
       w = remote.rev
         ? await q.update(row).eq("id", STATE_ID).eq("updated_at", remote.rev).select("updated_at")
@@ -18972,6 +19043,7 @@ let YGT_SB_CATALOG = [];
     if (!isMgr() || !window.ygtGetSb() || restoring) return Promise.resolve();
     if (running) { again = true; return running; }
     var uid = window.currentProfile.id;
+    ownPool(); if (!start || start.uid !== uid) start = { uid: uid, data: collect() };
     running = syncOnce(uid).then(function () {
       if (!isMgr() || window.currentProfile.id !== uid) return;
       window.ygtMgrSyncReady = true;
@@ -19019,8 +19091,8 @@ let YGT_SB_CATALOG = [];
   var origSaveAll = window.saveAll;
   window.saveAll = function () {
     var ok = origSaveAll.apply(this, arguments);
-    storageOk = ok !== false;
-    if (storageOk) window.ygtPushMgrState();
+    if (ok === false) storageOk = false;
+    window.ygtPushMgrState();
     return ok;
   };
   window.addEventListener("online", function () { sync(); });
@@ -19349,7 +19421,7 @@ let YGT_SB_CATALOG = [];
   var toast = function (m) { if (typeof showToast === "function") showToast(m); };
   var h = function (s) { return String(s === undefined || s === null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var num = function (n) { return Number(n).toLocaleString("tr-TR", { maximumFractionDigits: 3 }); };
-  var parse = function (v) { var n = parseFloat(String(v).trim().replace(",", ".")); return isFinite(n) && n > 0 ? Math.round(n * 1000) / 1000 : 0; };
+  var parse = function (v) { var n = window.ygtNum(v); return isFinite(n) && n > 0 ? Math.round(n * 1000) / 1000 : 0; };
   var iso = function (d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   function today() { var d = new Date(); if (d.getHours() < 5) d.setDate(d.getDate() - 1); return iso(d); }
   function add(s, n) { var d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return iso(d); }
@@ -20131,6 +20203,24 @@ create policy proofs_social_delete_own on storage.objects for delete to authenti
 
 commit;
 notify pgrst, 'reload schema';
+
+-- YGT OPS: güvenlik eki. Hiçbir kaydı silmez, tekrar çalıştırılabilir.
+begin;
+-- Eski sürümden kalan müdür verisini (personel telefonları, fiyatlar) personel hesabı okuyamaz
+drop policy if exists plans_read on public.shift_plans;
+create policy plans_read on public.shift_plans for select to authenticated using ((select public.is_staff()) and id::text <> 'active_mgr_state');
+
+-- Kayıt numarasında tırnak veya HTML işareti olamaz (yalnızca yeni kayıtlara bakar)
+do $$ declare t text; begin
+  foreach t in array array['damage_logs','staff_drinks','checklist_entries','break_logs','training_posts','wc_logs'] loop
+    if to_regclass('public.' || t) is not null then
+      execute format('alter table public.%I drop constraint if exists ygt_safe_id', t);
+      execute format($c$alter table public.%I add constraint ygt_safe_id check (id::text !~ '[<>"''`&\\]') not valid$c$, t);
+    end if;
+  end loop;
+end $$;
+commit;
+notify pgrst, 'reload schema';
 </script>
 <script id="ygtRecipesScript">
 /* Reçete = ad + yazı + fotoğraf. Başka seçenek yok. */
@@ -20803,6 +20893,7 @@ export async function handler(req: Request): Promise<Response> {
     const all = await db("profiles?select=*") as Profile[];
     const me = all.find((p) => p.id === uid);
     if (!me) return reply({ error: "Profil bulunamadı" }, 403);
+    if (!["mudur", "head_barista", "barista"].includes(me.role)) return reply({ error: "Hesap henüz onaylanmamış" }, 403);
 
     if (q.action === "key") {
       await ensureCron(req.headers.get("apikey") || "").catch((e) => console.error("cron", e));
@@ -21220,6 +21311,13 @@ notify pgrst, 'reload schema';
     var sb = window.ygtGetSb(), ok = function (r) { if (r && r.error) throw r.error; };
     var jobs = [["damage_logs", "reported_by"], ["staff_drinks", "staff_name"], ["break_logs", "staff_name"]].map(function (t) { var v = {}; v[t[1]] = name; return sb.from(t[0]).update(v).eq(t[1], old).then(ok); });
     if (!skipProfile) jobs.push(sb.from("profiles").select("id,full_name").then(function (r) { ok(r); var m = r.data.filter(function (p) { return K(p.full_name) === K(old); }); if (m.length !== 1 || m[0].full_name === name) return; var was = m[0].full_name; return sb.from("profiles").update({ full_name: name }).eq("id", m[0].id).select("id").then(function (x) { ok(x); if (was !== old) return cloud(was, name, true); }); }));
+    // Bugün ve sonrasındaki atanmış görevler yeni adla görünür
+    jobs.push(sb.from("checklist_entries").select("id,done_by").gte("entry_date", ssTodayISO()).then(function (r) {
+      ok(r); return Promise.all(r.data.map(function (x) {
+        var m = String(x.done_by || "").match(/^(Atanan:\s*|✓\s*|Ekstra:\s*)?([\s\S]*?)( — [\s\S]*)?$/), parts = m[2].split(/\s*&\s*/), n = parts.map(function (p) { return K(p) === K(old) ? name : p; }); if (n.join() === parts.join()) return;
+        return sb.from("checklist_entries").update({ done_by: (m[1] || "") + n.join(" & ") + (m[3] || "") }).eq("id", x.id).then(ok);
+      }));
+    }));
     return Promise.all(jobs);
   }
   // Hesap ekranından ad değişince personel listesi de uyar
@@ -21387,7 +21485,13 @@ notify pgrst, 'reload schema';
       if (typeof window.rpLoadTraining === "function") window.rpLoadTraining();
     };
     if (sb) {
-      sb.from("training_posts").delete().eq("id", id).then(function (res) {
+      // Açılışta tam ekran çıkan duyuru buysa o da kalkar
+      var job = sb.from("training_posts").select("title,body").eq("id", id).maybeSingle().then(function (p) {
+        if (!p || !p.data) return; return sb.from("shift_plans").select("data").eq("id", "active_splash_announcement").maybeSingle().then(function (x) {
+          var d = x && x.data && x.data.data; if (d && d.title === p.data.title && d.body === p.data.body) return sb.from("shift_plans").delete().eq("id", "active_splash_announcement");
+        });
+      }).then(null, function () {});
+      job.then(function () { return sb.from("training_posts").delete().eq("id", id); }).then(function (res) {
         if (res && res.error) {
           if (typeof showToast === "function") showToast("Silinemedi: " + (res.error.message || "Hata"));
           return;
@@ -21518,7 +21622,7 @@ notify pgrst, 'reload schema';
             var tBadge = p.tasksTotal > 0
               ? '<span style="font-size:0.66rem;padding:2px 6px;border-radius:999px;background:' + (p.tasksDone >= p.tasksTotal ? 'rgba(16,185,129,0.16);color:#10b981' : 'rgba(245,158,11,0.16);color:#f59e0b') + ';">' + p.tasksDone + '/' + p.tasksTotal + ' görev</span>'
               : '';
-            return '<button type="button" class="mini-btn" onclick="window.ygtOpenStaffDayPhotos(\'' + sn + '\')" style="display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border-radius:999px;font-weight:700;flex-wrap:wrap;">' +
+            return '<button type="button" class="mini-btn" onclick="window.ygtOpenStaffDayPhotos(\'' + ygtJs(p.name) + '\')" style="display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border-radius:999px;font-weight:700;flex-wrap:wrap;">' +
               ygtAvTag("", p.name, 26) + '<span>' + sn + '</span>' + tBadge +
               '<span style="font-size:0.66rem;padding:2px 6px;border-radius:999px;background:' + (p.photos > 0 ? 'rgba(16,185,129,0.16);color:#10b981' : 'rgba(148,163,184,0.18);color:var(--muted)') + ';">' + p.photos + ' foto</span>' +
             '</button>';
@@ -22084,6 +22188,8 @@ notify pgrst, 'reload schema';
     var a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
     if (window.ygtMgrSyncBusy && window.ygtMgrSyncBusy()) return false;
+    var draft = [].some.call(document.querySelectorAll('textarea, [contenteditable="true"]'), function (e) { return !!(e.tagName === "TEXTAREA" ? e.value !== e.defaultValue && e.value.trim() : e.textContent.trim()); });
+    if (draft || (window._rpExtraPhotos || []).length || document.querySelector('#rpDmgPhotoBox img, #scPrev img, .ygt-sheet:not([hidden]), .yg-page:not([hidden])')) return false;
     try { if (Date.now() - Number(localStorage.getItem(LAST_KEY) || 0) < 600000) return false; } catch (e) { return false; }
     return true;
   }
@@ -22320,7 +22426,7 @@ notify pgrst, 'reload schema';
         var tBadge = p.tasksTotal > 0
           ? '<span style="font-size:0.66rem;padding:2px 6px;border-radius:999px;background:' + (p.tasksDone >= p.tasksTotal ? 'rgba(16,185,129,0.16);color:#10b981' : 'rgba(245,158,11,0.16);color:#f59e0b') + ';">' + p.tasksDone + '/' + p.tasksTotal + ' görev</span>'
           : '';
-        return '<button type="button" class="rp-btn sm" onclick="window.ygtOpenStaffDayPhotos(\'' + sn + '\')" style="display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border-radius:999px;font-weight:700;flex-wrap:wrap;">' +
+        return '<button type="button" class="rp-btn sm" onclick="window.ygtOpenStaffDayPhotos(\'' + ygtJs(p.name) + '\')" style="display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border-radius:999px;font-weight:700;flex-wrap:wrap;">' +
           ygtAvTag("", p.name, 26) + '<span>' + escS(p.name) + '</span>' + tBadge +
           '<span style="font-size:0.66rem;padding:2px 6px;border-radius:999px;background:' + (p.photos > 0 ? 'rgba(16,185,129,0.16);color:#10b981' : 'rgba(148,163,184,0.18);color:var(--muted)') + ';">' + p.photos + ' foto</span>' +
         '</button>';
