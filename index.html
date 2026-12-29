@@ -6167,7 +6167,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.1 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.2 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -13083,7 +13083,8 @@ renderActionReport();
     <video id="ygtLiveCamVideo" autoplay playsinline muted></video>
     <div id="ygtLiveCamErr" style="display:none;color:#fff;text-align:center;padding:24px;max-width:340px;">Kameraya erişilemedi. Tarayıcı ayarlarından kamera iznini açın. Galeriden seçim kapalıdır.</div>
   </div>
-  <div style="padding:20px 16px 32px;background:rgba(0,0,0,0.75);display:flex;justify-content:center;">
+  <div style="padding:20px 16px 32px;background:rgba(0,0,0,0.75);position:relative;display:flex;justify-content:center;">
+    <button type="button" id="ygtCamFlip" onclick="ygtFlipCam()" aria-label="Kamerayı çevir" style="display:none;position:absolute;right:20px;top:32px;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,0.16);color:#fff;cursor:pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-3.500L3 10M3 4v6h6M4 13a8 8 0 0 0 14.500 3.500L21 14M21 20v-6h-6"/></svg></button>
     <button type="button" id="ygtCamShutter" onclick="ygtCaptureCam()" style="width:68px;height:68px;border-radius:50%;border:4px solid #fff;background:#d30303;cursor:pointer;" aria-label="Fotoğraf Çek"></button>
   </div>
 </div>
@@ -15845,13 +15846,56 @@ let YGT_SB_CATALOG = [];
     camTarget = target;
     var m = document.getElementById("ygtLiveCamModal"), v = document.getElementById("ygtLiveCamVideo"), e = document.getElementById("ygtLiveCamErr"), s = document.getElementById("ygtCamShutter");
     m.classList.add("open"); e.style.display = "none"; v.style.display = "block"; s.style.display = "block";
+    document.getElementById("ygtCamFlip").style.display = "none";
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { v.style.display="none"; s.style.display="none"; e.style.display="block"; return; }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false })
-      .then(function (st) { camStream = st; v.srcObject = st; })
-      .catch(function () { v.style.display="none"; s.style.display="none"; e.style.display="block"; });
+    var kayit = ""; try { kayit = localStorage.getItem("ygt_cam") || ""; } catch (x) {}
+    camStart(kayit);
+  };
+  // Arka kamera şart koşulur; bazı telefonlar "tercihen arka" isteğine ön kamerayla cevap veriyor
+  var camSeq = 0;
+  function camStop() { if (camStream) { camStream.getTracks().forEach(function (t) { t.stop(); }); camStream = null; } }
+  function camList() { return navigator.mediaDevices.enumerateDevices().then(function (l) { return l.filter(function (d) { return d.kind === "videoinput" && d.deviceId; }); }, function () { return []; }); }
+  function camStart(id) {
+    var no = ++camSeq, v = document.getElementById("ygtLiveCamVideo");
+    camStop();
+    var dene = [{ facingMode: { exact: "environment" } }, { facingMode: { ideal: "environment" } }, {}];
+    if (id) dene.unshift({ deviceId: { exact: id } });
+    var ac = function (i) {
+      return navigator.mediaDevices.getUserMedia({ video: Object.assign({ width: { ideal: 1280 } }, dene[i]), audio: false }).catch(function (x) {
+        if (i + 1 >= dene.length || (x && (x.name === "NotAllowedError" || x.name === "SecurityError"))) throw x;
+        return ac(i + 1);
+      });
+    };
+    ac(0).then(function (st) {
+      if (no !== camSeq) { st.getTracks().forEach(function (t) { t.stop(); }); return; }  // bu arada kapandı
+      camStream = st; v.srcObject = st;
+      camList().then(function (l) {
+        if (no !== camSeq) return;
+        document.getElementById("ygtCamFlip").style.display = l.length > 1 ? "flex" : "none";
+        var tr = st.getVideoTracks()[0], set = (tr && tr.getSettings) ? tr.getSettings() : {};
+        if (id && set.deviceId === id) return;  // kişinin kendi seçtiği kamera
+        if (set.facingMode !== "user" && !/front|user|selfie|ön /i.test((tr && tr.label) || "")) return;
+        var arka = l.filter(function (d) { return d.deviceId !== set.deviceId && /back|rear|environment|arka/i.test(d.label); })[0];
+        if (arka) camStart(arka.deviceId);
+      });
+    }).catch(function (x) {
+      if (no !== camSeq) return;
+      console.warn("[kamera]", x);
+      v.style.display = "none"; document.getElementById("ygtCamShutter").style.display = "none"; document.getElementById("ygtCamFlip").style.display = "none"; document.getElementById("ygtLiveCamErr").style.display = "block";
+    });
+  }
+  // Çevir: sıradaki kameraya geçer, seçim bu telefonda hatırlanır
+  window.ygtFlipCam = function () {
+    var tr = camStream && camStream.getVideoTracks()[0], cur = tr && tr.getSettings ? tr.getSettings().deviceId : "", no = camSeq;
+    camList().then(function (l) {
+      if (no !== camSeq || l.length < 2) return;
+      var i = l.findIndex(function (d) { return d.deviceId === cur; }), y = l[(i + 1) % l.length].deviceId;
+      try { localStorage.setItem("ygt_cam", y); } catch (x) {}
+      camStart(y);
+    });
   };
   window.ygtCloseCam = function () {
-    if (camStream) { camStream.getTracks().forEach(function (t) { t.stop(); }); camStream = null; }
+    camSeq++; camStop();
     document.getElementById("ygtLiveCamVideo").srcObject = null;
     document.getElementById("ygtLiveCamModal").classList.remove("open");
   };
@@ -16424,7 +16468,7 @@ let YGT_SB_CATALOG = [];
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.1 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.2 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -16530,7 +16574,7 @@ let YGT_SB_CATALOG = [];
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v11.1"; window.YGT_VER = YGT_VER;
+  var YGT_VER = "v11.2"; window.YGT_VER = YGT_VER;
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
