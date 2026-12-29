@@ -8,7 +8,7 @@
 <link rel="shortcut icon" href="icon-192.png?v=962" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   :root {
     --bg: #f6f7f9;
@@ -3474,9 +3474,6 @@
   }
 </style>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script>window.supabase || document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"><\/script>');</script>
-<script>window.supabase || addEventListener("DOMContentLoaded", function () { document.body.innerHTML = '<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:16px/1.5 system-ui;background:#121116;color:#fff"><b style="font-size:20px">Uygulama yüklenemedi</b><span>İnternet bağlantını kontrol edip yeniden dene. Kayıtların duruyor.</span><button onclick="location.reload()" style="min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#d80a0a;color:#fff;font:700 16px system-ui">Yeniden dene</button></div>'; });</script>
 <script id="ygtConfigScript">
 /* Sunucu ayarları tek yerde. Uygulama tek bir Supabase bağlantısı kullanır. */
 // Düğme içine yazılan metin: harf, rakam ve birkaç işaret dışındaki her şey \\uXXXX olur, tırnak kaçıramaz
@@ -5846,6 +5843,20 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
   <div class="ygt-splash-sub">OPERASYON YÖNETİM SİSTEMİ</div>
 </div>
 
+<script>
+setTimeout(function () {
+  if (window.supabase || document.readyState !== "loading") return;
+  var sp = document.getElementById("ygtSplashOverlay"), d = document.createElement("div");
+  d.id = "ygtSlowMsg"; d.setAttribute("role", "status"); d.style.cssText = "position:relative;z-index:5;margin:22px 20px 0;padding:18px 20px;border-radius:16px;background:#17151a;text-align:center;font:600 16px/1.45 system-ui,sans-serif;color:#fff";
+  d.innerHTML = 'İnternet çok yavaş, bekleniyor.<br>Wi-Fi’yi kapatıp mobil veriyle dene.<br><button type="button" onclick="location.reload()" style="margin-top:14px;min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#d80a0a;color:#fff;font:700 16px system-ui,sans-serif">Tekrar dene</button>';
+  if (sp) sp.appendChild(d);
+}, 7000);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>window.supabase || document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"><\/script>');</script>
+<script>window.supabase || addEventListener("DOMContentLoaded", function () { document.body.innerHTML = '<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:16px/1.5 system-ui;background:#121116;color:#fff"><b style="font-size:20px">Uygulama yüklenemedi</b><span>İnternet bağlantını kontrol edip yeniden dene. Kayıtların duruyor.</span><button onclick="location.reload()" style="min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#d80a0a;color:#fff;font:700 16px system-ui">Yeniden dene</button></div>'; });</script>
+<script>(function (d) { if (d) d.remove(); })(document.getElementById("ygtSlowMsg"));</script>
+
 <!-- YGT OPS CORPORATE LANDING GATE -->
 <div id="ygtLandingGate" aria-label="YGT OPS Tanıtım">
   <div class="ygt-lp-bg" aria-hidden="true"></div>
@@ -6167,7 +6178,7 @@ body.ygt-logged-in.ygt-on-home #ygtNotifBtn { display: inline-flex; }
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.2 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.3 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -16468,7 +16479,7 @@ let YGT_SB_CATALOG = [];
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.2 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.3 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -16574,7 +16585,7 @@ let YGT_SB_CATALOG = [];
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v11.2"; window.YGT_VER = YGT_VER;
+  var YGT_VER = "v11.3"; window.YGT_VER = YGT_VER;
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */

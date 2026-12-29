@@ -1,4 +1,4 @@
-/* YGT OPS service worker - v9.63 */
+/* YGT OPS service worker - v11.3 */
 var APP_URL = self.registration.scope;
 
 var OFFLINE_HTML = '<!doctype html><html lang="tr"><head><meta charset="utf-8">' +
@@ -17,14 +17,36 @@ self.addEventListener("activate", function (e) {
   e.waitUntil(self.clients.claim());
 });
 
-// Sayfa her zaman sunucudan sorulur; boylece yeni surum hemen gelir.
+// Sayfa once sunucudan sorulur. Ag 5 saniye cevap vermezse telefondaki son kopya acilir, beyaz ekran kalmaz.
+var STORE = "ygt-sayfa-1", LIB = /\/@supabase\/supabase-js@[\d.]+\/dist\/umd\/supabase\.min\.js$/;
+
+function openPage(e) {
+  var url = e.request.url, isApp = url.split(/[?#]/)[0].replace(/index\.html$/, "") === APP_URL;
+  var net = fetch(url, { cache: "no-cache", credentials: "same-origin" }).then(function (r) {
+    if (r.ok && isApp) { var c = r.clone(); e.waitUntil(caches.open(STORE).then(function (s) { return s.put(APP_URL, c); }).catch(function () {})); }
+    return r;
+  });
+  e.waitUntil(net.catch(function () {}));
+  var old = isApp ? caches.match(APP_URL).catch(function () {}) : Promise.resolve();
+  return old.then(function (o) {
+    if (!o) return net;
+    return Promise.race([net.then(function (r) { return r.status >= 500 ? o : r; }), new Promise(function (y) { setTimeout(function () { y(o); }, 5000); })]).catch(function () { return o; });
+  }).catch(function () {
+    return new Response(OFFLINE_HTML, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+  });
+}
+// Surumu adresinde yazili kutuphane hic degismez, bir kere inince telefonda kalir
+function openLib(e) {
+  return caches.match(e.request.url).catch(function () {}).then(function (o) {
+    return o || fetch(e.request.url, { mode: "cors", credentials: "omit" }).then(function (r) {
+      if (r.ok) { var c = r.clone(); e.waitUntil(caches.open(STORE).then(function (s) { return s.put(e.request.url, c); }).catch(function () {})); }
+      return r;
+    });
+  });
+}
 self.addEventListener("fetch", function (e) {
-  if (e.request.mode !== "navigate") return;
-  e.respondWith(
-    fetch(e.request.url, { cache: "no-cache", credentials: "same-origin" }).catch(function () {
-      return new Response(OFFLINE_HTML, { headers: { "Content-Type": "text/html; charset=utf-8" } });
-    })
-  );
+  if (e.request.mode === "navigate") return e.respondWith(openPage(e));
+  if (e.request.method === "GET" && LIB.test(e.request.url)) e.respondWith(openLib(e));
 });
 
 self.addEventListener("push", function (e) {
