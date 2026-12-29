@@ -6178,7 +6178,7 @@ setTimeout(function () {
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.3 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.4 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -13873,7 +13873,11 @@ let YGT_SB_CATALOG = [];
       if (!res || res.error || !res.data || !res.data.user) {
         resetBtn();
         if (err) {
-          err.textContent = (lpDict[lpLang] || lpDict.tr).lg_err || "Kullanıcı adı veya şifre hatalı.";
+          // Ağ hatası da buraya düşer; parola yanlış sanılmasın
+          var le = (res && res.error) || {}, st = Number(le.status) || 0, tr = lpLang !== "en";
+          err.textContent = st === 429 ? (tr ? "Çok fazla deneme oldu. Birkaç dakika bekleyip yeniden dene." : "Too many attempts. Wait a few minutes and try again.")
+            : (!st || st >= 500) ? (tr ? "Sunucuya ulaşılamadı, parolan yanlış olmayabilir. İnternetini kontrol edip yeniden dene." : "Could not reach the server. Check your connection and try again.")
+            : ((lpDict[lpLang] || lpDict.tr).lg_err || "Kullanıcı adı veya parola hatalı.");
           err.classList.add("ygt-show");
         }
         if (card) { card.classList.remove("ygt-shake"); void card.offsetWidth; card.classList.add("ygt-shake"); }
@@ -16479,7 +16483,7 @@ let YGT_SB_CATALOG = [];
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.3 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.4 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -16585,7 +16589,7 @@ let YGT_SB_CATALOG = [];
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v11.3"; window.YGT_VER = YGT_VER;
+  var YGT_VER = "v11.4"; window.YGT_VER = YGT_VER;
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
