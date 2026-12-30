@@ -6178,7 +6178,7 @@ setTimeout(function () {
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.4 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.5 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -13315,6 +13315,19 @@ let YGT_SB_CATALOG = [];
     box.innerHTML = h;
   }
   // Göreve eklenen fotoğraflar da Temizlik Paylaşımları'nda görünür; oraya zaten ayrıca paylaşılmış olan fotoğraf iki kez yazılmaz
+  // Kayıt hangi vardiyanın: görev kendi listesinden, serbest paylaşım numarasından bilinir. Vardiyası bilinmeyen eski kayıt ikisinde de görünür
+  window.ygtInShift = function (row, shift) {
+    var full = String((row && row.task_id) || ""), id = full.replace(/^extra_(?:daily|lobby|proc)_/, ""), found = {}, any = false;
+    [YGT_SB_CL_TEMPLATES, typeof checklistsData !== "undefined" && checklistsData && checklistsData.templates].forEach(function (root) {
+      Object.keys(root || {}).forEach(function (d) { var o = root[d] || {}; Object.keys(o).forEach(function (sh) {
+        if (Array.isArray(o[sh]) && o[sh].some(function (t) { return t && (String(t.id) === id || String(t.id) === full); })) { found[sh] = true; any = true; }
+      }); });
+    });
+    if (any) return !!found[shift];
+    var m = /^extra_(?:daily|lobby|proc)_(acilis|kapanis|ara)_\d+$/.exec(full);
+    return !m || m[1] === shift;
+  };
+  window.ygtShiftName = function (k) { return k === "kapanis" ? "Kapanış" : k === "ara" ? "Ara Vardiya" : "Açılış"; };
   window.ygtTaskShares = function (rows) {
     var seen = {}, isX = function (r) { return String((r && r.task_id) || "").indexOf("extra_") === 0; };
     (rows || []).forEach(function (r) { if (isX(r)) parsePhotoUrls(r.photo_url).forEach(function (u) { seen[u] = 1; }); });
@@ -14492,6 +14505,7 @@ let YGT_SB_CATALOG = [];
     }).join("");
   }
   window.ygtGetRpDay = function () { return rpDay; };
+  window.ygtGetRpShift = function () { return rpShift; };
   window.rpSetDay = function (k) { rpDay = k; rpRenderTabs(); rpLoadChecklist(); if (typeof window.rpLoadExtraWork === "function") window.rpLoadExtraWork(); };
   window.rpSetShift = function (k) { rpShift = k; rpRenderTabs(); rpLoadChecklist(); };
 
@@ -16483,7 +16497,7 @@ let YGT_SB_CATALOG = [];
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.4 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.5 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -16589,7 +16603,7 @@ let YGT_SB_CATALOG = [];
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v11.4"; window.YGT_VER = YGT_VER;
+  var YGT_VER = "v11.5"; window.YGT_VER = YGT_VER;
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
@@ -18330,7 +18344,7 @@ let YGT_SB_CATALOG = [];
     if (!sb) { lst.innerHTML = ""; return; }
     var activeTab = (typeof window.ygtGetRpDay === "function") ? window.ygtGetRpDay() : "daily";
     var tabCat = (activeTab === "lobby") ? "lobby" : ((activeTab === "proc") ? "proc" : "daily");
-    var tabLabel = (tabCat === "lobby") ? "Günlük Lobi" : ((tabCat === "proc") ? "Prosedür" : "Günün Görevleri");
+    var tabBase = (tabCat === "lobby") ? "Günlük Lobi" : ((tabCat === "proc") ? "Prosedür" : "Günün Görevleri"), tabLabel = tabBase;
 
     function inferExtraCat(r) {
       var tid = String((r && r.task_id) || "");
@@ -18361,7 +18375,8 @@ let YGT_SB_CATALOG = [];
         // Also populate Barista/Head Barista "Günün Görevlileri & Fotoğraflar" chips from today's checklist entries
         if (typeof window.ygtRenderRpStaffChips === "function") window.ygtRenderRpStaffChips(dt);
         allRows = allRows.filter(function (r) { return String(r.task_id || "").indexOf("extra_") === 0; }).concat(window.ygtTaskShares(allRows)).sort(function (a, b) { return String(b.updated_at || "").localeCompare(String(a.updated_at || "")); });
-        var rows = allRows.filter(function (r) { return inferExtraCat(r) === tabCat; });
+        var shNow = window.ygtGetRpShift(); tabLabel = tabBase + ", " + window.ygtShiftName(shNow);
+        var rows = allRows.filter(function (r) { return inferExtraCat(r) === tabCat && window.ygtInShift(r, shNow); });
         if (st) st.textContent = rows.length + " kayıt (" + tabLabel + ")";
         if (!rows.length) {
           lst.innerHTML = '<div style="font-size:0.78rem;color:var(--muted);">' + escHtml(tabLabel) + ' için henüz fotoğraf paylaşımı yok.</div>';
@@ -18421,7 +18436,7 @@ let YGT_SB_CATALOG = [];
     var _activeDay = (typeof window.ygtGetRpDay === "function") ? window.ygtGetRpDay() : "daily";
     var _fallbackCat = (_activeDay === "lobby") ? "lobby" : ((_activeDay === "proc") ? "proc" : "daily");
     var _cat = _fallbackCat;
-    var extraTid = "extra_" + _cat + "_" + Date.now();
+    var extraTid = "extra_" + _cat + "_" + window.ygtGetRpShift() + "_" + Date.now();
     var extraRowId = dt + "_" + extraTid;
     var nowIso = new Date().toISOString();
     if (btn) { btn.disabled = true; btn.textContent = "Kaydediliyor..."; }
@@ -21366,7 +21381,8 @@ notify pgrst, 'reload schema';
       var extraCntEl = document.getElementById("ygtMgrExtraClCount");
       var _mSec = (typeof chkSection !== "undefined") ? chkSection : "day";
       var _mCat = (_mSec === "lobby") ? "lobby" : ((_mSec === "proc") ? "proc" : "daily");
-      var _mTabLbl = (_mCat === "lobby") ? "Günlük Lobi" : ((_mCat === "proc") ? "Prosedür" : "Günün Görevleri");
+      var _mSh = (typeof chkShift !== "undefined") ? chkShift : "acilis";
+      var _mTabLbl = ((_mCat === "lobby") ? "Günlük Lobi" : ((_mCat === "proc") ? "Prosedür" : "Günün Görevleri")) + ", " + window.ygtShiftName(_mSh);
       var inferMgrExtraCat = function (r) {
         var tid = String((r && r.task_id) || "");
         if (tid.indexOf("extra_lobby_") === 0) return "lobby";
@@ -21386,7 +21402,7 @@ notify pgrst, 'reload schema';
         if (matchBk("proc")) return "proc";
         return "daily";
       };
-      var extraRows = allRows.concat(window.ygtTaskShares(allRows)).filter(function (r) { return r && String(r.task_id || "").indexOf("extra_") === 0 && inferMgrExtraCat(r) === _mCat; });
+      var extraRows = allRows.concat(window.ygtTaskShares(allRows)).filter(function (r) { return r && String(r.task_id || "").indexOf("extra_") === 0 && inferMgrExtraCat(r) === _mCat && window.ygtInShift(r, _mSh); });
       if (extraCntEl) extraCntEl.textContent = extraRows.length + " kayıt (" + _mTabLbl + ")";
       if (extraListEl) {
         if (!extraRows.length) {
@@ -21435,14 +21451,15 @@ notify pgrst, 'reload schema';
         }
       }
       // Render Günün Görevlileri & Fotoğraflar chips (Manager view)
-      window._ygtLastDayClRows = allRows;
+      var _mShRows = allRows.filter(function (r) { return r && window.ygtInShift(r, _mSh); });
+      window._ygtLastDayClRows = _mShRows; window._ygtLastDayShift = _mSh;
       var chipsEl = document.getElementById("ygtMgrClStaffChips");
       var staffCntEl = document.getElementById("ygtMgrClStaffCount");
       if (chipsEl) {
-        var peopleArr = (typeof window.ygtComputeStaffDayStats === "function") ? window.ygtComputeStaffDayStats(allRows) : [];
+        var peopleArr = (typeof window.ygtComputeStaffDayStats === "function") ? window.ygtComputeStaffDayStats(_mShRows) : [];
         if (staffCntEl) staffCntEl.textContent = peopleArr.length + " kişi";
         if (!peopleArr.length) {
-          chipsEl.innerHTML = '<span style="color:var(--muted);font-size:0.82rem;">Bu tarihte atanmış personel kaydı yok.</span>';
+          chipsEl.innerHTML = '<span style="color:var(--muted);font-size:0.82rem;">' + window.ygtShiftName(_mSh) + ' için bu tarihte atanmış personel yok.</span>';
         } else {
           chipsEl.innerHTML = peopleArr.map(function (p) {
             var sn = String(p.name).replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -21507,13 +21524,15 @@ notify pgrst, 'reload schema';
   /* Hook Manager checklist date/tab renders to pull latest remote assignments */
   if (typeof window.renderChecklists === "function") {
     var _origRenderCL = window.renderChecklists;
-    var _pullBusy = false;
+    var _pullBusy = false, _pullKey = "";
     window.renderChecklists = function () {
       var r = _origRenderCL.apply(this, arguments);
       if (!_pullBusy && window.currentProfile && window.currentProfile.role === "mudur") {
-        _pullBusy = true;
+        _pullBusy = true; _pullKey = chkShift + chkSection + chkSelectedDate;
         setTimeout(function () { _pullBusy = false; }, 1200);
         window.ygtPullClEntriesIntoManager();
+      } else if (_pullBusy && _pullKey !== chkShift + chkSection + chkSelectedDate && window.currentProfile && window.currentProfile.role === "mudur") {
+        _pullKey = chkShift + chkSection + chkSelectedDate; window.ygtPullClEntriesIntoManager();
       }
       return r;
     };
@@ -22230,11 +22249,12 @@ notify pgrst, 'reload schema';
     var useDt = dt || (document.getElementById("rpClDate") && document.getElementById("rpClDate").value) || (typeof todayStr === "function" ? todayStr() : new Date().toISOString().slice(0, 10));
     client.from("checklist_entries").select("id,entry_date,task_id,done,done_by,photo_url,updated_at").eq("entry_date", useDt).then(function (res) {
       var allRows = (res && !res.error && Array.isArray(res.data)) ? res.data : [];
-      window._ygtLastDayClRows = allRows;
+      var shNow = window.ygtGetRpShift(); allRows = allRows.filter(function (r) { return window.ygtInShift(r, shNow); });
+      window._ygtLastDayClRows = allRows; window._ygtLastDayShift = shNow;
       var arr = window.ygtComputeStaffDayStats(allRows);
       if (cntEl) cntEl.textContent = arr.length + " kişi";
       if (!arr.length) {
-        chipsEl.innerHTML = '<span style="color:var(--muted);font-size:0.8rem;">Bu tarihte atanmış personel kaydı yok.</span>';
+        chipsEl.innerHTML = '<span style="color:var(--muted);font-size:0.8rem;">' + window.ygtShiftName(shNow) + ' için bu tarihte atanmış personel yok.</span>';
         return;
       }
       chipsEl.innerHTML = arr.map(function (p) {
@@ -22255,7 +22275,7 @@ notify pgrst, 'reload schema';
     var titleEl = document.getElementById("ygtStaffDayPhotosTitle");
     var bodyEl = document.getElementById("ygtStaffDayPhotosBody");
     if (!modal || !bodyEl) return;
-    if (titleEl) titleEl.textContent = personName + " — Günlük Fotoğraflar";
+    if (titleEl) titleEl.textContent = personName + " — " + (window._ygtLastDayShift ? window.ygtShiftName(window._ygtLastDayShift) : "Günlük") + " Fotoğrafları";
     modal.style.display = "flex";
     var rows = Array.isArray(window._ygtLastDayClRows) ? window._ygtLastDayClRows : [];
     var targetLow = String(personName || "").trim().toLocaleLowerCase("tr-TR");
