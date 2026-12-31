@@ -6178,7 +6178,7 @@ setTimeout(function () {
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.5 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.6 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -6433,11 +6433,16 @@ setTimeout(function () {
 
   <!-- Günlük tek liste -->
   <div id="mxView">
+    <div class="sub-tabs" id="mxModes" style="margin-bottom:12px;">
+      <button type="button" class="sub-tab active" data-m="day" onclick="ygtMx.mode('day')">Gün</button>
+      <button type="button" class="sub-tab" data-m="week" onclick="ygtMx.mode('week')">Hafta</button>
+      <button type="button" class="sub-tab" data-m="month" onclick="ygtMx.mode('month')">Ay</button>
+    </div>
     <div class="card sd-head">
       <div class="sd-week">
-        <button type="button" class="sd-arr" onclick="ygtMx.step(-1)" aria-label="Önceki gün">‹</button>
+        <button type="button" class="sd-arr" onclick="ygtMx.step(-1)" aria-label="Önceki">‹</button>
         <div><strong id="mxDay"></strong><span id="mxProg" aria-live="polite"></span></div>
-        <button type="button" class="sd-arr" id="mxNext" onclick="ygtMx.step(1)" aria-label="Sonraki gün">›</button>
+        <button type="button" class="sd-arr" id="mxNext" onclick="ygtMx.step(1)" aria-label="Sonraki">›</button>
       </div>
       <div class="chk-progress-wrap" style="margin-top:10px;"><div class="chk-progress-fill" id="mxBar" style="width:0%;"></div></div>
       <div id="mxBack"></div>
@@ -6445,7 +6450,7 @@ setTimeout(function () {
     <div id="mxErr" hidden></div>
     <div id="mxList"></div>
     <div class="sd-acts">
-      <button type="button" class="btn btn-primary" onclick="ygtMx.openAdd()">+ Ürün ekle</button>
+      <button type="button" class="btn btn-primary" id="mxAdd" onclick="ygtMx.openAdd()">+ Ürün ekle</button>
       <button type="button" class="btn btn-secondary" onclick="ygtMx.copy()">Listeyi kopyala</button>
     </div>
     <button type="button" class="mx-old" onclick="ygtMx.old(true)">Eski zayii listeleri</button>
@@ -16497,7 +16502,7 @@ let YGT_SB_CATALOG = [];
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.5 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.6 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -16603,7 +16608,7 @@ let YGT_SB_CATALOG = [];
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v11.5"; window.YGT_VER = YGT_VER;
+  var YGT_VER = "v11.6"; window.YGT_VER = YGT_VER;
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
@@ -19310,15 +19315,60 @@ let YGT_SB_CATALOG = [];
     }).sort(function (a, b) { return a.name.localeCompare(b.name, "tr") || String(a.reason).localeCompare(String(b.reason), "tr"); });
   }
 
+  /* Hafta ve ay: aynı ürünün günleri tek satırda toplanır, işaretler yine gün gün saklanır */
+  var mode = "day", undo = {};
+  function first(d) {
+    if (mode === "week") return add(d, -((new Date(d + "T12:00:00").getDay() + 6) % 7));
+    return mode === "month" ? d.slice(0, 8) + "01" : d;
+  }
+  function last(d) {
+    if (mode === "week") return add(first(d), 6);
+    if (mode !== "month") return d;
+    var x = new Date(d.slice(0, 8) + "01T12:00:00"); x.setMonth(x.getMonth() + 1); x.setDate(0); return iso(x);
+  }
+  function span() { var a = [], e = last(day), t = today(); if (e > t) e = t; for (var d = first(day); d <= e; d = add(d, 1)) a.push(d); return a; }
+  function title() {
+    if (mode === "day") return label(day);
+    var a = first(day), b = last(day), now = b >= today(), f = function (s, o) { return new Date(s + "T12:00:00").toLocaleDateString("tr-TR", o); };
+    if (mode === "month") return (now ? "Bu ay, " : "") + f(a, { month: "long", year: "numeric" });
+    return (now ? "Bu hafta, " : "") + (a.slice(0, 7) === b.slice(0, 7) ? Number(a.slice(8)) : f(a, { day: "numeric", month: "long" })) + " - " + f(b, { day: "numeric", month: "long" });
+  }
+  function list() {
+    if (mode === "day") return group(day);
+    var m = {};
+    span().forEach(function (d) {
+      group(d).forEach(function (g) {
+        var x = m[g.key] || (m[g.key] = { key: g.key, kind: g.kind, name: g.name, reason: g.reason, unit: g.unit, qty: 0, rows: [], done: true, sum: true, was: undefined, days: [] });
+        x.qty = Math.round((x.qty + g.qty) * 1000) / 1000; x.rows = x.rows.concat(g.rows); x.days.push([d, g.qty]);
+        if (!g.done) x.done = false;
+        if (g.was !== undefined) x.was = Math.round(((x.was || 0) + g.was) * 1000) / 1000;
+      });
+    });
+    return Object.keys(m).map(function (k) { m[k].rows.sort(function (a, b) { return String(b.day + b.at).localeCompare(String(a.day + a.at)); }); return m[k]; })
+      .sort(function (a, b) { return a.name.localeCompare(b.name, "tr") || String(a.reason).localeCompare(String(b.reason), "tr"); });
+  }
+  function ready() { return loaded && lowDay && first(day) >= lowDay; }
+
   /* ---------- Veri ---------- */
+  // Sunucu bir seferde en çok 1000 kayıt verir; toplam eksik çıkmasın diye hepsi parça parça alınır
+  function all(sb, table, cols, low) {
+    var out = [], next = function () {
+      return sb.from(table).select(cols).gte("entry_date", low).order("created_at", { ascending: false }).order("id", { ascending: true }).range(out.length, out.length + 999).then(function (r) {
+        if (r.error) return r;
+        var d = r.data || []; out = out.concat(d);
+        return d.length < 1000 ? { data: out, error: null } : next();
+      });
+    };
+    return next();
+  }
   function load() {
     var sb = window.ygtGetSb && window.ygtGetSb();
     if (!sb || !window.currentProfile || window.currentProfile.role !== "mudur") return Promise.resolve();
-    var my = ++seq, from = [st().start, add(today(), -BACK_DAYS), day || today()];
+    var my = ++seq, from = [st().start, add(today(), -BACK_DAYS), first(day || today())];
     var low = from[0] > from[1] ? from[0] : from[1]; if (from[2] < low) low = from[2];
     return Promise.all([
-      sb.from("damage_logs").select("id,entry_date,name,unit,qty,reason,note,reported_by,photo_url,created_at").gte("entry_date", low).order("created_at", { ascending: false }).limit(1000),
-      sb.from("staff_drinks").select("id,entry_date,name,qty,note,staff_name,created_at").gte("entry_date", low).order("created_at", { ascending: false }).limit(1000)
+      all(sb, "damage_logs", "id,entry_date,name,unit,qty,reason,note,reported_by,photo_url,created_at", low),
+      all(sb, "staff_drinks", "id,entry_date,name,qty,note,staff_name,created_at", low)
     ]).then(function (r) {
       if (my !== seq) return;
       if (r[0].error || r[1].error) throw (r[0].error || r[1].error);
@@ -19359,30 +19409,32 @@ let YGT_SB_CATALOG = [];
     var kpi = $("ygtKpiDmg"), p = loaded ? pending() : [];
     if (kpi && loaded) kpi.textContent = String(p.reduce(function (a, x) { return a + x[1]; }, 0));
     if (!$("mxList") || !day) return;
-    var g = group(day), done = g.filter(function (x) { return x.done; }).length;
-    $("mxDay").textContent = label(day);
-    $("mxNext").disabled = day >= today();
-    $("mxProg").textContent = !loaded ? "Yükleniyor..." : !g.length ? "Kayıt yok" : done === g.length ? "Hepsi girildi" : "Girilen: " + done + " / " + g.length;
+    var ok = ready(), g = ok ? list() : [], done = g.filter(function (x) { return x.done; }).length;
+    [].forEach.call($("mxModes").children, function (b) { b.classList.toggle("active", b.dataset.m === mode); b.setAttribute("aria-pressed", b.dataset.m === mode); });
+    $("mxAdd").style.display = mode === "day" ? "" : "none";
+    $("mxDay").textContent = title();
+    $("mxNext").disabled = last(day) >= today();
+    $("mxProg").textContent = !ok ? "Yükleniyor..." : !g.length ? "Kayıt yok" : done === g.length ? "Hepsi girildi" : "Girilen: " + done + " / " + g.length;
     $("mxBar").style.width = (g.length ? Math.round(done / g.length * 100) : 0) + "%";
-    var back = p.filter(function (x) { return x[0] !== day; });
+    var back = mode === "day" ? p.filter(function (x) { return x[0] !== day; }) : [];
     $("mxBack").innerHTML = back.length ? "<span>Girilmemiş kayıt var:</span>" + back.map(function (x) { return '<button type="button" onclick="ygtMx.go(\'' + x[0] + '\')">' + h(label(x[0])) + " (" + x[1] + ")</button>"; }).join("") : "";
-    if (!loaded) { $("mxList").innerHTML = ""; return; }
+    if (!ok) { $("mxList").innerHTML = ""; return; }
     var sec = function (kind, title) {
       var a = g.filter(function (x) { return x.kind === kind; });
       if (!a.length) return "";
       return '<h3 class="mx-h">' + title + '</h3><div class="card mx-card">' + a.map(function (x) {
         var diff = x.was !== undefined && !x.done ? Math.round((x.qty - x.was) * 1000) / 1000 : 0;
-        var note = diff > 0 ? num(diff) + " yeni kayıt, önce " + num(x.was) + " girilmişti" : x.gone ? "Kayıt silindi ama sisteme " + num(x.was) + " girilmişti. Düzelttiysen kutuyu işaretle." : diff < 0 ? "Miktar azaldı, önce " + num(x.was) + " girilmişti" : "";
+        var note = x.sum ? (x.was === undefined || x.done ? "" : diff > 0 ? num(diff) + " " + x.unit + " kaldı, " + num(x.was) + " girilmişti" : "Girdikten sonra miktar değişti, Gün görünümünden bak") : diff > 0 ? num(diff) + " yeni kayıt, önce " + num(x.was) + " girilmişti" : x.gone ? "Kayıt silindi ama sisteme " + num(x.was) + " girilmişti. Düzelttiysen kutuyu işaretle." : diff < 0 ? "Miktar azaldı, önce " + num(x.was) + " girilmişti" : "";
         return '<div class="mx-row' + (x.done ? " done" : "") + '"><label class="mx-box"><input type="checkbox" data-k="' + h(x.key) + '" ' + (x.done ? "checked " : "") + 'onchange="ygtMx.mark(this.dataset.k,this.checked)" aria-label="' + h(x.name) + ' girildi"></label>' +
           '<button type="button" class="mx-main" data-k="' + h(x.key) + '" onclick="ygtMx.open(this.dataset.k)"><span class="mx-t"><b>' + h(x.name) + "</b>" + (inPool(x.name) ? "" : "<em>Listede yok, elle yazılmış</em>") + "<small>" + (x.kind === "h" ? h(x.reason) + ": " : "") + h(people(x)) + "</small>" + '<span style="display:flex;gap:4px;margin-top:5px;">' + (x.rows || []).map(function (r) { return r.who; }).filter(function (w, i, a) { return w && a.indexOf(w) === i; }).slice(0, 5).map(function (w) { return ygtAvTag("", w, 24); }).join("") + "</span>" + (note ? '<em>' + h(note) + "</em>" : "") + '</span><span class="mx-q">' + num(x.qty) + " " + h(x.unit) + "</span></button></div>";
       }).join("") + "</div>";
     };
     $("mxList").innerHTML = sec("i", "Personel içecek") + sec("h", "Hasar, kırık ve SKT") ||
-      '<div class="card"><div class="empty-state">Bu güne ait içecek veya zayii kaydı yok. Personel kaydettikçe burada görünür.</div></div>';
+      '<div class="card"><div class="empty-state">' + (mode === "day" ? "Bu güne" : mode === "week" ? "Bu haftaya" : "Bu aya") + ' ait içecek veya zayii kaydı yok. Personel kaydettikçe burada görünür.</div></div>';
     if (openKey && !$("mxSheet").hidden) detail();
   }
   function detail() {
-    var g = group(day).find(function (x) { return x.key === openKey; });
+    var g = list().find(function (x) { return x.key === openKey; });
     if (!g) { close(); return; }
     if ($("mxSheet").contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
     $("mxSheetTitle").textContent = g.name;
@@ -19390,7 +19442,7 @@ let YGT_SB_CATALOG = [];
     $("mxSheetBody").innerHTML = g.rows.map(function (r) {
       var t = r.at ? new Date(r.at) : null, tm = t && !isNaN(t) ? String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0") : "";
       var ph = window.parsePhotoUrls ? window.parsePhotoUrls(r.photo) : [];
-      return '<div class="mx-ent"><div><b>' + h(r.who) + "</b><small>" + h([tm, r.note].filter(Boolean).join(", ")) + "</small></div>" +
+      return '<div class="mx-ent"><div><b>' + h(r.who) + "</b><small>" + h([mode === "day" ? "" : label(r.day), tm, r.note].filter(Boolean).join(", ")) + "</small></div>" +
 '<div class="sd-line"><span style="flex:1;align-self:center;font-weight:800;">' + num(r.qty) + " " + h(r.unit) + '</span><button type="button" class="btn btn-secondary" data-id="' + h(r.id) + '" onclick="ygtMx.edit(this.dataset.id)">Düzenle</button><button type="button" class="btn btn-danger" data-id="' + h(r.id) + '" onclick="ygtMx.del(this.dataset.id)">Sil</button></div>' +
         (ph.length ? '<div class="mx-ph">' + ph.map(function (u) { return '<img src="' + h(u) + '" alt="Kanıt fotoğrafı" loading="lazy" onclick="ygtShowPhoto(this.src)">'; }).join("") + "</div>" : "") + "</div>";
     }).join("");
@@ -19414,9 +19466,20 @@ let YGT_SB_CATALOG = [];
   window.ygtMx = {
     load: load,
     enter: function () { day = today(); $("mxView").style.display = ""; $("mxOld").style.display = "none"; draw(); load(); if (timer) clearInterval(timer); timer = setInterval(function () { if ($("damagePanel").style.display === "none") { clearInterval(timer); timer = null; return; } if (document.visibilityState === "visible") load(); }, 20000); },
-    step: function (n) { var d = add(day, n); if (d > today()) return; day = d; draw(); load(); },
-    go: function (d) { day = d; draw(); load(); },
+    step: function (n) { var d = n < 0 ? add(first(day), -1) : add(last(day), 1); if (d > today()) return; if (n > 0) { d = last(d); if (d > today()) d = today(); } day = d; draw(); load(); },
+    mode: function (m) { if (m === mode) return; if (last(day) >= today()) day = today(); mode = m; undo = {}; close(); draw(); load(); },
+    go: function (d) { mode = "day"; day = d; draw(); load(); },
     mark: function (k, on) {
+      if (mode !== "day") {
+        var ds = st().days, u = mode + first(day) + k, keep = on ? {} : undo[u] || {};
+        span().forEach(function (d) {
+          var g = group(d).find(function (x) { return x.key === k; }); if (!g) return;
+          if (on) { if (g.was !== undefined) keep[d] = g.was; (ds[d] || (ds[d] = {}))[k] = g.qty; }
+          else if (ds[d]) { if (keep[d] !== undefined) ds[d][k] = keep[d]; else delete ds[d][k]; }
+        });
+        if (on) undo[u] = keep; else delete undo[u];
+        save(true); draw(); return;
+      }
       var g = group(day).find(function (x) { return x.key === k; }); if (!g) return;
       var s = st(), d = s.days[day] || (s.days[day] = {});
       if (on) d[k] = g.qty; else delete d[k];
@@ -19428,9 +19491,10 @@ let YGT_SB_CATALOG = [];
     del: function (id) { requireConfirm("mx_del_" + id, "Kaydı silmek için tekrar dokun", function () { change(id, function (q) { return q.delete(); }, "Kayıt silindi."); }); },
     old: function (on) { $("mxView").style.display = on ? "none" : ""; $("mxOld").style.display = on ? "" : "none"; },
     copy: function () {
-      var g = group(day); if (!g.length) { toast("Bu gün için kayıt yok."); return; }
+      if (!ready()) { toast("Liste daha yüklenmedi."); return; }
+      var g = list(); if (!g.length) { toast("Kopyalanacak kayıt yok."); return; }
       var part = function (k, t) { var a = g.filter(function (x) { return x.kind === k; }); return a.length ? t + "\n" + a.map(function (x) { return "- " + x.name + (x.kind === "h" ? " (" + x.reason + ")" : "") + ": " + num(x.qty) + " " + x.unit; }).join("\n") : ""; };
-      var text = [label(day), part("i", "Personel içecek"), part("h", "Hasar, kırık ve SKT")].filter(Boolean).join("\n\n");
+      var text = [title(), part("i", "Personel içecek"), part("h", "Hasar, kırık ve SKT")].filter(Boolean).join("\n\n");
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast("Liste kopyalandı."); }, function () { toast("Kopyalanamadı."); });
       else toast("Bu tarayıcı kopyalamayı desteklemiyor.");
     },
