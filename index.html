@@ -6178,7 +6178,7 @@ setTimeout(function () {
     <button type="button" class="rp-drawer-item" onclick="closeHomeMenu(); ygtOpenAuditLog();"><span style="flex:1;">İşlem Geçmişi</span></button>
   </div>
   <button type="button" class="rp-drawer-item danger" onclick="ygtLockApp()"><span>Çıkış Yap</span></button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.6 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.7 — Güncelle</button>
 </aside>
 
 <!-- ANA EKRAN -->
@@ -16502,7 +16502,7 @@ let YGT_SB_CATALOG = [];
   <button type="button" class="rp-drawer-item danger" onclick="rpCloseDrawer(); ygtLockApp();">
     <span>Çıkış Yap</span>
   </button>
-  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.6 — Güncelle</button>
+  <button type="button" class="ygt-ver-btn" onclick="ygtHardRefreshApp()" title="Önbelleği temizle ve güncelle">v11.7 — Güncelle</button>
 </aside>
 
 <div id="rpMyTasksModal" onclick="if(event.target===this)this.style.display='none'" style="position:fixed;inset:0;z-index:9580;display:none;background:rgba(0,0,0,0.48);align-items:center;justify-content:center;padding:16px;">
@@ -16608,7 +16608,7 @@ let YGT_SB_CATALOG = [];
 
 <script id="ygtV5EnterpriseScript">
 (function () {
-  var YGT_VER = "v11.6"; window.YGT_VER = YGT_VER;
+  var YGT_VER = "v11.7"; window.YGT_VER = YGT_VER;
   window.YGT_APP_VERSION = YGT_VER;
 
   /* 1. Skeleton helper */
@@ -19766,7 +19766,7 @@ create policy checklist_insert on public.checklist_entries for insert to authent
 create policy checklist_update on public.checklist_entries for update to authenticated using ((select public.is_staff())) with check ((select public.is_staff()));
 create policy checklist_delete on public.checklist_entries for delete to authenticated using ((select public.is_mudur()));
 
--- Hasar: barista kendi kaydını girer ve görür, onaylı kayıt giremez; yöneticiler hepsini yönetir
+-- Hasar: barista kendi kaydını girer, onaylı kayıt giremez; yöneticiler hepsini yönetir
 create policy damage_lead on public.damage_logs for all to authenticated using ((select public.is_lead())) with check ((select public.is_lead()));
 create policy damage_read_own on public.damage_logs for select to authenticated using ((select public.is_staff()) and created_by::text = auth.uid()::text);
 create policy damage_insert_own on public.damage_logs for insert to authenticated
@@ -20014,8 +20014,9 @@ create policy reactions_insert_own on public.reactions for insert to authenticat
 create policy reactions_update_own on public.reactions for update to authenticated using ((select public.is_staff()) and user_id = auth.uid()) with check ((select public.is_staff()) and user_id = auth.uid());
 create policy reactions_delete_own on public.reactions for delete to authenticated using (user_id = auth.uid());
 
--- Barista yalnızca kendi hasar kaydını görür (eski sürümde açılan izin varsa kaldırılır)
+-- Ekip birbirinin hasar kaydını görür, yalnızca kendi kaydını geri alabilir
 drop policy if exists damage_read_team on public.damage_logs;
+create policy damage_read_team on public.damage_logs for select to authenticated using ((select public.is_staff()));
 
 -- Hesaptaki ad değişince paylaşım, tepki ve profil fotoğrafındaki ad da değişir
 create or replace function public.ygt_name_follow() returns trigger
@@ -20873,8 +20874,9 @@ create policy reactions_insert_own on public.reactions for insert to authenticat
 create policy reactions_update_own on public.reactions for update to authenticated using ((select public.is_staff()) and user_id = auth.uid()) with check ((select public.is_staff()) and user_id = auth.uid());
 create policy reactions_delete_own on public.reactions for delete to authenticated using (user_id = auth.uid());
 
--- Barista yalnızca kendi hasar kaydını görür (eski sürümde açılan izin varsa kaldırılır)
+-- Ekip birbirinin hasar kaydını görür, yalnızca kendi kaydını geri alabilir
 drop policy if exists damage_read_team on public.damage_logs;
+create policy damage_read_team on public.damage_logs for select to authenticated using ((select public.is_staff()));
 
 -- Hesaptaki ad değişince paylaşım, tepki ve profil fotoğrafındaki ad da değişir
 create or replace function public.ygt_name_follow() returns trigger
